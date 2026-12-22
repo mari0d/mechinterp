@@ -22,6 +22,7 @@ The owner is the learner. They describe themselves as a visual and mechanical le
 | `math/widgets.js`, `geometry.js`, `reader.js`, `reader.in`, `styles.css` | Reader source. |
 | `first-experiment/train.py`, `lesson.in`, `workshop.in`, `workshop.js`, `wiring.js` | Toy model, patching experiment and workshop source. |
 | `START-HERE.html`, `READING-GUIDE.md`, `math/Workbook.md`, `math/Solutions.md`, every other `.html` | Generated. Never edit by hand. They are tracked in git. |
+| `index.html`, `.nojekyll` | Hand-written. Send GitHub Pages visitors to `START-HERE.html`; skip Jekyll. |
 | `case-study/` | Saved measurements and write-up. `data/` holds copies of the raw score files. |
 
 ## Build and test

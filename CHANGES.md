@@ -109,3 +109,7 @@ Before the first push to GitHub, every commit's author and committer email was c
 - **Progress you can see.** A strip of 18 bars across the top of each lesson shows where you are and which lessons are finished; each bar links to its lesson. Each sidebar entry shows four dots, one for each problem solved.
 - **Small touches.** Dotted-paper background, a deeper header, raised widget cards with a pulsing "Try it" marker, the home picture drawing itself in, and a tinted card for solved problems. Motion respects the reduced-motion setting; print hides the new decorations.
 - **Proofreading.** Fixed 11 of 12 findings from a read-through of the workshop, research plan and case study: clearer question 4 and its answer (it referred to a run the page never described), named columns instead of "the two final cosine values", consistent "eight then one", no link to a bare folder (which fails on a web host), and clearer wording in the plan and workshop. The rendered HTML companions had no rendering defects. Not changed: the case study still names the author's local probe folder, now labelled as outside the course.
+
+## Published · 22 December 2026
+
+The repository is public and served by GitHub Pages at https://mari0d.github.io/mechinterp/. `index.html` redirects to `START-HERE.html`, and `.nojekyll` makes Pages serve the files as they are.
