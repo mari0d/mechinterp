@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which head carries the answer?</title>
+<style>
+:root{color-scheme:light;--paper:#f6f5ef;--ink:#172d32;--muted:#486065;--line:#d3dcd6;--green:#006b54;--plum:#84477c;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);font:16px/1.5 system-ui,sans-serif;color:var(--ink)}
+main{width:min(990px,94%);margin:36px auto 90px}
+header{border-top:3px solid;padding-top:16px}
+.eyebrow{font:600 12px/1.5 var(--mono);letter-spacing:.11em;color:var(--green);text-transform:uppercase}
+h1{font:normal clamp(34px,5.1vw,58px)/1.07 Georgia,serif;letter-spacing:-.032em;margin:18px 0}
+h2{font-size:20px;margin:0 0 10px;letter-spacing:-.02em}
+p{margin:8px 0 14px;max-width:81ch}
+.lead{font-size:18px;max-width:75ch}
+aside,small,.note{font-size:14px;color:var(--muted)}
+section{padding:22px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:15px 0}
+select,button{border-radius:6px;font:inherit;cursor:pointer;padding:6px 10px;background:white;color:var(--ink);border:1px solid #829595}
+select{font-weight:600}
+button:hover,select:hover{border-color:var(--green);background:#edf7f2}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #d98438;outline-offset:3px}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:22px}
+.controls label{display:flex;align-items:center;gap:7px}
+.controls button{margin-left:auto}
+table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums}
+th,td{padding:8px 5px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+thead th{font-weight:500;font-size:14px;color:var(--muted)}
+td.changed{color:#733164;background:#f7edf6;font-weight:700;border-radius:5px}
+.tag{font:600 13px/1.6 var(--mono);letter-spacing:.05em;color:var(--green)}
+.head{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0}
+.unit{border-top:2px solid var(--ink);padding:12px 0 2px}
+.track{height:11px;border-radius:3px;overflow:hidden;background:#e5eae7;margin:7px 0}
+.fill{background:var(--green);height:100%;transition:width .18s}
+.metric{font-family:var(--mono);font-size:15px}
+.toggle{display:block;width:100%;margin:13px 0 3px;font-weight:600}
+.toggle[aria-pressed=true]{color:white;background:var(--plum);border-color:var(--plum)}
+.result{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;background:#edf5f1;border:1px solid #b9d6ca;border-radius:8px;padding:16px}
+#answer{font:normal 34px Georgia,serif;white-space:nowrap}
+#explain{margin:0}
+.perf{margin:14px 0 0}
+summary{font-weight:650;cursor:pointer}
+details{border-top:1px solid var(--line);padding:15px 0}
+code{font-family:var(--mono);font-size:14px}
+a{color:var(--green)}
+li{margin:6px 0}
+@media(max-width:735px){.grid,.result{grid-template-columns:1fr}.result{gap:10px}main{margin-top:18px}section{padding:16px}.head{gap:10px}.controls button{margin-left:0}.metric{font-size:13px}#math{overflow-x:auto}#math table{font-size:13px}select,button{padding:6px}.toggle{font-size:14px}}
+</style>
+<main>
+<header><div class="eyebrow">Mechanistic interpretability &nbsp; / &nbsp; First experiment</div>
+<h1>Which head carries the answer?</h1>
+<p class="lead">A tiny trained model reads two rows of room capacities. Can you change its answer by replacing one internal number while leaving the input alone?</p>
+<aside>This offline experiment uses a two-head attention network trained on synthetic tables. It illustrates a method. It makes no claim about the internal workings of Qwen.</aside>
+</header>
+<div class="controls">
+<label>Room <select id="room"><option>Blue</option><option>Red</option></select></label>
+<label>Layout <select id="layout"><option>Classroom</option><option selected>Theatre</option></select></label>
+<label>Training seed <select id="seed"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
+<button id="reset">Reset experiment</button>
+</div>
+<div class="grid">
+<section>
+<h2>1 &nbsp; Run the original input</h2>
+<p id="question"></p>
+<div id="original"></div>
+<p class="perf" id="base"></p>
+</section>
+<section>
+<h2>2 &nbsp; Change one cell</h2>
+<p>Use this second run as the source of an activation.</p>
+<div id="donor"></div>
+<p class="perf" id="source"></p>
+</section>
+</div>
+<section>
+<h2>3 &nbsp; Patch a head</h2>
+<p id="predict"></p>
+<div class="head" id="heads"></div>
+<p class="note">Each head produces one number called an activation. A patch copies that number from the second run into the original. All other inputs and weights stay fixed.</p>
+<div class="result" role="status" aria-live="polite"><div><div class="tag">Current answer</div><div id="answer"></div></div><p id="explain"></p></div>
+<p class="metric" id="sum"></p>
+<details><summary>How the calculation works</summary>
+<p>Each room contains two values. We encode 20 seats as −1 and 40 seats as +1. Each head learns how much attention to give each room, then uses two learned weights to mix the classroom and theatre values into a single number.</p>
+<p>The model multiplies each head’s number by a learned output weight for the requested layout. The two contributions sum to a score called a logit. Positive scores predict 40 seats and negative scores predict 20. The probability of 40 is <code>1 / (1 + exp(−score))</code>.</p>
+<div id="math"></div>
+</details>
+<details><summary>What did the model learn?</summary>
+<p id="training"></p>
+<p>Try the other layout, then another training seed. Head numbers can change roles across training runs. Attention tells you which row gets read. The scalar a head outputs also depends on which column it emphasizes and how the model uses that number.</p>
+<p id="average"></p>
+<p>Both patches together reproduce the donor prediction by construction. A single successful patch shows a causal effect on this answer. It does not show that one component is the only possible route, or that every model solves the task this way.</p>
+</details>
+</section>
+<div class="grid">
+<section><h2>4 &nbsp; Try to disprove your explanation</h2>
+<ol><li>Before patching, guess which head will flip the answer. Write down why.</li><li>Test each head alone. Switch rooms and repeat. Does your rule still work?</li><li>Switch layouts. Try seed 5. Does the identity of the most influential head stay fixed?</li><li>Write one claim supported by your results and one question they leave open.</li></ol></section>
+<section><h2>5 &nbsp; Move to a language model</h2>
+<p>Try <a href="https://learn.arena.education/chapter1_transformer_interp/02_intro_mech_interp/intro/">ARENA’s induction-head exercises</a>. Find a head that helps a small model continue a repeated sequence. Test it against unrelated positions and heads.</p>
+<p>Then read <a href="https://arxiv.org/abs/2309.16042">Zhang and Nanda on activation patching</a>. Consider how your conclusions change if you measure the change in score instead of counting answer flips.</p></section>
+</div>
+<aside>The exercise runs entirely in your browser. The two reading links open external resources. The accompanying train.py contains the model and its training loop.</aside>
+</main>
+<script>
+'use strict';
+const models=WEIGHTS_HERE;
+const get=id=>document.getElementById(id);
+const rooms=['Blue','Red'],fields=['Classroom','Theatre'];
+const fmt=x=>(x<0?'−':'+')+Math.abs(x).toFixed(2);
+const percent=x=>(100*x).toFixed(2)+'%';
+const prob=y=>1/(1+Math.exp(-y));
+const answer=y=>y>0?40:20;
+const sum=x=>x.reduce((a,b)=>a+b,0);
+const dot=(a,b)=>sum(a.map((x,i)=>x*b[i]));
+const patch=[false,false];
+function calculate(model,table,q,c){
+  const [scores,values,out]=model.weights;
+  const att=scores.map(h=>{const p=prob(h[q][0]-h[q][1]);return [p,1-p]});
+  const z=values.map((v,h)=>dot(att[h],table.map(row=>dot(row,v))));
+  const contrib=z.map((x,h)=>x*out[h][c]);
+  return {att,z,contrib,y:sum(contrib)};
+}
+function tableHTML(t,q,c){
+  return '<table><thead><tr><th>Room</th><th>Classroom</th><th>Theatre</th></tr></thead><tbody>'+
+    t.map((row,r)=>'<tr><th>'+rooms[r]+'</th>'+row.map((x,i)=>'<td class="'+(q===r&&c===i?'changed':'')+'">'+answer(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function render(){
+  const q=get('room').selectedIndex,c=get('layout').selectedIndex,m=models[get('seed').selectedIndex];
+  const a=[[-1,-1],[1,1]],b=a.map(r=>r.slice());b[q][c]*=-1;
+  const u=calculate(m,a,q,c),v=calculate(m,b,q,c);
+  get('question').textContent='How many seats does '+rooms[q]+' have in the '+fields[c].toLowerCase()+' layout?';
+  get('original').innerHTML=tableHTML(a,q,c);get('donor').innerHTML=tableHTML(b,q,c);
+  for(const [id,o] of [['base',u],['source',v]]) get(id).textContent='The model predicts '+answer(o.y)+' seats ('+percent(prob(Math.abs(o.y)))+')';
+  get('predict').textContent='Both heads attend to '+rooms[q]+'. Predict which one will change the answer, then try each patch separately.';
+  const parts=patch.map((on,i)=>(on?v:u).contrib[i]), y=sum(parts);
+  for(let h=0;h<2;h++){
+    const node=get('unit'+h),ratio=u.att[h][q];
+    node.querySelector('.attn').textContent=percent(ratio)+' on '+rooms[q];
+    node.querySelector('.fill').style.width=percent(ratio);
+    node.querySelector('.metric').textContent='Output '+fmt((patch[h]?v:u).z[h]);
+    const btn=get('toggle'+h);
+    btn.textContent=(patch[h]?'Undo patch ':'Patch head ')+(h+1);
+    btn.setAttribute('aria-pressed',String(patch[h]));
+  }
+  get('answer').textContent=answer(y)+' seats';
+  const status=!patch.some(Boolean)?'Original run.':patch.every(Boolean)?'Both heads now use the second run.':answer(y)===answer(u.y)?'The answer stayed the same.':'The answer flipped.';
+  get('explain').textContent=status+' The model assigns '+percent(prob(y))+' probability to 40 seats. The score changed by '+fmt(y-u.y)+'.';
+  get('sum').textContent='Head 1 ('+fmt(parts[0])+') + Head 2 ('+fmt(parts[1])+') = '+fmt(y);
+  get('math').innerHTML='<table><thead><tr><th>Head</th><th>Original</th><th>Donor</th><th>Weight</th><th>Current term</th></tr></thead><tbody>'+
+    [0,1].map(h=>'<tr><th>'+(h+1)+'</th>'+[u.z[h],v.z[h],m.weights[2][h][c],parts[h]].map(x=>'<td>'+fmt(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+  get('training').textContent='The four cells can each hold 20 or 40 seats, giving 16 possible tables. The model learned from 12 tables ('+m.train_correct+'/48 answers correct). It got '+m.test_correct+'/16 answers right on the four held-out tables. This small check does not establish broad generalization.';
+  get('average').textContent='Across all 16 tables and both rooms, switching the requested '+fields[c].toLowerCase()+' cell and patching just one head shifts the score toward the donor by '+fmt(m.mean_signed_change[c][0])+' on average for head 1 and '+fmt(m.mean_signed_change[c][1])+' for head 2.';
+}
+function resetPatches(){patch.fill(false);render()}
+function boot(){
+  for(let i=0;i<2;i++){
+    get('heads').insertAdjacentHTML('beforeend','<div class="unit" id="unit'+i+'"><div class="tag">Head '+(i+1)+'</div><div class="attn"></div><div class="track"><div class="fill"></div></div><div class="metric"></div><button class="toggle" id="toggle'+i+'"></button></div>');
+    get('toggle'+i).onclick=()=>{patch[i]=!patch[i];render()};
+  }
+  for(const id of ['seed','room','layout']) get(id).onchange=resetPatches;
+  get('reset').onclick=()=>{get('seed').selectedIndex=2;get('room').selectedIndex=0;get('layout').selectedIndex=1;resetPatches()};
+  render();
+}
+boot();
+</script>
+</html>

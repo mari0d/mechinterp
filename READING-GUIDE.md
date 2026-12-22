@@ -1,0 +1,123 @@
+# Guided reading for mechanistic interpretability
+
+Read one short section at a time. Each stop includes something to try. The articles and ARENA notebooks open online. The math course and two-head experiment work offline.
+
+## Lesson 1 · [Zoom In: An Introduction to Circuits](https://distill.pub/2020/circuits/zoom-in/)
+
+Chris Olah and colleagues · Distill, 2020
+
+Start here. Spend 15 minutes on a visual example. A feature is a pattern the network represents. A circuit is a group of components working together to do something. A polysemantic neuron responds to multiple, seemingly unrelated things.
+
+**Try it.** Draw one connection between a simpler feature and a more complex one. What change would you predict if that connection disappeared?
+
+## Lesson 1 · [A Comprehensive Mechanistic Interpretability Explainer & Glossary](https://www.lesswrong.com/posts/vnocLyeWXcAxtdDnP/a-comprehensive-mechanistic-interpretability-explainer-and)
+
+Neel Nanda · LessWrong
+
+Keep this as a lookup tool. Start with activation, residual stream and attention head. A weight persists across inputs. An activation is calculated for a particular input.
+
+**Try it.** Point to a weight and an activation in the two-head exercise. Which changes when you switch rooms?
+
+## Lesson 3 · [Fundamentals](https://learn.arena.education/chapter0_fundamentals/)
+
+ARENA · 0.0 prerequisites
+
+Optional coding bridge. Try the tensor manipulation exercises in 0.0. A tensor here is a collection of numbers indexed by one or more positions.
+
+**Try it.** Draw a batch of two sentences with three token positions and four features per position. How many numbers are stored?
+
+## Lesson 6 · [A Mathematical Framework for Transformer Circuits](https://transformer-circuits.pub/2021/framework/index.html)
+
+Nelson Elhage and colleagues · 2021
+
+First pass only. Read the background on the residual stream and an attention-only layer. The query–key (QK) circuit helps determine which positions a head reads. The output–value (OV) circuit describes what gets written from those positions. Leave the longer expansions for a second pass.
+
+**Try it.** Annotate an attention head diagram with the shape of each matrix. Explain why two heads might read the same token but write different information.
+
+## Lesson 6 · [Transformers from Scratch](https://learn.arena.education/chapter1_transformer_interp/01_transformers/)
+
+ARENA · 1.1
+
+Trace one token through an embedding, attention, a residual addition and the last map to scores. If PyTorch is new, begin by marking shapes on paper.
+
+**Try it.** Find a matrix multiplication in the exercises that needs a transpose. Predict the output shape before running it.
+
+## Lesson 8 · [In-context Learning and Induction Heads](https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html)
+
+Catherine Olsson and colleagues · 2022
+
+An induction head can help extend a pattern like A B … A with B. Focus on how a previous-token head and a later head can work together. The evidence differs between small attention-only models and larger networks.
+
+**Try it.** Invent two sequences that separate repeating the most frequent item from copying what followed a matching item.
+
+## Lesson 8 · [Introduction to Mechanistic Interpretability](https://learn.arena.education/chapter1_transformer_interp/02_intro_mech_interp/intro/)
+
+ARENA · 1.2 exercises
+
+Use the exercises notebook at the top. Find an induction head, inspect its attention pattern, then change its output. Try this before the more technical studies.
+
+**Try it.** Compare the correct-token score with the head active and removed. Repeat on an unrelated head and a fresh sequence.
+
+## Lesson 10 · [Toy Models of Superposition](https://transformer-circuits.pub/2022/toy_model/index.html)
+
+Nelson Elhage and colleagues · 2022
+
+Look at the first low-dimensional examples. Superposition is one way to represent many features with fewer dimensions. Sparsity can make the resulting interference affordable. The toy experiments illustrate a possible mechanism, not a universal explanation of polysemanticity.
+
+**Try it.** Draw three different feature directions in two dimensions. Which projections interfere? Why might that matter less if features rarely co-occur?
+
+## Lesson 13 · [Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small](https://arxiv.org/abs/2211.00593)
+
+Kevin Wang and colleagues · 2022 preprint
+
+Read the task definition, the circuit diagram and the discussion of faithfulness, completeness and minimality. The proposed explanation groups 26 heads into seven classes. Treat its coverage as an empirical question. Path patching tests a particular route through a computation.
+
+**Try it.** Predict which name wins in a fresh sentence. State what changing one path would tell you beyond changing the whole head.
+
+## Lesson 13 · [Indirect Object Identification](https://learn.arena.education/chapter1_transformer_interp/21_ioi/)
+
+ARENA · 1.4.1 exercises
+
+Reproduce a small part of the name-selection experiment. Keep the clean and altered sentences aligned by token position. Start with one head.
+
+**Try it.** Compare the correct-name score gap with a same-run patch and with a donor patch. Record a result that would weaken your explanation.
+
+## Lesson 15 · [Towards Best Practices of Activation Patching in Language Models](https://arxiv.org/abs/2309.16042)
+
+Fred Zhang and Neel Nanda · 2023 preprint
+
+Study how the choice of metric and the construction of the comparison prompt affect the apparent location of a behavior.
+
+**Try it.** Revisit one patch with both a logit gap and a probability change. What happens when the original probability is already near one?
+
+## Lesson 16 · [Towards Monosemanticity: Decomposing Language Models With Dictionary Learning](https://www.anthropic.com/research/towards-monosemanticity-decomposing-language-models-with-dictionary-learning)
+
+Trenton Bricken and colleagues · Anthropic, 2023
+
+A sparse autoencoder (SAE) learns to reconstruct an activation using a small number of active features from a larger collection. A sparse representation can be easier to interpret. Compare this with SVD, whose directions are perpendicular and ordered by stretch.
+
+**Try it.** What would you measure besides reconstruction error to decide whether a particular feature has a useful interpretation?
+
+## Lesson 16 · [A is for Absorption](https://arxiv.org/abs/2409.14507)
+
+David Chanin and colleagues · 2024 preprint
+
+Read this alongside the SAE work. A feature can split into narrower features. Other features can take over some cases you expected one feature to cover. An appealing label may have important exceptions.
+
+**Try it.** Give one positive example, one negative example and one case that could reveal a missed part of a proposed feature.
+
+## Lesson 17 · [How to use and interpret activation patching](https://arxiv.org/abs/2404.15255)
+
+Stefan Heimersheim and Neel Nanda · 2024
+
+Use this as an experimental-design checklist. An intervention can be hard to interpret if you do not know what the alternative state represents.
+
+**Try it.** Write a one-paragraph protocol with a baseline, intervention, matched control, metric and rule for rejecting the explanation.
+
+## Lesson 18 · [200 Concrete Open Problems in Mechanistic Interpretability](https://www.lesswrong.com/posts/LbrPTJ4fmABEdEnLf/200-concrete-open-problems-in-mechanistic-interpretability)
+
+Neel Nanda · LessWrong
+
+Use this as a project menu. Start with an A-rated problem, check for later work, then shrink it to one reproducible question. Difficulty estimates vary. Some projects require weeks.
+
+**Try it.** Write the prediction, the smallest dataset, a comparison condition and a stopping rule. Decide what evidence would make you change your mind.

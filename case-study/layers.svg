@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 421" role="img" aria-labelledby="head caption" font-family="system-ui,sans-serif">
+<title id="head">Similarity of final token representations across chunk sizes</title>
+<desc id="caption">With matching shaders the cosine similarity remains above 0.99. With borrowed shaders it falls from 0.844 to 0.170.</desc>
+<rect width="960" height="421" fill="#fbfcfa" rx="14"/>
+<text x="30" y="36" fill="#334756" font-size="23" font-weight="650" text-anchor="start">One suffix, two ways to process it</text>
+<text x="30" y="63" fill="#334756" font-size="14" font-weight="400" text-anchor="start">Cosine similarity of the last token’s state after processing nine tokens together or as eight plus one.</text>
+<path d="M68 349 h702" stroke="#cbd6d4"/>
+<text x="55" y="354" fill="#334756" font-size="14" font-weight="400" text-anchor="end">0.00</text>
+<path d="M68 287.0 h702" stroke="#cbd6d4"/>
+<text x="55" y="292.0" fill="#334756" font-size="14" font-weight="400" text-anchor="end">0.25</text>
+<path d="M68 225.0 h702" stroke="#cbd6d4"/>
+<text x="55" y="230.0" fill="#334756" font-size="14" font-weight="400" text-anchor="end">0.50</text>
+<path d="M68 163.0 h702" stroke="#cbd6d4"/>
+<text x="55" y="168.0" fill="#334756" font-size="14" font-weight="400" text-anchor="end">0.75</text>
+<path d="M68 101 h702" stroke="#cbd6d4"/>
+<text x="55" y="106" fill="#334756" font-size="14" font-weight="400" text-anchor="end">1.00</text>
+<text x="68" y="371" fill="#334756" font-size="14" font-weight="400" text-anchor="middle">0</text>
+<text x="158" y="371" fill="#334756" font-size="14" font-weight="400" text-anchor="middle">5</text>
+<text x="248" y="371" fill="#334756" font-size="14" font-weight="400" text-anchor="middle">10</text>
+<text x="338" y="371" fill="#334756" font-size="14" font-weight="400" text-anchor="middle">15</text>
+<text x="428" y="371" fill="#334756" font-size="14" font-weight="400" text-anchor="middle">20</text>
+<text x="518" y="371" fill="#334756" font-size="14" font-weight="400" text-anchor="middle">25</text>
+<text x="608" y="371" fill="#334756" font-size="14" font-weight="400" text-anchor="middle">30</text>
+<text x="698" y="371" fill="#334756" font-size="14" font-weight="400" text-anchor="middle">35</text>
+<text x="770" y="371" fill="#334756" font-size="14" font-weight="400" text-anchor="middle">39</text>
+<text x="419" y="401" fill="#334756" font-size="14" font-weight="600" text-anchor="middle">Decoder layer</text>
+<polyline points="68,101.000 86,101.000 104,101.000 122,101.001 140,101.002 158,101.003 176,101.003 194,101.003 212,101.004 230,101.005 248,101.006 266,101.009 284,101.012 302,101.430 320,101.097 338,101.223 356,101.436 374,102.441 392,102.421 410,102.749 428,102.768 446,103.146 464,102.849 482,102.317 500,102.310 518,101.866 536,101.894 554,101.860 572,101.878 590,101.669 608,101.690 626,101.705 644,101.815 662,101.505 680,101.576 698,101.658 716,102.080 734,102.043 752,102.113 770,102.394" fill="none" stroke="#006b54" stroke-width="2.5" />
+<circle cx="68" cy="101.000" r="2.7" fill="#006b54"><title>Layer 0 · 1.000000</title></circle>
+<circle cx="86" cy="101.000" r="2.7" fill="#006b54"><title>Layer 1 · 1.000000</title></circle>
+<circle cx="104" cy="101.000" r="2.7" fill="#006b54"><title>Layer 2 · 0.999999</title></circle>
+<circle cx="122" cy="101.001" r="2.7" fill="#006b54"><title>Layer 3 · 0.999995</title></circle>
+<circle cx="140" cy="101.002" r="2.7" fill="#006b54"><title>Layer 4 · 0.999992</title></circle>
+<circle cx="158" cy="101.003" r="2.7" fill="#006b54"><title>Layer 5 · 0.999989</title></circle>
+<circle cx="176" cy="101.003" r="2.7" fill="#006b54"><title>Layer 6 · 0.999988</title></circle>
+<circle cx="194" cy="101.003" r="2.7" fill="#006b54"><title>Layer 7 · 0.999987</title></circle>
+<circle cx="212" cy="101.004" r="2.7" fill="#006b54"><title>Layer 8 · 0.999984</title></circle>
+<circle cx="230" cy="101.005" r="2.7" fill="#006b54"><title>Layer 9 · 0.999981</title></circle>
+<circle cx="248" cy="101.006" r="2.7" fill="#006b54"><title>Layer 10 · 0.999977</title></circle>
+<circle cx="266" cy="101.009" r="2.7" fill="#006b54"><title>Layer 11 · 0.999966</title></circle>
+<circle cx="284" cy="101.012" r="2.7" fill="#006b54"><title>Layer 12 · 0.999952</title></circle>
+<circle cx="302" cy="101.430" r="2.7" fill="#006b54"><title>Layer 13 · 0.998268</title></circle>
+<circle cx="320" cy="101.097" r="2.7" fill="#006b54"><title>Layer 14 · 0.999607</title></circle>
+<circle cx="338" cy="101.223" r="2.7" fill="#006b54"><title>Layer 15 · 0.999103</title></circle>
+<circle cx="356" cy="101.436" r="2.7" fill="#006b54"><title>Layer 16 · 0.998243</title></circle>
+<circle cx="374" cy="102.441" r="2.7" fill="#006b54"><title>Layer 17 · 0.994190</title></circle>
+<circle cx="392" cy="102.421" r="2.7" fill="#006b54"><title>Layer 18 · 0.994269</title></circle>
+<circle cx="410" cy="102.749" r="2.7" fill="#006b54"><title>Layer 19 · 0.992947</title></circle>
+<circle cx="428" cy="102.768" r="2.7" fill="#006b54"><title>Layer 20 · 0.992871</title></circle>
+<circle cx="446" cy="103.146" r="2.7" fill="#006b54"><title>Layer 21 · 0.991346</title></circle>
+<circle cx="464" cy="102.849" r="2.7" fill="#006b54"><title>Layer 22 · 0.992545</title></circle>
+<circle cx="482" cy="102.317" r="2.7" fill="#006b54"><title>Layer 23 · 0.994690</title></circle>
+<circle cx="500" cy="102.310" r="2.7" fill="#006b54"><title>Layer 24 · 0.994718</title></circle>
+<circle cx="518" cy="101.866" r="2.7" fill="#006b54"><title>Layer 25 · 0.996507</title></circle>
+<circle cx="536" cy="101.894" r="2.7" fill="#006b54"><title>Layer 26 · 0.996397</title></circle>
+<circle cx="554" cy="101.860" r="2.7" fill="#006b54"><title>Layer 27 · 0.996531</title></circle>
+<circle cx="572" cy="101.878" r="2.7" fill="#006b54"><title>Layer 28 · 0.996458</title></circle>
+<circle cx="590" cy="101.669" r="2.7" fill="#006b54"><title>Layer 29 · 0.997304</title></circle>
+<circle cx="608" cy="101.690" r="2.7" fill="#006b54"><title>Layer 30 · 0.997216</title></circle>
+<circle cx="626" cy="101.705" r="2.7" fill="#006b54"><title>Layer 31 · 0.997159</title></circle>
+<circle cx="644" cy="101.815" r="2.7" fill="#006b54"><title>Layer 32 · 0.996714</title></circle>
+<circle cx="662" cy="101.505" r="2.7" fill="#006b54"><title>Layer 33 · 0.997964</title></circle>
+<circle cx="680" cy="101.576" r="2.7" fill="#006b54"><title>Layer 34 · 0.997679</title></circle>
+<circle cx="698" cy="101.658" r="2.7" fill="#006b54"><title>Layer 35 · 0.997347</title></circle>
+<circle cx="716" cy="102.080" r="2.7" fill="#006b54"><title>Layer 36 · 0.995645</title></circle>
+<circle cx="734" cy="102.043" r="2.7" fill="#006b54"><title>Layer 37 · 0.995794</title></circle>
+<circle cx="752" cy="102.113" r="2.7" fill="#006b54"><title>Layer 38 · 0.995513</title></circle>
+<circle cx="770" cy="102.394" r="2.7" fill="#006b54"><title>Layer 39 · 0.994379</title></circle>
+<text x="790" y="102.39392109776537" fill="#006b54" font-size="14" font-weight="600" text-anchor="start">Matched shaders</text>
+<text x="790" y="124.39392109776537" fill="#006b54" font-size="17" font-weight="400" text-anchor="start">0.9944</text>
+<polyline points="68,139.811 86,138.891 104,151.538 122,163.339 140,187.050 158,188.043 176,193.784 194,204.234 212,206.781 230,211.100 248,220.539 266,232.380 284,242.338 302,262.431 320,249.663 338,259.742 356,269.112 374,288.675 392,294.979 410,298.612 428,299.261 446,306.073 464,313.666 482,315.029 500,312.499 518,308.824 536,313.038 554,308.979 572,308.695 590,296.593 608,297.064 626,297.155 644,297.188 662,284.014 680,284.515 698,282.310 716,272.837 734,279.215 752,288.734 770,306.794" fill="none" stroke="#a43d20" stroke-width="2.5" stroke-dasharray="6 4"/>
+<circle cx="68" cy="139.811" r="2.7" fill="#a43d20"><title>Layer 0 · 0.843503</title></circle>
+<circle cx="86" cy="138.891" r="2.7" fill="#a43d20"><title>Layer 1 · 0.847212</title></circle>
+<circle cx="104" cy="151.538" r="2.7" fill="#a43d20"><title>Layer 2 · 0.796216</title></circle>
+<circle cx="122" cy="163.339" r="2.7" fill="#a43d20"><title>Layer 3 · 0.748635</title></circle>
+<circle cx="140" cy="187.050" r="2.7" fill="#a43d20"><title>Layer 4 · 0.653023</title></circle>
+<circle cx="158" cy="188.043" r="2.7" fill="#a43d20"><title>Layer 5 · 0.649018</title></circle>
+<circle cx="176" cy="193.784" r="2.7" fill="#a43d20"><title>Layer 6 · 0.625869</title></circle>
+<circle cx="194" cy="204.234" r="2.7" fill="#a43d20"><title>Layer 7 · 0.583733</title></circle>
+<circle cx="212" cy="206.781" r="2.7" fill="#a43d20"><title>Layer 8 · 0.573465</title></circle>
+<circle cx="230" cy="211.100" r="2.7" fill="#a43d20"><title>Layer 9 · 0.556047</title></circle>
+<circle cx="248" cy="220.539" r="2.7" fill="#a43d20"><title>Layer 10 · 0.517988</title></circle>
+<circle cx="266" cy="232.380" r="2.7" fill="#a43d20"><title>Layer 11 · 0.470241</title></circle>
+<circle cx="284" cy="242.338" r="2.7" fill="#a43d20"><title>Layer 12 · 0.430090</title></circle>
+<circle cx="302" cy="262.431" r="2.7" fill="#a43d20"><title>Layer 13 · 0.349067</title></circle>
+<circle cx="320" cy="249.663" r="2.7" fill="#a43d20"><title>Layer 14 · 0.400551</title></circle>
+<circle cx="338" cy="259.742" r="2.7" fill="#a43d20"><title>Layer 15 · 0.359910</title></circle>
+<circle cx="356" cy="269.112" r="2.7" fill="#a43d20"><title>Layer 16 · 0.322129</title></circle>
+<circle cx="374" cy="288.675" r="2.7" fill="#a43d20"><title>Layer 17 · 0.243248</title></circle>
+<circle cx="392" cy="294.979" r="2.7" fill="#a43d20"><title>Layer 18 · 0.217827</title></circle>
+<circle cx="410" cy="298.612" r="2.7" fill="#a43d20"><title>Layer 19 · 0.203179</title></circle>
+<circle cx="428" cy="299.261" r="2.7" fill="#a43d20"><title>Layer 20 · 0.200559</title></circle>
+<circle cx="446" cy="306.073" r="2.7" fill="#a43d20"><title>Layer 21 · 0.173094</title></circle>
+<circle cx="464" cy="313.666" r="2.7" fill="#a43d20"><title>Layer 22 · 0.142477</title></circle>
+<circle cx="482" cy="315.029" r="2.7" fill="#a43d20"><title>Layer 23 · 0.136978</title></circle>
+<circle cx="500" cy="312.499" r="2.7" fill="#a43d20"><title>Layer 24 · 0.147181</title></circle>
+<circle cx="518" cy="308.824" r="2.7" fill="#a43d20"><title>Layer 25 · 0.161999</title></circle>
+<circle cx="536" cy="313.038" r="2.7" fill="#a43d20"><title>Layer 26 · 0.145008</title></circle>
+<circle cx="554" cy="308.979" r="2.7" fill="#a43d20"><title>Layer 27 · 0.161375</title></circle>
+<circle cx="572" cy="308.695" r="2.7" fill="#a43d20"><title>Layer 28 · 0.162520</title></circle>
+<circle cx="590" cy="296.593" r="2.7" fill="#a43d20"><title>Layer 29 · 0.211317</title></circle>
+<circle cx="608" cy="297.064" r="2.7" fill="#a43d20"><title>Layer 30 · 0.209418</title></circle>
+<circle cx="626" cy="297.155" r="2.7" fill="#a43d20"><title>Layer 31 · 0.209051</title></circle>
+<circle cx="644" cy="297.188" r="2.7" fill="#a43d20"><title>Layer 32 · 0.208919</title></circle>
+<circle cx="662" cy="284.014" r="2.7" fill="#a43d20"><title>Layer 33 · 0.262039</title></circle>
+<circle cx="680" cy="284.515" r="2.7" fill="#a43d20"><title>Layer 34 · 0.260020</title></circle>
+<circle cx="698" cy="282.310" r="2.7" fill="#a43d20"><title>Layer 35 · 0.268910</title></circle>
+<circle cx="716" cy="272.837" r="2.7" fill="#a43d20"><title>Layer 36 · 0.307111</title></circle>
+<circle cx="734" cy="279.215" r="2.7" fill="#a43d20"><title>Layer 37 · 0.281393</title></circle>
+<circle cx="752" cy="288.734" r="2.7" fill="#a43d20"><title>Layer 38 · 0.243010</title></circle>
+<circle cx="770" cy="306.794" r="2.7" fill="#a43d20"><title>Layer 39 · 0.170185</title></circle>
+<text x="790" y="306.7942201576983" fill="#a43d20" font-size="14" font-weight="600" text-anchor="start">Borrowed shaders</text>
+<text x="790" y="328.7942201576983" fill="#a43d20" font-size="17" font-weight="400" text-anchor="start">0.1702</text>
+</svg>

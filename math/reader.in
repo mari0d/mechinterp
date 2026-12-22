@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mechanistic interpretability · Math studio</title>
+<style>{{STYLES}}</style>
+</head>
+<body>
+<header>
+<a class="logo" href="#start" aria-label="Course home"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 27H29M5 29V3M5 27L23 6M17 6H23V12" stroke="currentColor" stroke-width="2.5" fill="none"/><circle cx="22" cy="21" r="4" fill="#eb9769"/></svg> Mechinterp <span> / &nbsp; Math studio</span></a>
+<div class="top"><button id="menu" aria-expanded="false" aria-controls="outline">Lessons</button><a href="#readings">Reading guide</a><a href="first-experiment/first-experiment.html" id="lablink">Head experiment ↗</a></div>
+</header>
+<div class="shell">
+<aside id="outline"><div class="progress"><div class="num" id="meter"></div><progress max="72" value="0" id="bar" aria-label="Problems solved"></progress></div><nav id="nav" aria-label="Course contents"></nav></aside>
+<main id="page" tabindex="-1"></main>
+</div>
+<noscript>Open math/Workbook.md to use the entire course without JavaScript.</noscript>
+<script>
+'use strict';
+const chapters={{CHAPTERS}};
+const models={{MODELS}};
+{{WIDGETS}}
+{{READER}}
+</script>
+</body>
+</html>
