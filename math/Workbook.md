@@ -44,7 +44,9 @@ Mostly, but not always, and the difference matters for experiments. The calculat
 
 Even greedy runs can differ in practice. Computers round every arithmetic result, so adding the same numbers in a different order can change the last digits. Graphics chips reorder additions depending on how work is split up, for example how many requests are processed together. Usually nothing visible changes. But when two words have nearly equal scores, a tiny difference can flip which one wins, and everything written after it then diverges. The Qwen case study in this course is a real example: with a mismatched GPU shader library, processing the same final nine tokens together instead of one at a time moved the correct answer's probability from about 99.99% to under 0.001%. The input never changed.
 
-For an interpretability experiment this means: compare scores and probabilities rather than sampled text, use greedy decoding when you need text, and run the unchanged input more than once first to see how much things move on their own. Only a change larger than that noise floor tells you anything. Debugging a flaky crash works the same way: confirm it reproduces before you trust a patch that seems to fix it.
+For an interpretability experiment this means: compare scores and probabilities rather than sampled text, use greedy decoding when you need text, and run the unchanged input more than once first to see how much things move on their own. Only a change larger than that noise floor tells you anything.
+
+> **Noise floor: how much results move when nothing was changed. An effect only counts if it is bigger than this.** In everyday terms: Like weighing yourself twice in a row: if the scale moves half a kilo on its own, a 200-gram change means nothing.
 
 ### Why open the box?
 
@@ -58,11 +60,17 @@ It is a young research field, mostly from the last five years, that tries to rev
 
 Its main ideas are features, circuits and superposition. A feature is something the network represents, such as "this text is French" or "this number is a seat count". A feature is usually a direction in a vector of internal numbers, which is why vectors and projections come first in this course. A circuit is a group of components working together on a task, such as heads that copy a name from earlier in the text. Superposition means a network can pack more features than it has dimensions, so a single internal number often means several things at once.
 
+> **Superposition: a set of internal numbers encodes more features than it has dimensions, so each number can mean several things depending on context.** In everyday terms: Like a word with several meanings, such as "bank" for a river or for money. Context tells you which one is meant.
+
 Its main methods are probes, which read a feature out of the internal numbers; patching and ablation, which replace or remove one internal value and measure the effect; sparse autoencoders, which split internal vectors into many simpler features; and attribution graphs, which trace a path from input to answer. Lessons 13 and 16–18 introduce these. The Go further page lists the key papers.
+
+> **Patching: copy one internal value from a different run into this one, keep everything else fixed, and see whether the answer changes.** In everyday terms: Like baking two loaves that differ in one ingredient, then swapping just one step of the process from one loaf into the other to see if that step explains the difference.
 
 People work on it because these models are now used for real decisions. Knowing how a model reaches an answer helps detect unsafe or deceptive behaviour, fix errors and decide when to trust it. It is also simply good science: a working network is a new kind of object to understand. Research groups at Anthropic, Google DeepMind and OpenAI work on it, along with universities and many independent researchers. Some of them started exactly where this course starts.
 
-> Think of a program you only have as a compiled binary. Running it tells you what it does. Disassembling it and patching one instruction at a time tells you how. A trained model is like that binary, except that its instructions are millions of numbers. Lessons 1–17 teach you to read them. Lesson 18 is your first patch.
+> **Studying a system nobody can explain from the inside** In everyday terms: Think of a dish you can only taste. Tasting tells you what it is like. Cooking it again while leaving out or swapping one ingredient at a time tells you what each one does. A trained model is like that dish, except its ingredients are millions of numbers.
+
+> Lessons 1–17 teach you to read the numbers. Lesson 18 is your first experiment.
 
 ### How the course is laid out
 
@@ -415,6 +423,8 @@ A projection onto a line is the closest point on that line to the original vecto
 
 Why divide? The remaining vector must be perpendicular to d. Substitute r = x − c d into r · d = 0. This gives x · d − c(d · d) = 0. Solve for c.
 
+> **Probe: read what one part holds, along one direction, without changing anything. Reading is correlation; only an intervention shows the part is actually used.** In everyday terms: Like reading a thermometer at one spot in an oven: it tells you the temperature there, not whether that spot affects the bread.
+
 ### Remove a direction
 
 Take x = [4, 2] and d = [1, 1]. The direction has squared length 2.
@@ -426,6 +436,8 @@ Take x = [4, 2] and d = [1, 1]. The direction has squared length 2.
 `r · d = 1 − 1 = 0      p + r = [4, 2]`
 
 Use both checks. The pieces should add back to x, and the remainder should be perpendicular to d. Multiplying d by any nonzero constant leaves the projection unchanged.
+
+> **Ablation: remove one part, often by setting its output to zero, and see what stops working.** In everyday terms: Like leaving one ingredient out entirely and seeing whether the dish still works.
 
 ### Did the answer change?
 
@@ -682,6 +694,8 @@ For an activation h, replacing it by h′ gives an estimated score change of (ds
 
 For a linear readout s = 3h + 1, that estimate is exact. For a nonlinear score, compare it with a measured patch. One improvement is to average gradients along a path between the two values. For h² from 4 to 0 the slope falls linearly from 8 to 0. Its average is 4 and 4 × (−4) gives the exact change.
 
+> **Attribution: trace how much each earlier part contributed to the final answer.** In everyday terms: Like working out how much of a dish's saltiness came from each ingredient by following each one through the recipe.
+
 > In a gradient-based attribution experiment, rank candidate components by their estimated effects. Test a few high-ranked and low-ranked candidates with actual interventions. A large gradient alone does not say how far an activation moved.
 
 [Try the interactive example for this lesson](../START-HERE.html#lesson-13).
@@ -821,6 +835,8 @@ Let P be the original probabilities and Q the probabilities after removing a com
 
 Read the formula from inside out. For each token divide the old probability by the new one. Take the natural log. Weight it by the old probability. Add the results. A token that gained probability can make a negative contribution. The total cannot be negative in exact arithmetic.
 
+> **Ablation: remove one part, often by setting its output to zero, and see what stops working.** In everyday terms: Like leaving one ingredient out entirely and seeing whether the dish still works.
+
 ### Work both terms
 
 Start with P = [0.8, 0.2]. After ablation Q = [0.5, 0.5]. Work with unrounded numbers until the last step.
@@ -869,6 +885,8 @@ Choose a null hypothesis, run an exact sign test and explain what a p-value perm
 Suppose you suspect one attention head helps select the correct room. For each independent prompt, measure the correct-token score minus a distractor score in both runs. Define the paired effect as the original gap minus the ablated gap. A positive value means removing the head hurt the margin.
 
 State the question in advance. We will test whether positive effects are more common than negative effects among non-ties. Under the null hypothesis, a nonzero effect is equally likely to have either sign. The alternative says positives are more likely. This is a one-sided test. Do not choose the direction after seeing the data.
+
+> **Noise floor: how much results move when nothing was changed. An effect only counts if it is bigger than this.** In everyday terms: Like weighing yourself twice in a row: if the scale moves half a kilo on its own, a 200-gram change means nothing.
 
 ### Count equally likely outcomes
 
@@ -933,9 +951,13 @@ Set the first head’s scalar to zero. Keep the rest fixed. This is a zero ablat
 
 The score gradient with respect to h is exactly w. This linear final layer makes the gradient estimate exact for the change in score. The sigmoid that converts that score to a probability is nonlinear.
 
+> **Ablation: remove one part, often by setting its output to zero, and see what stops working.** In everyday terms: Like leaving one ingredient out entirely and seeing whether the dish still works.
+
 ### Compare with a donor patch
 
 Change Blue’s theatre capacity to 40 in a separate run. Head 1 now outputs about −2.443803. Patching that number into the original state gives a new score of about 8.24735. This intervention tests whether the donor’s internal signal can change the original answer. Zeroing the head instead tests what happens when the signal is absent.
+
+> **Patching: copy one internal value from a different run into this one, keep everything else fixed, and see whether the answer changes.** In everyday terms: Like baking two loaves that differ in one ingredient, then swapping just one step of the process from one loaf into the other to see if that step explains the difference.
 
 > Head 2 pays a little more attention to Blue. Head 1 carries more influence over this particular theatre decision. Try the classroom layout before claiming either head is generally more important.
 

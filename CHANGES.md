@@ -122,3 +122,9 @@ The repository is public and served by GitHub Pages at https://mari0d.github.io/
 - Tests: Node renders both pages and moves every lesson 00 control. `test_visuals.js` checks each prompt's data and every step. The browser test plays lesson 00 and checks both pages at phone width (52 checks).
 
 - Lesson 00 gained "Same input, same answer?": the calculation is deterministic, sampling and temperature add randomness, and floating-point reordering on GPUs can still flip near-ties under greedy decoding (the case study is a real instance). For experiments: compare scores, use greedy text, and measure the noise floor before trusting an effect. The calculator analogy became a compiled binary, which suits the security audience.
+
+## Examples in your own terms · 22 December 2026
+
+- **Optional background picker** on the home page: curious newcomer (the default), software developer, security researcher, scientist or data analyst, or hardware or electronics engineer. It is saved with progress; the sidebar shows the current choice with a link to change it. With no choice made, the course uses everyday examples and never asks again.
+- **Seven concepts get an analogy per background** (`math/analogies.txt`): studying a black box, patching, ablation, probes, attribution, superposition and the noise floor. Each callout starts with a one-line definition, so it also works where the lesson has not named the concept yet. They appear in lesson 00 (4), lesson 8 (probe, ablation), 13 (attribution), 16 (ablation), 17 (noise floor) and 18 (ablation, patching). The printable workbook shows the everyday version. The security versions use the compiled-binary, NOP, breakpoint and taint-tracking parallels.
+- Tests: Node switches through every background and checks every callout; the browser test checks that a choice survives a reload (53 browser checks).

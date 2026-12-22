@@ -38,9 +38,18 @@ for record in (BASE / 'course.txt').read_text(encoding='utf-8').split('@@ ')[1:]
     assert sum(line.startswith('@ ') for line in c['body']) == 1
     chapters.append(c)
 assert len(chapters) == 18
+# Analogies by background: key|gloss|curious|developer|security|science|hardware
+analogies = {}
+for row in (BASE/'analogies.txt').read_text(encoding='utf-8').splitlines():
+    key, *texts = row.split('|')
+    assert len(texts) == 6 and all(texts), key
+    analogies[key] = texts
 title, goal, *lines = (BASE/'intro.txt').read_text(encoding='utf-8').strip().splitlines()
 intro = dict(title=title, goal=goal, body=[line for line in lines if line])
 assert sum(line.startswith('@ ') for line in intro['body']) == 1
+for line in intro['body'] + [l for c in chapters for l in c['body']]:
+    if line.startswith('% '):
+        assert line[2:] in analogies, 'unknown analogy ' + line
 reading = ['# Guided reading for mechanistic interpretability', '',
            'Read one short section at a time. Each stop includes something to try. The articles and ARENA notebooks open online. The math course and two-head experiment work offline.', '']
 for row in (BASE/'readings.txt').read_text(encoding='utf-8').splitlines():
@@ -70,6 +79,9 @@ def body_md(lines, anchor):
             line = '`' + line[2:] + '`'
         elif line.startswith('## '):
             line = '#' + line
+        elif line.startswith('% '):
+            gloss, everyday = analogies[line[2:]][:2]
+            line = f'> **{gloss}** In everyday terms: {everyday}'
         out.extend([line, ''])
     return out
 
@@ -94,7 +106,7 @@ source = (ROOT/'first-experiment/first-experiment.html').read_text(encoding='utf
 models = json.loads(source.split('const models=')[1].split(';')[0])
 page = (BASE/'reader.in').read_text(encoding='utf-8')
 for name, value in [('CHAPTERS', json.dumps(chapters, ensure_ascii=False)),
-                    ('MODELS', json.dumps(models)), ('FURTHER', json.dumps(further, ensure_ascii=False)), ('INTRO', json.dumps(intro, ensure_ascii=False)), ('STYLES', (BASE/'styles.css').read_text(encoding='utf-8')),
+                    ('MODELS', json.dumps(models)), ('FURTHER', json.dumps(further, ensure_ascii=False)), ('INTRO', json.dumps(intro, ensure_ascii=False)), ('ANALOGIES', json.dumps(analogies, ensure_ascii=False)), ('STYLES', (BASE/'styles.css').read_text(encoding='utf-8')),
                     ('GEOMETRY', (BASE/'geometry.js').read_text(encoding='utf-8')),
                     ('WIRING', (ROOT/'first-experiment/wiring.js').read_text(encoding='utf-8')),
                     ('WIDGETS', (BASE/'widgets.js').read_text(encoding='utf-8')), ('READER', (BASE/'reader.js').read_text(encoding='utf-8'))]:

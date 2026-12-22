@@ -67,6 +67,22 @@ function test(){
   location.hash='#further';render();
   assert.equal(el('page').innerHTML.match(/class="pick"/g).length,further.length);
   assert(further.length>=12);
+  // Background picker: saved in state, changes the examples in lessons.
+  location.hash='#start';render();
+  assert(el('page').innerHTML.includes('What’s your background?'));
+  for(const [id] of backgrounds){
+    el('bg-'+id).onclick();
+    assert.equal(state.background,id);
+    for(const key of Object.keys(analogies)){
+      const html=analogy(key),i=backgrounds.findIndex(b=>b[0]===id);
+      assert(html.includes(esc(analogies[key][i+1])),id+' '+key);
+    }
+  }
+  el('bg-security').onclick();
+  location.hash=lessonLink(13);render();
+  assert(el('page').innerHTML.includes('taint tracking'));
+  assert(el('bgnote').textContent.includes('Security researcher'));
+  location.hash=lessonLink(18);render();
   assert.equal(el('bar').value,72);
   location.hash='#readings';render();
   assert.equal(el('page').innerHTML.match(/class="reading"/g).length,22);

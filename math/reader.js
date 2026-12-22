@@ -25,10 +25,19 @@ const tasks=[
  'State a null hypothesis and choose a test before looking at results.',
  'Write a claim with a control, a counterexample and a scope limit.'
 ];
+// Background picker: examples in the learner's own terms. Order matches analogies.txt columns.
+const backgrounds=[
+ ['curious','Curious newcomer','Everyday examples · the default'],
+ ['developer','Software developer','Debuggers, tests, profilers'],
+ ['security','Security researcher','Reverse engineering, patching, tracing'],
+ ['science','Scientist or data analyst','Experiments, controls, measurement'],
+ ['hardware','Hardware or electronics engineer','Scopes, signals, schematics']
+];
 let state={solved:{},last:1},storageOK=true;
 try{
   const data=JSON.parse(localStorage.getItem(key));
   if(data&&data.solved&&Number.isInteger(data.last)&&data.last>=1&&data.last<=18)state=data;
+  if(state.background&&!backgrounds.some(b=>b[0]===state.background))delete state.background;
   localStorage.setItem(key,JSON.stringify(state));
 }catch(e){storageOK=false}
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){storageOK=false}}
@@ -49,6 +58,8 @@ function navigation(n){
   s+='<div class="num">After the course</div><a href="#further" '+(n==='further'?'aria-current="page"':'')+'><span>→</span>Go further</a>';
   el('nav').innerHTML=s;
   el('meter').textContent=total+' of 72 problems solved';
+  const bg=backgrounds.find(b=>b[0]===state.background);
+  el('bgnote').textContent='Examples: '+(bg?bg[1]:'everyday')+' · change';
   el('bar').value=total;
 }
 function reading(item,open=false){
@@ -102,6 +113,9 @@ function home(){
   el('page').innerHTML='<div class="cover"><div><div class="num">From Algebra I · 18 lessons</div><h1>Math for reading a model</h1><p class="lead">Start with two numbers. Work up to measuring how one part of a trained model changes its answer.</p></div>'+
     '<svg viewBox="0 0 216 196" aria-hidden="true"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#c6d8cf"/></pattern></defs><rect x="10" y="6" width="195" height="184" rx="10" fill="url(#grid)"/><path d="M15 160H201M40 184V12" stroke="#87a398" stroke-width="2"/><path d="M40 160L160 40L180 160Z" fill="#d1e9db" opacity=".65"/><path d="M40 160L160 40M143 40H160V57" stroke="#006a55" stroke-width="4" fill="none"/><path d="M40 160H180L168 148M180 160L168 172" stroke="#b8471a" stroke-width="4" fill="none"/><path d="M160 40L180 160" stroke="#496568" stroke-width="2" stroke-dasharray="5 6"/></svg></div>'+
     '<div class="row"><a class="btn primary" href="'+(fresh()?'#intro':lessonLink(state.last))+'">'+(fresh()?'Start with 00 · What is an LLM?':state.last===1?'Start lesson 01':'Resume lesson '+pad(state.last))+'</a><a class="btn" href="first-experiment/first-experiment.html">Patch a head ↗</a></div>'+
+    '<section class="picker"><h2>What’s your background? <span class="small">(optional)</span></h2><p>The course explains each method with an everyday example. If you prefer, pick a background and the examples come from your field instead. You can change it at any time, and it is saved with your progress.</p>'+
+    '<div class="choices" role="group" aria-label="Your background">'+backgrounds.map(([id,name,desc])=>'<button class="choice" id="bg-'+id+'" aria-pressed="'+(state.background===id)+'"><strong>'+name+'</strong><span>'+desc+'</span></button>').join('')+'</div>'+
+    (state.background?analogy('blackbox'):'')+'</section>'+
     '<h2>Your first 25 minutes</h2><p>Take a sheet of paper. For two lists of equal length, multiply matching entries, then add the products. That is a dot product. This short exercise uses it to choose a winner.</p>'+
     '<ol><li><strong>5 minutes.</strong> Write down the state [3, 4]. The two scoring rows are [2, −1] and [1, 1].</li><li><strong>10 minutes.</strong> Score each row by hand. For the first, calculate 2 × 3 + (−1) × 4. Now set the second state entry to zero. Which row wins?</li><li><strong>10 minutes.</strong> Check with the sliders. Make up another pair of scores. Can you explain which part of the input changed the decision?</li></ol>'+
     '<section class="interactive" id="demo"></section>'+
@@ -112,6 +126,7 @@ function home(){
     ['Decode a weighted sum and its notation.','Explain why high cosine can hide a large change.','Multiply two matrices and verify the shape.','Change basis and remove one direction.','Compare an eigenvalue with a singular value.','Estimate one slope and make a loss smaller.','Trace a gradient and average paired effects.','Compare two output distributions.','Evaluate an ablation and limit the claim.'].map((s,i)=>'<tr><td>'+(i+1)+'</td><td><a href="#lesson-'+(2*i+1)+'">'+pad(2*i+1)+'</a> · <a href="#lesson-'+(2*i+2)+'">'+pad(2*i+2)+'</a></td><td>'+s+'</td></tr>').join('')+'</tbody></table>'+
     '<h2>How to study</h2><p>Try each calculation before opening the hint. Aim to solve at least three of four without help and explain the last question. Revisit missed questions two days later. The reading links are optional. Start with the <a href="#readings">visual circuits article</a> alongside lesson 1. When you finish, <a href="#further">go further</a> with books, videos, tools and current research.</p>'+
     '<div class="box"><h3>Course files</h3><p><a href="math/Workbook.html">Workbook</a> · <a href="math/Solutions.html">Worked solutions</a> · <a href="first-experiment/README.html">Four-week research plan</a> · <a href="case-study/README.html">Qwen case study</a></p><p class="small">The course and the workshop work offline. Online readings are optional. '+(storageOK?'Progress is saved in this browser when local file storage is available. Moving this file or clearing site data may reset it.':'Browser storage is unavailable. Progress lasts for this open page.')+'</p></div>';
+  backgrounds.forEach(([id])=>el('bg-'+id).onclick=()=>{state.background=id;save();navigation(0);home()});
   drawDemo('matrix','demo');
 }
 function readPage(){
@@ -149,12 +164,18 @@ function checkAnswer(input,expected){
   }))return '';
   return 'Try again. Check the signs and keep extra digits until the final step.';
 }
+function analogy(key){
+  const i=Math.max(0,backgrounds.findIndex(b=>b[0]===state.background)),[gloss,...texts]=analogies[key];
+  // With no choice made, everyday examples are the quiet default: no prompt to choose.
+  return '<div class="tip analogy"><div class="num">'+(state.background?'In your terms · '+esc(backgrounds[i][1]):'In everyday terms')+'</div><p><strong>'+esc(gloss)+'</strong></p><p>'+esc(texts[i])+'</p></div>';
+}
 function bodyHTML(lines){
   return lines.map(s=>{
     if(s.startsWith('## '))return '<h2>'+esc(s.slice(3))+'</h2>';
     if(s.startsWith('= '))return '<div class="formula">'+esc(s.slice(2))+'</div>';
     if(s.startsWith('> '))return '<div class="tip">'+esc(s.slice(2))+'</div>';
     if(s.startsWith('@ '))return '<section class="interactive" id="demo"></section>';
+    if(s.startsWith('% '))return analogy(s.slice(2));
     return '<p>'+esc(s)+'</p>';
   }).join('');
 }

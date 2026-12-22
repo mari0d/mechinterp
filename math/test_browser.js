@@ -56,6 +56,13 @@ const page='file://'+path.resolve(__dirname,'../START-HERE.html');
       assert(await b.eval(`el('rotation').textContent.includes('Aligned')`));
       checks++;
     }
+    // The background picker survives a reload (it is saved with progress).
+    await go('start');
+    await b.eval(`el('bg-hardware').click()`);
+    await b.open('about:blank');await b.open(page+'#lesson-8');
+    assert(await b.eval(`el('page').innerHTML.includes('scope probe')`),'hardware example after reload');
+    assert.match(await b.eval(`el('bgnote').textContent`),/Hardware/);
+    checks++;
     // Lesson 00: Play walks the six steps of one prediction.
     await go('intro');
     await b.eval(`el('demo-play').click()`);

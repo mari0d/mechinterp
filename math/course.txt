@@ -165,12 +165,14 @@ A projection onto a line is the closest point on that line to the original vecto
 = coefficient = (x · d) / (d · d)
 = projection p = coefficient × d      remainder r = x − p
 Why divide? The remaining vector must be perpendicular to d. Substitute r = x − c d into r · d = 0. This gives x · d − c(d · d) = 0. Solve for c.
+% probe
 ## Remove a direction
 Take x = [4, 2] and d = [1, 1]. The direction has squared length 2.
 = x · d = 6      coefficient = 6/2 = 3
 = p = 3[1, 1] = [3, 3]      r = [4, 2] − [3, 3] = [1, −1]
 = r · d = 1 − 1 = 0      p + r = [4, 2]
 Use both checks. The pieces should add back to x, and the remainder should be perpendicular to d. Multiplying d by any nonzero constant leaves the projection unchanged.
+% ablation
 ## Did the answer change?
 Take two token rows [1, 0] and [0, 1]. Before removal, their scores are 4 and 2. Afterwards they are 1 and −1. The gap stays 2 because the projection subtracted the same amount from each score. A large internal change can leave the choice unchanged.
 > An ablation deliberately removes part of a computation. A patch instead replaces an activation with one from another run. Include controls such as removing an equally sized unrelated component. Artificial changes can produce states the model seldom sees.
@@ -295,6 +297,7 @@ For an activation h, replacing it by h′ gives an estimated score change of (ds
 = s = h²      h = 4      h′ = 0
 = estimated change = 8 × (−4) = −32      actual change = 0 − 16 = −16
 For a linear readout s = 3h + 1, that estimate is exact. For a nonlinear score, compare it with a measured patch. One improvement is to average gradients along a path between the two values. For h² from 4 to 0 the slope falls linearly from 8 to 0. Its average is 4 and 4 × (−4) gives the exact change.
+% attribution
 > In a gradient-based attribution experiment, rank candidate components by their estimated effects. Test a few high-ranked and low-ranked candidates with actual interventions. A large gradient alone does not say how far an activation moved.
 @ chain
 ? If h = 2x and s = h², find ds/dx at x = 3.|24|Compute the intermediate h first.|h = 6, so ds/dh = 12. Multiply by dh/dx = 2 to get 24.
@@ -361,6 +364,7 @@ Measure how much a distribution changes even when the leading answer stays the s
 Let P be the original probabilities and Q the probabilities after removing a component. Use the same input prefix, vocabulary, token ordering and score processing for both. Kullback–Leibler divergence, or KL, measures the average extra log loss from using Q when outcomes follow P. With natural logs its unit is the nat.
 = KL(P ‖ Q) = Σᵢ Pᵢ ln(Pᵢ / Qᵢ)
 Read the formula from inside out. For each token divide the old probability by the new one. Take the natural log. Weight it by the old probability. Add the results. A token that gained probability can make a negative contribution. The total cannot be negative in exact arithmetic.
+% ablation
 ## Work both terms
 Start with P = [0.8, 0.2]. After ablation Q = [0.5, 0.5]. Work with unrounded numbers until the last step.
 = Token A gives 0.8 ln(0.8/0.5) ≈ 0.3760
@@ -383,6 +387,7 @@ Choose a null hypothesis, run an exact sign test and explain what a p-value perm
 ## Design before measuring
 Suppose you suspect one attention head helps select the correct room. For each independent prompt, measure the correct-token score minus a distractor score in both runs. Define the paired effect as the original gap minus the ablated gap. A positive value means removing the head hurt the margin.
 State the question in advance. We will test whether positive effects are more common than negative effects among non-ties. Under the null hypothesis, a nonzero effect is equally likely to have either sign. The alternative says positives are more likely. This is a one-sided test. Do not choose the direction after seeing the data.
+% noise
 ## Count equally likely outcomes
 Imagine eight independent non-tied effects, seven positive. Under the null each sign is like a fair coin. Two choices repeated eight times give 2⁸ = 256 equally likely sign strings. Exactly seven positives leave eight possible positions for the single negative. All eight positive gives one more case.
 = one-sided p = P(7 or 8 positives under the null) = (8 + 1)/256 ≈ 0.0352
@@ -414,8 +419,10 @@ Set the first head’s scalar to zero. Keep the rest fixed. This is a zero ablat
 = KL(P ‖ Q) ≈ 0.998742 ln(0.998742/0.248955) + 0.001258 ln(0.001258/0.751045)
 = KL(P ‖ Q) ≈ 1.3794 nats
 The score gradient with respect to h is exactly w. This linear final layer makes the gradient estimate exact for the change in score. The sigmoid that converts that score to a probability is nonlinear.
+% ablation
 ## Compare with a donor patch
 Change Blue’s theatre capacity to 40 in a separate run. Head 1 now outputs about −2.443803. Patching that number into the original state gives a new score of about 8.24735. This intervention tests whether the donor’s internal signal can change the original answer. Zeroing the head instead tests what happens when the signal is absent.
+% patching
 > Head 2 pays a little more attention to Blue. Head 1 carries more influence over this particular theatre decision. Try the classroom layout before claiming either head is generally more important.
 @ capstone
 ## Write your first result
