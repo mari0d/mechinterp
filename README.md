@@ -17,6 +17,14 @@ The home page suggests nine weeks, with two new lessons and one review session p
 | 14–17 | Estimate effects and uncertainty, turn scores into probabilities, measure KL divergence and run a paired sign test. |
 | 18 | Compare removing a head with copying its output from another example. |
 
+## Learn by moving the pictures
+
+- In lessons 3–5 and 7–10, drag the ring on the grid or use the sliders. In lesson 9, rotate the arrow. Four angles give two lines. Explain why.
+- After lesson 6, [set the 16 weights](first-experiment/workshop.html). Can you get all 64 answers right without looking at the trained model? The hint includes one possible solution.
+- After lesson 12, [watch seed 2 train](first-experiment/workshop.html#training). Step 0 shows initialization. Each subsequent frame uses a recorded update from the Python model. Compare the weights, loss and scores at steps 30, 80 and 900.
+- In [the patching experiment](first-experiment/first-experiment.html), follow the signed contributions through the wiring diagram. Try patching both heads before changing the room.
+- In the [visual reading track](START-HERE.html#readings), follow 3Blue1Brown alongside the math, start the optional ARENA exercises in lesson 6, then try Transformer Explainer in lesson 15 and Neuronpedia after the lesson 16 readings.
+
 ## Other ways to study
 
 - [Workbook](math/Workbook.md) and [worked solutions](math/Solutions.md) for paper practice.
@@ -28,11 +36,22 @@ The browser saves progress locally when permitted. Keep your own notes if you mo
 
 ## Maintaining the course
 
-Edit math/course.txt and math/readings.txt, then run these from this folder to regenerate the course and check its logic. Python 3 builds the course. Node runs the tests. Only the optional toy model retraining and Python tests need NumPy.
+The generated HTML works offline without setup. From the course root, Python 3 rebuilds the math reader and Node checks the interactive calculations.
 
 ```sh
 python3 -B math/build.py
 node math/test.js
 ```
 
-The build stops if a worked solution does not state its stored answer. The project is under git, so `git diff` shows what a rebuild changed. [CHANGES.md](CHANGES.md) records the December 2026 review, what was changed and what is still open.
+For a complete rebuild, use a Python environment with NumPy and markdown-it-py. The last command also builds formatted HTML versions of the workbook, solutions, plan and case study. The Markdown originals remain available. Rebuild in this order so the course embeds the latest experiment weights.
+
+```sh
+python3 -B first-experiment/build.py
+python3 -B math/build.py
+python3 -B math/companions.py
+python3 -B math/verify.py
+python3 -B -m unittest discover -s first-experiment
+node math/test.js
+```
+
+The build checks for signed answers in the worked solutions. The tests also check the drawings and the recorded training trajectory. [CHANGES.md](CHANGES.md) records the review and improvements.

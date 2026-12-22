@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A first month in mechanistic interpretability</title><style>:root{--ink:#183337;--sub:#496568;--brand:#006a55;--warm:#a7401c;--line:#d3ded7;--paper:#faf9f4;--mint:#e6f3ed;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.62 system-ui,sans-serif}
+a{color:var(--brand);text-underline-offset:3px}
+a:hover{color:var(--warm)}
+button,input,select{font:inherit}
+button,.btn,select{cursor:pointer;background:white;border:1px solid #a1b2ae;border-radius:7px;color:var(--ink);padding:8px 13px;font-weight:620;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{background:#f0f7f2;color:#064c3e;border-color:var(--brand)}
+.primary{background:var(--brand);color:white;border-color:var(--brand)}
+.primary:hover{background:#004837;color:white}
+:focus-visible{outline:3px solid #d97833;outline-offset:4px}
+header,.top,.logo,.row,.end,.spread{display:flex;align-items:center;gap:14px}
+header{min-height:64px;position:sticky;top:0;background:#133c39;color:white;justify-content:space-between;padding:10px clamp(16px,3vw,52px);z-index:3}
+header a{color:#fff;text-decoration:none;font-weight:600}
+header a:hover{color:#f2c8a9}
+.logo{font-size:19px;gap:9px}
+.logo span{color:#b2d3c9;font-weight:450;font-size:15px}
+.top{font-size:14px;gap:25px}
+#menu{display:none}
+.shell{display:grid;grid-template-columns:276px minmax(0,1fr);max-width:1400px;margin:auto}
+aside{position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:22px 16px 36px;border-right:1px solid var(--line);scrollbar-width:thin}
+.progress{padding:5px 10px}
+progress{display:block;appearance:none;width:100%;height:6px;margin-top:10px;accent-color:var(--brand);background:#dce5df;border:none;border-radius:5px;overflow:hidden}
+progress::-webkit-progress-bar{background:#dce5df}
+progress::-webkit-progress-value{background:var(--brand)}
+nav a{display:flex;gap:10px;line-height:1.34;padding:8px 10px;text-decoration:none;border-radius:6px;color:#325253;font-size:14px}
+nav a span{font:12px/1.6 var(--mono);color:var(--sub)}
+nav a:hover{background:#f1efe5}
+nav a[aria-current]{background:#d8ebe3;color:#00523e;font-weight:650}
+nav .num{padding:21px 10px 5px;font-size:11px}
+.num{font:650 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--brand)}
+main{max-width:920px;width:100%;margin:0 auto;padding:46px clamp(22px,5vw,74px) 82px;min-width:0;outline:none}
+h1,h2,h3,p{margin:0 0 14px}
+h1{font:normal clamp(37px,4.7vw,57px)/1.07 Georgia,serif;letter-spacing:-.035em;margin:12px 0 18px;text-wrap:balance}
+h2{font-size:23px;line-height:1.25;letter-spacing:-.03em;margin-top:34px}
+h3{font-size:17px;line-height:1.35}
+.lead{font-size:19px;color:var(--sub);line-height:1.5;max-width:64ch}
+.small,small{font-size:14px;color:var(--sub)}
+.formula{padding:10px 16px;margin:0;background:#edf1ee;border-left:3px solid #427c70;font:15px/1.6 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
+.formula+p{margin-top:15px}
+.tip{border-left:3px solid #c66b39;padding:12px 18px;margin:21px 0;background:#f7efe3}
+.interactive,.box,.problem,details.reading{border:1px solid var(--line);border-radius:12px;background:white;padding:20px;margin:15px 0}
+.interactive{border-top:3px solid var(--brand);margin:26px 0}
+.interactive h3{margin:7px 0}
+.interactive .spread{margin-bottom:12px}
+.spread,.end{justify-content:space-between}
+.row,.end,.spread{flex-wrap:wrap}
+.end{margin-top:35px;border-top:1px solid var(--line);padding-top:20px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cols .box{margin:0}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:16px;margin:13px 0}
+.controls label{display:block;font-size:14px;font-weight:580;min-width:0}
+.controls output{float:right;font-family:var(--mono);color:var(--brand)}
+input[type=range]{display:block;width:100%;margin:10px 0 5px;accent-color:var(--brand);cursor:pointer}
+.controls select{display:block;width:100%;font-size:15px;margin-top:4px}
+.readout{background:var(--mint);border-radius:8px;padding:14px 16px;font:15px/1.7 var(--mono);overflow-wrap:anywhere}
+.readout span{display:block}
+.live p{font-size:14px;margin:10px 0 0;color:var(--sub)}
+svg.graph{display:block;width:100%;max-width:530px;height:auto;margin:6px auto}
+.track{height:13px;background:#e2e9e6;border-radius:4px;overflow:hidden}
+.fill{height:100%;background:var(--brand)}
+.barrow{display:grid;grid-template-columns:83px minmax(25px,1fr) 79px;gap:9px;align-items:center;font:14px var(--mono);margin:10px 0}
+.barrow span:last-child{text-align:right}
+details{margin:11px 0 0}
+summary{cursor:pointer;color:var(--brand);font-weight:620}
+details p{margin:10px 0 0}
+.problem label{display:block;margin-bottom:12px;font-weight:580}
+.problem .num{display:block;margin-bottom:7px}
+.problem.done{border-left:4px solid var(--brand)}
+.problem input{border:1px solid #819a95;background:#fff;padding:9px 10px;max-width:100%;min-width:0;flex:1 1 160px;border-radius:6px;font:15px/1.6 var(--mono)}
+.feedback{color:var(--warm);font-weight:600;margin:6px 0 0;font-size:14px}
+.feedback.ok{color:var(--brand)}
+.problem details{font-size:15px}
+#resultList,.box ul{padding-left:20px}
+li{margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:10px 8px}
+th{color:var(--sub)}
+.reading summary{font-weight:600}
+.cover{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(130px,1fr);align-items:center;gap:18px}
+.cover svg{width:100%;height:auto}
+.cover h1{font-size:clamp(42px,4.55vw,58px)}
+code{font-family:var(--mono);font-size:.92em}
+@media(max-width:910px){
+.shell{display:block}aside{display:none;position:fixed;top:64px;background:var(--paper);width:min(96vw,340px);z-index:2;box-shadow:8px 13px 30px #122e3330}
+aside.open{display:block}#menu{display:inline-block;padding:5px 9px}.top{gap:12px}.logo span{display:none}
+main{padding-top:29px}
+}
+@media(max-width:610px){header{gap:9px}.logo{font-size:16px}.top{font-size:13px}#lablink{display:none}.cols,.cover{grid-template-columns:1fr}.cover svg{display:none}main{padding:25px 16px 65px}.box,.interactive,.problem,details.reading{padding:15px}.num{font-size:11px}.lead{font-size:17px}.formula{font-size:14px}.controls{grid-template-columns:1fr}.row{gap:9px}table{font-size:14px}td,th{padding:9px 4px}}
+@media print{header,aside,button,.controls,.end,.problem input,.feedback,.row,.cover svg{display:none!important}.shell{display:block}main{padding:0;max-width:none}body{font-size:11pt;background:white}.box,.interactive,.problem,.formula{break-inside:avoid}h1{font-size:26pt}h2{break-after:avoid}details:not([open]){display:none}}
+.draggable svg.graph{touch-action:none;cursor:crosshair;user-select:none}
+.handle{cursor:grab}
+.draggable:active .handle{cursor:grabbing}
+@media(max-width:610px){.draggable svg.graph{max-width:none;width:125%;margin-left:-12.5%;clip-path:inset(0 10%)}.draggable{overflow:hidden}}
+
+main{overflow-wrap:anywhere} img{width:100%} pre{overflow:auto}
+h2{scroll-margin-top:75px} blockquote{margin:1em 0;padding:1em;border-left:3px solid var(--brand);background:var(--mint)}
+</style>
+<header><a href="../START-HERE.html">← Math studio</a><a href="../START-HERE.html#readings">Reading guide</a></header>
+<main><h1>A first month in mechanistic interpretability</h1>
+<p>Start with <a href="first-experiment.html">Which head carries the answer?</a> in a browser. It runs offline, without a Python environment, model download or API key. Allow 15 minutes. For the rest of this plan, budget two or three study sessions per week and adjust to your background.</p>
+<p>The research question is simple to state. <strong>What computation explains a behavior, and what would change if that explanation were right?</strong> A mechanistic explanation should help you predict the outcome of a new intervention.</p>
+<h2>Before inspecting the trained weights</h2>
+<p>Try the <a href="workshop.html">workshop</a>. Fill the attention, read and output matrices. A miss lets you inspect one failing input. Then <a href="workshop.html#training">replay seed 2</a> and step from one gradient update to the next. The two modes use separate weights. Your hand edits stay in this tab until you reload or leave the page.</p>
+<h2>First experiment</h2>
+<p>The model reads a tiny table. Blue has 20 seats and Red has 40. You ask for Blue’s theatre capacity. Another run changes that one entry to 40. The outputs of the two attention heads in each run are temporary numbers called activations. Copy one number from the second run into the first and recompute the prediction. This is activation patching.</p>
+<ol>
+<li>At seed 2, choose which head to patch based only on the attention percentages. Record your prediction.</li>
+<li>Patch each head separately. Compare both the answer and the change in the signed score. A component can matter even when the final answer stays the same.</li>
+<li>Try both patches together. The model combines only two numbers at this point, so the result should match the second run. This checks the implementation.</li>
+<li>Keep the seed and switch to classroom capacity. Then switch to seed 5. Revise the narrowest claim that explains the observations.</li>
+<li>Check the calculation under the expandable section. Follow the numbers in <a href="train.py">train.py</a> from attention to the final score.</li>
+</ol>
+<p><strong>A check after trying it</strong> — at seed 2, head 2 assigns about 90% attention to Blue and head 1 about 87%. Patching head 1 alone flips the theatre answer. Head 2 alone leaves it at 20. Both heads read mostly from the same room. They transmit different combinations of the columns. The answer also depends on how the output layer weights each head.</p>
+<p>The toy is a trained attention network with 16 learned numbers, structured inputs and one output score per layout. Row keys are room identities. Attention depends on the query room. Each head mixes the two capacity columns into one scalar for the output layer. This deliberately simple architecture makes it possible to check every step. It has no tokenizer, language training or long-context memory. The default example was chosen to make the distinction easy to see. The six seeds and exhaustive 16-table sweep show how far that example generalizes within the toy.</p>
+<h2>Week 1 · Understand one prediction</h2>
+<p>Use <a href="https://learn.arena.education/chapter0_fundamentals/">ARENA Fundamentals, section 0.0</a> as a reference for tensor shapes, indexing, dot products and matrix multiplication. Then follow <a href="https://learn.arena.education/chapter1_transformer_interp/01_transformers/">Transformers from Scratch</a> through attention, the residual stream and the final vocabulary scores.</p>
+<p>Keep a page with three columns for tensor name, shape, and what changing one entry would mean. Draw the path from a token ID through an embedding, an attention head and the final vocabulary scores. Explain how a high score becomes a probability and where sampling begins. If the notation is new, spend a second week here.</p>
+<h2>Week 2 · Find and test a copying mechanism</h2>
+<p>Work through <a href="https://learn.arena.education/chapter1_transformer_interp/02_intro_mech_interp/intro/">ARENA’s introduction to mechanistic interpretability</a>. Start with the exercises notebook linked at the top. Look for an <strong>induction head</strong> that helps predict B after seeing a sequence like A B … A. First record the baseline, then measure what changes when you suppress that head’s output. Compare it with other heads and test fresh random sequences. <a href="https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html">The induction heads paper</a> explains the mechanism and the limits of the evidence.</p>
+<p>Aim for one plot showing how much the correct next token’s score changes. Explain why the attention pattern alone would have been insufficient.</p>
+<h2>Week 3 · Reproduce a causal result</h2>
+<p>Try the <a href="https://learn.arena.education/chapter1_transformer_interp/21_ioi/">indirect object identification exercises</a> alongside <a href="https://arxiv.org/abs/2211.00593">Wang and colleagues’ GPT-2 Small paper</a>. Reproduce one result about a head that helps the model pick a name. Measure the score of the right name minus that of the alternative, before and after patching. Keep names and token positions aligned. Include a same-run patch, unrelated positions and other heads.</p>
+<p>Read <a href="https://arxiv.org/abs/2309.16042">Zhang and Nanda on patching methods</a> and <a href="https://arxiv.org/abs/2404.15255">Heimersheim and Nanda on interpreting interventions</a>. Try changing the control prompt. Write down whether your conclusion survives.</p>
+<h2>Week 4 · Investigate a small question of your own</h2>
+<p>A natural next project is <strong>which components help a small language model match a room name to the correct value?</strong> Use a model supported by your tutorial and keep the experiment separate from the large Qwen runtime.</p>
+<ul>
+<li>Generate paired prompts that differ in exactly one value. Verify how the tokenizer splits each candidate. For multi-token answers compare full answer log probabilities, or explicitly limit your claim to a single distinguishing token.</li>
+<li>First establish that the model reliably solves the baseline. Balance order, target, value and distractor. Set aside a new prompt template and fresh names for confirmation.</li>
+<li>Write down a prediction before looking at the results. An example is that patching the target value position has a larger effect than patching the distractor position.</li>
+<li>Scan layers and positions on the exploratory set. Select one small region and test it unchanged on the held-out set. Try the reverse direction and a no-change patch.</li>
+<li>Publish a short notebook with the data generator, expected outcomes, measured effects, one alternative explanation and an observation that would change your mind. A failed replication is useful if the controls are clear.</li>
+</ul>
+<p>For software behavior, first test whether the same input gives comparable scores when processed in different ways. In the <a href="../case-study/README.html">Swift runtime experiment</a>, changing only a shader library changed the answer. That is a runtime diagnostic. A claim about learned behavior needs a stable runtime before intervening on internal activations.</p>
+<h2>Rebuild and verify</h2>
+<p>The HTML contains the learned parameters and runs the forward pass locally. The build uses Python with NumPy. Tests also call Node.js to compare the page’s calculations to the Python network. No external data is needed.</p>
+<pre><code class="language-sh">python3 -B train.py
+python3 -B build.py
+python3 -B -m unittest -v
+</code></pre>
+<p>The training script uses full-batch gradient descent on 12 of the 16 tables. Four are held out. This small, deliberately bounded check covers only the two rooms, two layouts and two capacities in the exercise. The test suite checks numerical gradients and all 96 combinations of six seeds, two rooms, two layouts and four patch choices on the displayed base table.</p>
+</main></html>

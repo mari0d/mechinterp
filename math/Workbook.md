@@ -139,6 +139,8 @@ If an update is exactly the negative of the current state, what is left?
 
 [Fundamentals](https://learn.arena.education/chapter0_fundamentals/) · Draw a batch of two sentences with three token positions and four features per position. How many numbers are stored?
 
+[Essence of Linear Algebra · Vectors](https://www.3blue1brown.com/lessons/vectors/) · Draw the update from [3, 4] to [2, 6]. Drag the ring to the endpoint and read the two slider values.
+
 ## 04 · Dot products and cosine similarity
 
 Compute a score and separate the effect of direction from the effect of size.
@@ -425,6 +427,8 @@ A 90-degree rotation takes [x, y] to [−y, x]. No nonzero real vector stays on 
 
 Why exclude the zero vector?
 
+[Eigenvectors and eigenvalues](https://www.3blue1brown.com/lessons/eigenvalues/) · Pause before a transformation. Predict what happens at 45° and 135° in the lesson 9 sweep, then compare the stretch.
+
 ## 10 · Singular value decomposition
 
 Break a matrix into input directions, stretch factors and output directions. Use them to make a lower-rank approximation.
@@ -521,6 +525,8 @@ To check a numerical derivative, try [f(x+h) − f(x−h)]/(2h). With x² at 3 a
 
 Is a derivative of zero evidence that a component never matters?
 
+[Essence of Calculus · The paradox of the derivative](https://www.3blue1brown.com/lessons/derivatives/) · Sketch the tangent at x = 3. In the slope exercise, shrink the step and check your estimate.
+
 ## 12 · Partial derivatives and gradients
 
 Measure sensitivity to several inputs and take a small step to reduce an error.
@@ -563,6 +569,8 @@ A step that is too large can overshoot. A rate of 1.5 here gives w = 7 and loss 
 **Explain in your own words**
 
 Why do the partial derivatives need an order?
+
+[But what is a neural network?](https://www.3blue1brown.com/lessons/neural-networks/) · Pick one network weight. Explain how changing its sign can reverse a contribution. Try it in the room model.
 
 ## 13 · The chain rule and attribution
 
@@ -723,6 +731,10 @@ If two candidate answers both start with the digit 2, does the first-token score
 
 [Towards Best Practices of Activation Patching in Language Models](https://arxiv.org/abs/2309.16042) · Revisit one patch with both a logit gap and a probability change. What happens when the original probability is already near one?
 
+[Attention in transformers, step by step](https://www.3blue1brown.com/lessons/attention/) · Draw a line between each room and each head. Which quantity changes if you alter a capacity but keep the room names fixed in the toy?
+
+[Transformer Explainer](https://poloclub.github.io/transformer-explainer/) · Choose a position and a head. Record the strongest link. Explain why the link alone cannot tell you what patching the head will do.
+
 ## 16 · KL divergence and ablation
 
 Measure how much a distribution changes even when the leading answer stays the same.
@@ -771,6 +783,8 @@ Why report a correct-answer score as well as KL?
 [Towards Monosemanticity: Decomposing Language Models With Dictionary Learning](https://www.anthropic.com/research/towards-monosemanticity-decomposing-language-models-with-dictionary-learning) · What would you measure besides reconstruction error to decide whether a particular feature has a useful interpretation?
 
 [A is for Absorption](https://arxiv.org/abs/2409.14507) · Give one positive example, one negative example and one case that could reveal a missed part of a proposed feature.
+
+[Neuronpedia · Explore features](https://www.neuronpedia.org/) · Write a label from three examples. Find a fourth that would make you revise it. Describe what evidence would establish a causal role.
 
 ## 17 · Test a claim with paired data
 

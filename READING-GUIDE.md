@@ -26,6 +26,14 @@ Optional coding bridge. Try the tensor manipulation exercises in 0.0. A tensor h
 
 **Try it.** Draw a batch of two sentences with three token positions and four features per position. How many numbers are stored?
 
+## Lesson 3 · [Essence of Linear Algebra · Vectors](https://www.3blue1brown.com/lessons/vectors/)
+
+Grant Sanderson · 3Blue1Brown
+
+Watch the first chapter alongside lesson 3. Return to the series for matrix multiplication in lessons 5–6 and projections in lesson 8.
+
+**Try it.** Draw the update from [3, 4] to [2, 6]. Drag the ring to the endpoint and read the two slider values.
+
 ## Lesson 6 · [A Mathematical Framework for Transformer Circuits](https://transformer-circuits.pub/2021/framework/index.html)
 
 Nelson Elhage and colleagues · 2021
@@ -58,6 +66,14 @@ Use the exercises notebook at the top. Find an induction head, inspect its atten
 
 **Try it.** Compare the correct-token score with the head active and removed. Repeat on an unrelated head and a fresh sequence.
 
+## Lesson 9 · [Eigenvectors and eigenvalues](https://www.3blue1brown.com/lessons/eigenvalues/)
+
+Grant Sanderson · 3Blue1Brown
+
+Watch for the lines that a transformation preserves. Expect two opposite arrows to describe the same line.
+
+**Try it.** Pause before a transformation. Predict what happens at 45° and 135° in the lesson 9 sweep, then compare the stretch.
+
 ## Lesson 10 · [Toy Models of Superposition](https://transformer-circuits.pub/2022/toy_model/index.html)
 
 Nelson Elhage and colleagues · 2022
@@ -65,6 +81,22 @@ Nelson Elhage and colleagues · 2022
 Look at the first low-dimensional examples. Superposition is one way to represent many features with fewer dimensions. Sparsity can make the resulting interference affordable. The toy experiments illustrate a possible mechanism, not a universal explanation of polysemanticity.
 
 **Try it.** Draw three different feature directions in two dimensions. Which projections interfere? Why might that matter less if features rarely co-occur?
+
+## Lesson 11 · [Essence of Calculus · The paradox of the derivative](https://www.3blue1brown.com/lessons/derivatives/)
+
+Grant Sanderson · 3Blue1Brown
+
+Follow two points as they approach each other. Use the series through lesson 13 to connect a local slope with the chain rule.
+
+**Try it.** Sketch the tangent at x = 3. In the slope exercise, shrink the step and check your estimate.
+
+## Lesson 12 · [But what is a neural network?](https://www.3blue1brown.com/lessons/neural-networks/)
+
+Grant Sanderson · 3Blue1Brown
+
+Start here before the training replay. Follow the neural network series through gradient descent and backpropagation.
+
+**Try it.** Pick one network weight. Explain how changing its sign can reverse a contribution. Try it in the room model.
 
 ## Lesson 13 · [Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small](https://arxiv.org/abs/2211.00593)
 
@@ -90,6 +122,22 @@ Study how the choice of metric and the construction of the comparison prompt aff
 
 **Try it.** Revisit one patch with both a logit gap and a probability change. What happens when the original probability is already near one?
 
+## Lesson 15 · [Attention in transformers, step by step](https://www.3blue1brown.com/lessons/attention/)
+
+Grant Sanderson · 3Blue1Brown
+
+Watch before patching a head. Identify where scores become attention shares and what the values carry.
+
+**Try it.** Draw a line between each room and each head. Which quantity changes if you alter a capacity but keep the room names fixed in the toy?
+
+## Lesson 15 · [Transformer Explainer](https://poloclub.github.io/transformer-explainer/)
+
+Georgia Tech · Polo Club
+
+Follow a short example through GPT-2 in the interactive diagram. Locate the final probabilities and one attention pattern.
+
+**Try it.** Choose a position and a head. Record the strongest link. Explain why the link alone cannot tell you what patching the head will do.
+
 ## Lesson 16 · [Towards Monosemanticity: Decomposing Language Models With Dictionary Learning](https://www.anthropic.com/research/towards-monosemanticity-decomposing-language-models-with-dictionary-learning)
 
 Trenton Bricken and colleagues · Anthropic, 2023
@@ -105,6 +153,14 @@ David Chanin and colleagues · 2024 preprint
 Read this alongside the SAE work. A feature can split into narrower features. Other features can take over some cases you expected one feature to cover. An appealing label may have important exceptions.
 
 **Try it.** Give one positive example, one negative example and one case that could reveal a missed part of a proposed feature.
+
+## Lesson 16 · [Neuronpedia · Explore features](https://www.neuronpedia.org/)
+
+Neuronpedia
+
+After the sparse autoencoder readings, open a feature with example activations. Read the examples before accepting the feature label.
+
+**Try it.** Write a label from three examples. Find a fourth that would make you revise it. Describe what evidence would establish a causal role.
 
 ## Lesson 17 · [How to use and interpret activation patching](https://arxiv.org/abs/2404.15255)
 

@@ -40,11 +40,15 @@ def loss_grad(weights, x):
     return loss, [ds, dv, do]
 
 
-def fit(seed, steps=900):
+def fit(seed, steps=900, record=None):
     rng = np.random.default_rng(seed)
     w = [rng.normal(0, 0.35, shape) for shape in [(2, 2, 2), (2, 2), (2, 2)]]
-    for _ in range(steps):
-        _, grads = loss_grad(w, X[TRAIN])
+    for step in range(steps + 1):
+        loss, grads = loss_grad(w, X[TRAIN])
+        if record is not None:
+            record(step, w, loss)
+        if step == steps:
+            break
         for param, grad in zip(w, grads):
             param -= 0.4 * grad
     return w

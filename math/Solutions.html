@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Worked solutions</title><style>:root{--ink:#183337;--sub:#496568;--brand:#006a55;--warm:#a7401c;--line:#d3ded7;--paper:#faf9f4;--mint:#e6f3ed;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.62 system-ui,sans-serif}
+a{color:var(--brand);text-underline-offset:3px}
+a:hover{color:var(--warm)}
+button,input,select{font:inherit}
+button,.btn,select{cursor:pointer;background:white;border:1px solid #a1b2ae;border-radius:7px;color:var(--ink);padding:8px 13px;font-weight:620;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{background:#f0f7f2;color:#064c3e;border-color:var(--brand)}
+.primary{background:var(--brand);color:white;border-color:var(--brand)}
+.primary:hover{background:#004837;color:white}
+:focus-visible{outline:3px solid #d97833;outline-offset:4px}
+header,.top,.logo,.row,.end,.spread{display:flex;align-items:center;gap:14px}
+header{min-height:64px;position:sticky;top:0;background:#133c39;color:white;justify-content:space-between;padding:10px clamp(16px,3vw,52px);z-index:3}
+header a{color:#fff;text-decoration:none;font-weight:600}
+header a:hover{color:#f2c8a9}
+.logo{font-size:19px;gap:9px}
+.logo span{color:#b2d3c9;font-weight:450;font-size:15px}
+.top{font-size:14px;gap:25px}
+#menu{display:none}
+.shell{display:grid;grid-template-columns:276px minmax(0,1fr);max-width:1400px;margin:auto}
+aside{position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:22px 16px 36px;border-right:1px solid var(--line);scrollbar-width:thin}
+.progress{padding:5px 10px}
+progress{display:block;appearance:none;width:100%;height:6px;margin-top:10px;accent-color:var(--brand);background:#dce5df;border:none;border-radius:5px;overflow:hidden}
+progress::-webkit-progress-bar{background:#dce5df}
+progress::-webkit-progress-value{background:var(--brand)}
+nav a{display:flex;gap:10px;line-height:1.34;padding:8px 10px;text-decoration:none;border-radius:6px;color:#325253;font-size:14px}
+nav a span{font:12px/1.6 var(--mono);color:var(--sub)}
+nav a:hover{background:#f1efe5}
+nav a[aria-current]{background:#d8ebe3;color:#00523e;font-weight:650}
+nav .num{padding:21px 10px 5px;font-size:11px}
+.num{font:650 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--brand)}
+main{max-width:920px;width:100%;margin:0 auto;padding:46px clamp(22px,5vw,74px) 82px;min-width:0;outline:none}
+h1,h2,h3,p{margin:0 0 14px}
+h1{font:normal clamp(37px,4.7vw,57px)/1.07 Georgia,serif;letter-spacing:-.035em;margin:12px 0 18px;text-wrap:balance}
+h2{font-size:23px;line-height:1.25;letter-spacing:-.03em;margin-top:34px}
+h3{font-size:17px;line-height:1.35}
+.lead{font-size:19px;color:var(--sub);line-height:1.5;max-width:64ch}
+.small,small{font-size:14px;color:var(--sub)}
+.formula{padding:10px 16px;margin:0;background:#edf1ee;border-left:3px solid #427c70;font:15px/1.6 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
+.formula+p{margin-top:15px}
+.tip{border-left:3px solid #c66b39;padding:12px 18px;margin:21px 0;background:#f7efe3}
+.interactive,.box,.problem,details.reading{border:1px solid var(--line);border-radius:12px;background:white;padding:20px;margin:15px 0}
+.interactive{border-top:3px solid var(--brand);margin:26px 0}
+.interactive h3{margin:7px 0}
+.interactive .spread{margin-bottom:12px}
+.spread,.end{justify-content:space-between}
+.row,.end,.spread{flex-wrap:wrap}
+.end{margin-top:35px;border-top:1px solid var(--line);padding-top:20px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cols .box{margin:0}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:16px;margin:13px 0}
+.controls label{display:block;font-size:14px;font-weight:580;min-width:0}
+.controls output{float:right;font-family:var(--mono);color:var(--brand)}
+input[type=range]{display:block;width:100%;margin:10px 0 5px;accent-color:var(--brand);cursor:pointer}
+.controls select{display:block;width:100%;font-size:15px;margin-top:4px}
+.readout{background:var(--mint);border-radius:8px;padding:14px 16px;font:15px/1.7 var(--mono);overflow-wrap:anywhere}
+.readout span{display:block}
+.live p{font-size:14px;margin:10px 0 0;color:var(--sub)}
+svg.graph{display:block;width:100%;max-width:530px;height:auto;margin:6px auto}
+.track{height:13px;background:#e2e9e6;border-radius:4px;overflow:hidden}
+.fill{height:100%;background:var(--brand)}
+.barrow{display:grid;grid-template-columns:83px minmax(25px,1fr) 79px;gap:9px;align-items:center;font:14px var(--mono);margin:10px 0}
+.barrow span:last-child{text-align:right}
+details{margin:11px 0 0}
+summary{cursor:pointer;color:var(--brand);font-weight:620}
+details p{margin:10px 0 0}
+.problem label{display:block;margin-bottom:12px;font-weight:580}
+.problem .num{display:block;margin-bottom:7px}
+.problem.done{border-left:4px solid var(--brand)}
+.problem input{border:1px solid #819a95;background:#fff;padding:9px 10px;max-width:100%;min-width:0;flex:1 1 160px;border-radius:6px;font:15px/1.6 var(--mono)}
+.feedback{color:var(--warm);font-weight:600;margin:6px 0 0;font-size:14px}
+.feedback.ok{color:var(--brand)}
+.problem details{font-size:15px}
+#resultList,.box ul{padding-left:20px}
+li{margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:10px 8px}
+th{color:var(--sub)}
+.reading summary{font-weight:600}
+.cover{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(130px,1fr);align-items:center;gap:18px}
+.cover svg{width:100%;height:auto}
+.cover h1{font-size:clamp(42px,4.55vw,58px)}
+code{font-family:var(--mono);font-size:.92em}
+@media(max-width:910px){
+.shell{display:block}aside{display:none;position:fixed;top:64px;background:var(--paper);width:min(96vw,340px);z-index:2;box-shadow:8px 13px 30px #122e3330}
+aside.open{display:block}#menu{display:inline-block;padding:5px 9px}.top{gap:12px}.logo span{display:none}
+main{padding-top:29px}
+}
+@media(max-width:610px){header{gap:9px}.logo{font-size:16px}.top{font-size:13px}#lablink{display:none}.cols,.cover{grid-template-columns:1fr}.cover svg{display:none}main{padding:25px 16px 65px}.box,.interactive,.problem,details.reading{padding:15px}.num{font-size:11px}.lead{font-size:17px}.formula{font-size:14px}.controls{grid-template-columns:1fr}.row{gap:9px}table{font-size:14px}td,th{padding:9px 4px}}
+@media print{header,aside,button,.controls,.end,.problem input,.feedback,.row,.cover svg{display:none!important}.shell{display:block}main{padding:0;max-width:none}body{font-size:11pt;background:white}.box,.interactive,.problem,.formula{break-inside:avoid}h1{font-size:26pt}h2{break-after:avoid}details:not([open]){display:none}}
+.draggable svg.graph{touch-action:none;cursor:crosshair;user-select:none}
+.handle{cursor:grab}
+.draggable:active .handle{cursor:grabbing}
+@media(max-width:610px){.draggable svg.graph{max-width:none;width:125%;margin-left:-12.5%;clip-path:inset(0 10%)}.draggable{overflow:hidden}}
+
+main{overflow-wrap:anywhere} img{width:100%} pre{overflow:auto}
+h2{scroll-margin-top:75px} blockquote{margin:1em 0;padding:1em;border-left:3px solid var(--brand);background:var(--mint)}
+</style>
+<header><a href="../START-HERE.html">← Math studio</a><a href="../START-HERE.html#readings">Reading guide</a></header>
+<main><h1>Worked solutions</h1>
+<p>Use <a href="Workbook.html">the workbook</a> for the questions.</p>
+<h2>01 · Work with numbers and functions</h2>
+<p><strong>1. Compute 5 − (−2) × 3.</strong></p>
+<p>The product is −6. Subtracting it gives 5 + 6 = 11.</p>
+<p><strong>2. Write 3/8 as a decimal.</strong></p>
+<p>3 ÷ 8 = 0.375, equivalent to 37.5%.</p>
+<p><strong>3. Blend 20 and 40 with shares 0.6 and 0.4 respectively.</strong></p>
+<p>0.6 × 20 + 0.4 × 40 = 12 + 16 = 28.</p>
+<p><strong>4. Solve 3x + 4 = −2 for x.</strong></p>
+<p>3x = −6, so x = −2. Check that −6 + 4 = −2.</p>
+<p><strong>Reflection</strong></p>
+<p>No. The shares add to 1.6. For two identical values of 10 the sum would be 16. Divide each share by the sum to normalize them.</p>
+<h2>02 · Read the notation</h2>
+<p><strong>1. If x = [−2, 3, 1], find the sum of its squared entries.</strong></p>
+<p>4 + 9 + 1 = 14. Squaring the sum would instead give 4.</p>
+<p><strong>2. Find √(3² + 4²).</strong></p>
+<p>√(9 + 16) = √25 = 5.</p>
+<p><strong>3. Evaluate 2⁻³.</strong></p>
+<p>1/2³ = 1/8 = 0.125.</p>
+<p><strong>4. If ln(a) = 2 and ln(b) = 5, find ln(a/b).</strong></p>
+<p>2 − 5 = −3. The ratio itself is positive even though its log is negative.</p>
+<p><strong>Reflection</strong></p>
+<p>exp(0) is 1 and exp increases. You need a negative exponent to get a positive number smaller than 1.</p>
+<h2>03 · Vectors, distances and residuals</h2>
+<p><strong>1. Add [2, −3] and [−4, 8].</strong></p>
+<p>[2 − 4, −3 + 8] = [−2, 5].</p>
+<p><strong>2. Find the length of [−5, 12].</strong></p>
+<p>√(25 + 144) = √169 = 13.</p>
+<p><strong>3. Normalize [6, 8] to unit length.</strong></p>
+<p>The norm is 10. Divide both coordinates by 10 to get [0.6, 0.8].</p>
+<p><strong>4. What is the distance from [1, 2] to [4, 6]?</strong></p>
+<p>The difference is [3, 4]. Its length is 5.</p>
+<p><strong>Reflection</strong></p>
+<p>The zero vector. The relative change is 1 if the initial state was nonzero. There is no direction left to compare.</p>
+<h2>04 · Dot products and cosine similarity</h2>
+<p><strong>1. Find [2, −1, 3] · [4, 2, −1].</strong></p>
+<p>8 − 2 − 3 = 3.</p>
+<p><strong>2. Find the cosine between [1, 1] and [1, −1].</strong></p>
+<p>The dot product is 0 and both norms are √2, so the result is 0.</p>
+<p><strong>3. Find the cosine between [−1, 0] and [3, 4].</strong></p>
+<p>−3 / (1 × 5) = −0.6.</p>
+<p><strong>4. For a four-entry attention head with dot product 12, compute its scaled score.</strong></p>
+<p>√4 = 2, so 12/2 = 6.</p>
+<p><strong>Reflection</strong></p>
+<p>No. The lengths can differ and a small change along an important direction can change which token wins. Check the actual output scores too.</p>
+<h2>05 · Matrices as machines for making scores</h2>
+<p><strong>1. A matrix has 7 rows and 3 columns. How many entries must its input vector have?</strong></p>
+<p>Each row makes a dot product with 3 entries. Seven scores come out.</p>
+<p><strong>2. Multiply [[1, 2], [−1, 3]] by [2, 4].</strong></p>
+<p>1 × 2 + 2 × 4 = 10. The other row gives −2 + 12 = 10.</p>
+<p><strong>3. Multiply [[1, 2], [−1, 3]] by [0, 1].</strong></p>
+<p>The answer is the second column, [2, 3].</p>
+<p><strong>4. For x = [3, 1] and token rows [2, 0] and [1, 1], find the first score minus the second.</strong></p>
+<p>The scores are 6 and 4. Their difference is 2. The difference row [1, −1] gives the same result.</p>
+<p><strong>Reflection</strong></p>
+<p>No. Every row dotted with zero gives zero. Check for a bias or another operation.</p>
+<h2>06 · Matrix products, batches and transposes</h2>
+<p><strong>1. Give the shape of a (5 × 2) matrix times a (2 × 7) matrix. Enter rows, columns.</strong></p>
+<p>The 2s match and disappear. The result has 5 rows and 7 columns.</p>
+<p><strong>2. For A and B in the example, give the first row of BA.</strong></p>
+<p>[2, 0] dotted with [1, 3] and [2, 4] gives 2 and 4.</p>
+<p><strong>3. Transpose [[1, 2, 3], [4, 5, 6]]. Enter the new entries one row at a time.</strong></p>
+<p>The three new rows are [1, 4], [2, 5] and [3, 6].</p>
+<p><strong>4. Eight token rows each have width 5. A readout has 11 rows of width 5. How many scalar scores come out across the batch?</strong></p>
+<p>8 × 5 times 5 × 11 gives 8 × 11, or 88 numbers.</p>
+<p><strong>Reflection</strong></p>
+<p>No. The inner dimensions are 4 and 3. Transposing the second matrix produces a valid 3 × 3 comparison matrix, which is a different operation.</p>
+<h2>07 · Coordinates and changes of basis</h2>
+<p><strong>1. Give the usual coordinates of 2b₁ + 3b₂ using this lesson’s basis.</strong></p>
+<p>2[1, 1] + 3[1, −1] = [5, −1].</p>
+<p><strong>2. Express [6, 2] in the basis b₁, b₂.</strong></p>
+<p>a = (6 + 2)/2 = 4. b = (6 − 2)/2 = 2.</p>
+<p><strong>3. What is the rank of [[1, 2], [2, 4]]?</strong></p>
+<p>The second column is twice the first. Only one direction is independent, so the rank is 1.</p>
+<p><strong>4. A score reads the first usual coordinate with w = [1, 0]. Give its new weight vector Bᵀw.</strong></p>
+<p>The score must add the two new coordinates, so the weights are [1, 1]. For c = [3, 2] this recovers 5.</p>
+<p><strong>Reflection</strong></p>
+<p>No. For instance [0, 2] has new coordinates [1, −1]. The vector is the same. Its description changed.</p>
+<h2>08 · Projections and ablations</h2>
+<p><strong>1. Find the coefficient along [2, 0] for x = [6, 5].</strong></p>
+<p>12 / 4 = 3. The coefficient depends on the length used for d.</p>
+<p><strong>2. For that same example give the projected vector.</strong></p>
+<p>3 × [2, 0] = [6, 0].</p>
+<p><strong>3. Remove the [1, 1] component from [5, 1]. What remains?</strong></p>
+<p>The coefficient is 6/2 = 3. Subtract [3, 3] from [5, 1] to leave [2, −2].</p>
+<p><strong>4. The score is [2, −1] · x. For x = [4, 2], how much does the score drop after removing the [1, 1] component?</strong></p>
+<p>The original score is 8 − 2 = 6. The new score is 2 + 1 = 3. The drop is 3.</p>
+<p><strong>Reflection</strong></p>
+<p>That works directly for mutually orthogonal directions. Overlapping directions can double count a shared component. An orthonormal basis avoids that problem.</p>
+<h2>09 · Eigenvectors and eigenvalues</h2>
+<p><strong>1. For the example matrix, find A[2, 2].</strong></p>
+<p>Each row gives 3 × 2 + 2 = 8.</p>
+<p><strong>2. If Av = [−6, 3] and v = [2, −1], what is λ?</strong></p>
+<p>−6/2 = −3. Check that −3 × (−1) = 3.</p>
+<p><strong>3. Find the determinant of [[3, 1], [1, 3]].</strong></p>
+<p>9 − 1 = 8. Here it also equals the product 4 × 2 of the eigenvalues.</p>
+<p><strong>4. A residual block maps x to x + Ax. If Av = 2v, by what factor does the block multiply v after two applications?</strong></p>
+<p>One application multiplies by 1 + 2 = 3. Two give 3 × 3 = 9.</p>
+<p><strong>Reflection</strong></p>
+<p>Every matrix sends zero to zero, which equals λ times zero for every λ. This tells us nothing about a special direction.</p>
+<h2>10 · Singular value decomposition</h2>
+<p><strong>1. Give the singular values of [[0, 3], [2, 0]] from largest to smallest.</strong></p>
+<p>The lengths are 2 and 3. Sort them in descending order.</p>
+<p><strong>2. For A above compute A[1, 2].</strong></p>
+<p>[3 × 2, 2 × 1] = [6, 2].</p>
+<p><strong>3. What is the length of the error for [1, 2] if we keep only the top singular direction?</strong></p>
+<p>The approximation is [6, 0]. The difference from [6, 2] has length 2.</p>
+<p><strong>4. AᵀA has eigenvalues 16, 9 and 0. What are the singular values in order?</strong></p>
+<p>√16 = 4, √9 = 3, √0 = 0. Only two directions have a nonzero stretch.</p>
+<p><strong>Reflection</strong></p>
+<p>No. It identifies strong amplification of a direction. Relating that direction to a concept requires examples, controls and interventions.</p>
+<h2>11 · From slope to derivative</h2>
+<p><strong>1. Find the slope between the points [2, 5] and [5, 17].</strong></p>
+<p>(17 − 5)/(5 − 2) = 12/3 = 4.</p>
+<p><strong>2. For f(x) = x², find f′(−3).</strong></p>
+<p>The tangent slopes down at this point. 2 × (−3) = −6.</p>
+<p><strong>3. For f(x) = 2x³ − 4x + 7, find f′(2).</strong></p>
+<p>6 × 4 − 4 = 20.</p>
+<p><strong>4. The derivative at x is 5. Estimate the output change for a step of −0.04.</strong></p>
+<p>5 × (−0.04) = −0.20. This is a local estimate.</p>
+<p><strong>Reflection</strong></p>
+<p>No. It describes the first-order change at one point. A curve can be flat there and change rapidly elsewhere.</p>
+<h2>12 · Partial derivatives and gradients</h2>
+<p><strong>1. Find the gradient of x² + 3xy at [1, 2].</strong></p>
+<p>[2 × 1 + 3 × 2, 3 × 1] = [8, 3].</p>
+<p><strong>2. For gradient [4, −2] and step [0.1, 0.2], estimate the change.</strong></p>
+<p>4 × 0.1 − 2 × 0.2 = 0. This cancels the first-order effect.</p>
+<p><strong>3. For L(w) = (w − 3)², find the gradient at w = 5.</strong></p>
+<p>10 − 6 = 4. Reducing w slightly should reduce the loss.</p>
+<p><strong>4. Starting at w = 5 with gradient 4, take a descent step of learning rate 0.1. Give the new w.</strong></p>
+<p>5 − 0.1 × 4 = 4.6.</p>
+<p><strong>Reflection</strong></p>
+<p>Each number belongs to a specific coordinate. Pairing a sensitivity with the wrong change can reverse the predicted effect.</p>
+<h2>13 · The chain rule and attribution</h2>
+<p><strong>1. If h = 2x and s = h², find ds/dx at x = 3.</strong></p>
+<p>h = 6, so ds/dh = 12. Multiply by dh/dx = 2 to get 24.</p>
+<p><strong>2. For s = (2x)² + 5x, find the derivative at x = 3.</strong></p>
+<p>The squared path contributes 24 and the direct path contributes 5, giving 29.</p>
+<p><strong>3. For the training example, change the target to 8. Find ∂L/∂w.</strong></p>
+<p>(7 − 8) × 3 = −3.</p>
+<p><strong>4. An activation changes from 2 to 5 and the local score gradient is −4. Estimate new score minus old score.</strong></p>
+<p>−4 × (5 − 2) = −12.</p>
+<p><strong>Reflection</strong></p>
+<p>Change one weight by a small amount in both directions. Compare the centered numerical slope with the gradient, keeping all other inputs fixed. Try several step sizes if rounding is a concern.</p>
+<h2>14 · Probability, averages and uncertainty</h2>
+<p><strong>1. Eight of 20 prompts are long and two of the long ones fail. Find P(failure given long).</strong></p>
+<p>2/8 = 0.25. The joint fraction among all prompts is 2/20 instead.</p>
+<p><strong>2. A patch gives +3 with probability 0.8 and −2 otherwise. Find its expected change.</strong></p>
+<p>0.8 × 3 + 0.2 × (−2) = 2.</p>
+<p><strong>3. Compute the sample variance of [2, 4, 6].</strong></p>
+<p>The squared deviations are 4, 0 and 4. The sample variance is 8/2 = 4.</p>
+<p><strong>4. There are 16 independent changes and their sample standard deviation is 4. Find the estimated standard error of their mean.</strong></p>
+<p>4/4 = 1.</p>
+<p><strong>Reflection</strong></p>
+<p>It samples the randomness of generation for one input. Wording, difficulty and subject matter never vary. For a broader claim, sample different inputs.</p>
+<h2>15 · Softmax and log probabilities</h2>
+<p><strong>1. For logits [0, 0, 0, 0], give the probability assigned to one choice.</strong></p>
+<p>Each exponent is 1 and the total is 4, so each probability is 1/4 = 0.25.</p>
+<p><strong>2. Find the second probability for scores [0, ln(3)].</strong></p>
+<p>3/(1 + 3) = 0.75.</p>
+<p><strong>3. At temperature 0.5, what is the scaled gap between logits 1 and 3?</strong></p>
+<p>(3 − 1)/0.5 = 4.</p>
+<p><strong>4. Two successive target tokens have conditional probabilities 0.5 and 0.5. Give their total natural log probability to three decimals.</strong></p>
+<p>ln(0.25) = 2 ln(0.5) ≈ −1.386.</p>
+<p><strong>Reflection</strong></p>
+<p>No. Compare the probability of each next digit after the shared prefix and include the rest of the answer as required.</p>
+<h2>16 · KL divergence and ablation</h2>
+<p><strong>1. Find KL(P ‖ P) for any probability distribution P.</strong></p>
+<p>Each ratio is 1. ln(1) = 0, so the sum is zero.</p>
+<p><strong>2. For P = [0.75, 0.25] and Q = [0.5, 0.5], give forward KL to three decimals.</strong></p>
+<p>0.304099 − 0.173287 ≈ 0.131 nats.</p>
+<p><strong>3. For P = [0.9, 0.1] and Q = [0.6, 0.4], give forward KL to three decimals.</strong></p>
+<p>0.9 ln(1.5) + 0.1 ln(0.25) ≈ 0.226 nats. The first token still wins.</p>
+<p><strong>4. For one token Pᵢ = 0.2 and Qᵢ = 0.4. Give its signed contribution to forward KL to three decimals.</strong></p>
+<p>0.2 ln(0.5) ≈ −0.139. A negative contribution is allowed.</p>
+<p><strong>Reflection</strong></p>
+<p>Moving mass toward the right answer or away from it can both produce positive KL. The target metric tells you the direction that matters to the task.</p>
+<h2>17 · Test a claim with paired data</h2>
+<p><strong>1. Six independent nonzero differences are all positive. Under fair signs, find the one-sided p-value.</strong></p>
+<p>1/2⁶ = 1/64 = 0.015625.</p>
+<p><strong>2. Eight independent pairs give seven positive and one negative. Find the two-sided p-value to three decimals.</strong></p>
+<p>Twice 9/256 gives 18/256 ≈ 0.0703.</p>
+<p><strong>3. For paired changes [2, 1, 0, −3, 0, 4], how many non-ties enter a sign test?</strong></p>
+<p>Two zeros are removed. Three positives and one negative remain, so 4 enter the test.</p>
+<p><strong>4. Among 10 prespecified tests, give the Bonferroni per-test cutoff for a family cutoff of 0.05.</strong></p>
+<p>0.05/10 = 0.005. This is conservative and does not repair a bad study design.</p>
+<p><strong>Reflection</strong></p>
+<p>Freeze the head choice, metric, direction and comparison before collecting new independent prompts. Report the original eight as exploratory.</p>
+<h2>18 · Measure a real intervention</h2>
+<p><strong>1. Using the displayed rounded terms, compute the original score to three decimals.</strong></p>
+<p>−7.781188 + 1.104193 ≈ −6.677.</p>
+<p><strong>2. Set only the second head to zero. What score remains to three decimals?</strong></p>
+<p>The remaining score is −7.781188, which still favors 20.</p>
+<p><strong>3. With the first head zeroed, enter the probability of 40 as a decimal to three places.</strong></p>
+<p>1/(1 + exp(−1.104193)) ≈ 0.751.</p>
+<p><strong>4. For the first-head donor patch, what is the new score minus the original, to three decimals?</strong></p>
+<p>Head 1 contributes about 7.143156 after replacing its activation. Subtract −7.781188 to obtain 14.924344.</p>
+<p><strong>Reflection</strong></p>
+<p>With this input and seed, replacing or removing head 1 flips the answer. Removing head 2 does not. These observations concern a particular decision in a tiny trained network. A claim about another input, another seed or Qwen requires new evidence.</p>
+</main></html>

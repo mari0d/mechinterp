@@ -11,7 +11,7 @@ def stated(text):
         top, _, bottom = token.partition('/')
         if bottom != '0':
             out.append(float(top) / float(bottom or 1))
-    return out + [-x for x in out]
+    return out
 
 
 BASE = Path(__file__).resolve().parent
@@ -34,7 +34,7 @@ for record in (BASE / 'course.txt').read_text(encoding='utf-8').split('@@ ')[1:]
     for item in c['problems']:
         seen = stated(item['answer'])
         for value in item['a']:
-            assert any(abs(value - x) < 0.0006 for x in seen), f"solution text does not state {value}: {item['q']}"
+            assert any(abs(value - x) < 1e-10 or any(round(value, places) == x for places in range(3, 10)) for x in seen), f"solution text does not state {value}: {item['q']}"
     assert sum(line.startswith('@ ') for line in c['body']) == 1
     chapters.append(c)
 assert len(chapters) == 18
@@ -75,6 +75,8 @@ models = json.loads(source.split('const models=')[1].split(';')[0])
 page = (BASE/'reader.in').read_text(encoding='utf-8')
 for name, value in [('CHAPTERS', json.dumps(chapters, ensure_ascii=False)),
                     ('MODELS', json.dumps(models)), ('STYLES', (BASE/'styles.css').read_text(encoding='utf-8')),
+                    ('GEOMETRY', (BASE/'geometry.js').read_text(encoding='utf-8')),
+                    ('WIRING', (ROOT/'first-experiment/wiring.js').read_text(encoding='utf-8')),
                     ('WIDGETS', (BASE/'widgets.js').read_text(encoding='utf-8')), ('READER', (BASE/'reader.js').read_text(encoding='utf-8'))]:
     tag = '{{' + name + '}}'
     assert page.count(tag) == 1

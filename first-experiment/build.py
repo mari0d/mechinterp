@@ -1,11 +1,31 @@
-"""Rebuild the offline lesson from six repeatable CPU training runs."""
+"""Build the experiment and an offline replay of every update for seed 2."""
 import json
 from pathlib import Path
+
 from train import fit, report
 
 root = Path(__file__).resolve().parent
-data = [report(fit(seed)) for seed in range(6)]
-template = (root / 'lesson.in').read_text(encoding='utf-8')
-assert template.count('WEIGHTS_HERE') == 1
-(root / 'first-experiment.html').write_text(
-    template.replace('WEIGHTS_HERE', json.dumps(data, separators=(',', ':'))), encoding='utf-8')
+trace = []
+
+
+def snapshot(step, weights, loss):
+    assert step == len(trace)
+    trace.append([float(loss), *(float(w) for group in weights for w in group.flat)])
+
+
+def build(name, **fields):
+    page = (root / (name + '.in')).read_text(encoding='utf-8')
+    fields['WIRING'] = (root / 'wiring.js').read_text(encoding='utf-8')
+    for key, value in fields.items():
+        marker = key + '_HERE'
+        assert page.count(marker) == 1
+        page = page.replace(marker, value)
+    dest = 'first-experiment' if name == 'lesson' else name
+    (root / (dest + '.html')).write_text(page, encoding='utf-8')
+
+
+data = [report(fit(seed, record=snapshot if seed == 2 else None)) for seed in range(6)]
+build('lesson', WEIGHTS=json.dumps(data, separators=(',', ':')))
+build('workshop', TRACE=json.dumps(trace, separators=(',', ':')),
+      LAB=(root / 'workshop.js').read_text(encoding='utf-8'),
+      STYLE=(root.parent / 'math/styles.css').read_text(encoding='utf-8'))

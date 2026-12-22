@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Room lookup · Model workshop</title>
+<style>
+STYLE_HERE
+[hidden]{display:none!important}main{max-width:1160px;padding:30px clamp(14px,4vw,55px)}
+header{position:static}header a{font-size:14px}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+.modes a[aria-current]{background:var(--brand);color:white}
+.bench{display:grid;grid-template-columns:1fr 1.1fr;gap:18px;align-items:start}
+.bench .box{margin:0;min-width:0}.bench h2{font-size:19px;margin:0 0 8px}
+.panel{position:sticky;top:12px}
+fieldset{min-width:0;border:0;padding:0;margin:0 0 18px}
+legend{font-weight:650;padding:0;margin:0 0 6px}
+.weights{display:grid;grid-template-columns:minmax(88px,1.2fr) repeat(2,minmax(0,1fr));gap:5px;align-items:center;font-size:13px}
+.weights input,.weights output{border:1px solid #93b2a9;border-radius:5px;padding:6px;text-align:center;font:15px var(--mono);width:100%;color:var(--ink)}
+.weights output{display:block;padding:7px 2px}
+.weights span{text-align:center}.weights .name{text-align:left}
+.small{line-height:1.45}#stats{padding:12px;background:#e6f3ed;border-radius:6px;font:14px/1.6 var(--mono);margin:12px 0}
+#chart svg{display:block;width:100%;max-height:170px}
+#timeline button,.smallbtn{font-size:14px;padding:6px 11px}.row{gap:8px}
+#example td,#example th{padding:6px;text-align:center}#example button{width:100%;padding:5px}
+#example [aria-pressed=true]{background:#133c39;color:white}
+button:disabled{opacity:.5;cursor:default}
+@media(max-width:850px){.bench{grid-template-columns:1fr}.panel{position:static}.bench .box{padding:13px}.weights input{font-size:16px}}
+</style>
+<header><a href="../START-HERE.html">← Math studio</a><a href="first-experiment.html">Patch a head →</a></header>
+<main>
+<div class="num">Model workshop · Two rooms, two layouts</div>
+<h1 id="title"></h1>
+<div class="modes"><a class="btn" href="#build" id="buildLink">1 · Set the weights</a><a class="btn" href="#training" id="trainLink">2 · Watch training</a></div>
+<div id="intro">
+<p class="lead">Can you answer all 64 questions using just 16 numbers? Give each head a job. Try to read the right room first, then separate classroom and theatre.</p>
+<p>The model reads 20 as −1 and 40 as +1. A negative score picks 20 and a positive score picks 40. A tie counts as a miss. Start with one table. The check below also tries every other possible table.</p>
+<details><summary>Need a starting point?</summary>
+<ol><li>For both heads, give the requested room a higher score than its neighbor. Try 1 for a match and 0 otherwise. A softmax turns these scores into attention shares.</li>
+<li>Let head 1 pass only classroom and head 2 pass only theatre. Use 1 to keep a column and 0 to ignore it.</li>
+<li>Send each head to its own output column with the same pattern. Once this works, swap the heads in both places. Why does the answer stay the same?</li></ol>
+<button id="solution">Show one working design</button></details>
+</div>
+<div hidden id="timeline">
+<p class="lead">Follow a real training run from random weights to accurate answers. Pause around steps 30 and 80. Can the loss fall even when the number of correct answers stays flat or drops?</p>
+<section class="interactive">
+<div class="spread"><strong id="stepLabel"></strong><span class="num">Seed 2 · learning rate 0.4</span></div>
+<div id="chart"></div>
+<input aria-label="Training step" id="step" type="range" min="0" max="900" value="0" step="1">
+<div class="row"><button id="play" class="primary">Play</button><button id="prev">−1</button><button id="next">+1</button><button data-step="0">Start</button><button data-step="30">30</button><button data-step="80">80</button><button data-step="900">Finish</button></div>
+<p class="small">Each dot position uses weights recorded by train.py after that many updates. Each update subtracts 0.4 times the gradient of the average training loss. The four held-out tables never enter that gradient. The line shows loss on the 12 training tables. Lower means the model assigns more probability to the correct answers on average in log space.</p>
+</section>
+</div>
+<div class="bench">
+<section class="box">
+<div class="spread"><h2 id="weightTitle"></h2><button id="reset" class="smallbtn">Zero all</button></div>
+<p id="key" class="small"></p>
+<div id="weights"></div>
+<div id="weightHelp" class="small"></div>
+</section>
+<section class="box panel">
+<h2>Test the lookup</h2>
+<div id="stats" role="status"></div>
+<div class="row"><button class="smallbtn" id="miss">Find a miss</button><button class="smallbtn" id="another">Next table</button><button class="smallbtn" id="original">Original</button></div>
+<p id="case" class="small"></p><p class="small">Choose a cell to ask for its capacity.</p>
+<table id="example"><thead><tr><th>Room</th><th>Classroom</th><th>Theatre</th></tr></thead><tbody id="cells"></tbody></table>
+<div id="wires"></div><p id="verdict"></p>
+</section>
+</div>
+<div class="box" id="reflection"></div>
+<div class="end"><a href="../START-HERE.html#lesson-12">Review gradients</a><a class="btn primary" id="continue"></a></div>
+</main>
+<script>
+'use strict';
+const trace=TRACE_HERE;
+WIRING_HERE
+LAB_HERE
+boot();
+</script>
+</html>

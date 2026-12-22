@@ -4,6 +4,10 @@ Start with [Which head carries the answer?](first-experiment.html) in a browser.
 
 The research question is simple to state. **What computation explains a behavior, and what would change if that explanation were right?** A mechanistic explanation should help you predict the outcome of a new intervention.
 
+## Before inspecting the trained weights
+
+Try the [workshop](workshop.html). Fill the attention, read and output matrices. A miss lets you inspect one failing input. Then [replay seed 2](workshop.html#training) and step from one gradient update to the next. The two modes use separate weights. Your hand edits stay in this tab until you reload or leave the page.
+
 ## First experiment
 
 The model reads a tiny table. Blue has 20 seats and Red has 40. You ask for Blue’s theatre capacity. Another run changes that one entry to 40. The outputs of the two attention heads in each run are temporary numbers called activations. Copy one number from the second run into the first and recompute the prediction. This is activation patching.

@@ -41,7 +41,7 @@ All of this is in `math/widgets.js`. The new widgets were checked by eye in head
 - **Lesson 3** uses 8,192 entries as its large-vector example, which matches the case study.
 - **Git.** The folder is now a repository.
 
-## Still open
+## Open at the end of the original review
 
 Not done in this pass, in rough order of value for a visual or hands-on learner.
 
@@ -61,3 +61,23 @@ Not done in this pass, in rough order of value for a visual or hands-on learner.
 - Transformer Explainer (Georgia Tech Polo Club), a GPT-2 you can inspect in the browser.
 - Neuronpedia, for browsing sparse-autoencoder features after the lesson 16 readings.
 - The ARENA notebooks already in the reading list. Starting them at lesson 6 gives a hands-on track in parallel.
+
+## Follow-up · 22 December 2026
+
+Verified the original review against commit `cf6f0b5`. The original reader, workbook, solutions and reading guide rebuilt byte-for-byte. The original Node checks, two toy model tests and six offline Swift probe tests passed. The archived score files, comparison script, layer table and chart matched the copies in oi-local.
+
+### Completed
+
+- Added draggable arrow tips to lessons 3, 4, 5, 7, 8, 9 and 10 and the home exercise. The sliders remain available for keyboard users. Lesson 9 now has a 360° sweep with four marked alignments and a button that advances to the next one.
+- Added the [16-weight challenge](first-experiment/workshop.html). It checks every room and layout in all 16 tables, counts ties as misses and lets you inspect a failing input. The hints and one worked design are optional.
+- Added a [training replay](first-experiment/workshop.html#training) recorded with NumPy. It includes seed 2 at initialization and after each of 900 gradient steps. Compare the weights, loss and correct counts. Switching modes keeps the manual design separate. Reloading the page clears the design.
+- Shared a wiring diagram across the workshop, lesson 18 and the original experiment. Both patch buttons update the diagram. Attention lines show the original routing and the labels mark replaced outputs.
+- Expanded the guide from 15 to 22 entries, including 3Blue1Brown, Transformer Explainer and Neuronpedia. The ARENA coding path starts alongside lesson 6. All 22 URLs opened during the check.
+- Added formatted offline HTML companions for the workbook, solutions, study plan and case study. The Markdown files remain editable. See [the build instructions](README.md).
+- Fixed the sign check in the solution builder. The reader accepts accurate fractions and decimal answers rounded to the precision entered, with at least three places for approximations. A submitted 0.0054 no longer passes for 0.005.
+
+### Checks and scope
+
+The numerical verification script recomputes 72 answers and checks the case study against saved scores and layer summaries. The expanded Node tests check geometry, slider mapping, shaded tails, matrix highlights and all 60 combinations in the lesson 18 wiring diagram. The four Python tests compare the browser calculations and recorded training trajectory with NumPy. Headless Chrome exercised dragging, the sweep, editing weights, training playback, patching and narrow layouts.
+
+The archived case study was checked offline. No Qwen inference or new Swift measurements were run. The training replay is for the small synthetic model alone. The earlier raw layer arrays are unavailable, so the archived layer summaries cannot be regenerated from them here.

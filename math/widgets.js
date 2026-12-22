@@ -13,7 +13,7 @@ const svg=(w,h,label,body)=>'<svg class="graph" viewBox="0 0 '+w+' '+h+'" role="
 const tip=(x,y,angle,color)=>'<path d="M0 0L-9 -4L-9 4Z" fill="'+color+'" transform="translate('+x+' '+y+') rotate('+angle+')"/>';
 const label=(x,y,t,extra='')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" '+extra+'>'+t+'</text>';
 function vectorPlot(lines,legend,r=7,extra=''){
-  const X=x=>225+x*116/r,Y=y=>136-y*116/r;
+  const X=x=>gridCenter[0]+x*halfGrid/r,Y=y=>gridCenter[1]-y*halfGrid/r;
   let body='';
   for(let i=-r;i<=r;i++){
     body+='<path d="M'+X(i)+' 20v232 M109 '+Y(i)+'h232" stroke="'+(i?'#e2e9e6':'#95a9a5')+'"/>';
@@ -105,7 +105,7 @@ svd:['Watch the SVD in three steps','Follow A = [[0, 3], [2, 0]]. Switch off the
   const a=3*y,b=drop?0:2*x,k=116/13;
   const shape='<circle cx="225" cy="136" r="'+4*k+'" fill="none" stroke="'+grey+'" stroke-dasharray="4 5"/>'+(drop?'<path d="M'+(225-12*k)+' 136h'+24*k+'" stroke="'+rust+'" stroke-width="5" opacity=".35"/>':'<ellipse cx="225" cy="136" rx="'+12*k+'" ry="'+8*k+'" fill="#f5d5c3" opacity=".45" stroke="'+rust+'"/>');
   return read('Input '+pair(x,y)+' → Vᵀ swaps axes → '+pair(y,x),'Σ scales by '+pair(3,drop?0:2)+' → '+pair(a,b),'U is identity → '+pair(a,b),'Error length '+f(Math.abs(2*x-b)))+
-    vectorPlot([[3*y,2*x,blue],[a,b,rust]],'Blue is the exact output. Orange is your reconstruction. They overlap when the result is exact. The dashed circle holds every input of length 4. The matrix turns it into the shaded shape.',13,shape);
+    vectorPlot([[3*y,2*x,blue],[a,b,rust],[x,y,teal]],'Green is the input. Blue is the exact output. Orange is your reconstruction. They overlap when the result is exact. The dashed circle marks inputs of length 4. Its image is the shaded ellipse or line. Your input may lie off the circle.',13,shape);
 }],
 slope:['Shrink the step','Orange is the line between two points on the curve. Move h toward zero to approach the blue tangent.',[['Input x',-4,4,0.5,3],['Step h',0.01,2,0.01,1]],(x,h)=>curve(x,h)+read('Two-point slope '+f(2*x+h),'Derivative at x '+f(2*x),'Slope error '+f(h))],
 gradient:['Try a training step','For loss (w − 3)², try learning rates 0.25, 0.5, 1 and 1.5. Watch where the step lands on the curve.',[['Starting w',-2,8,0.5,1],['Learning rate',0,1.5,0.05,0.25]],(w,rate)=>{
@@ -140,7 +140,7 @@ chain:['Test the linear approximation','Start at h = 4. Compare a small patch wi
     label(X(4),Y(0)+16,'h = 4')+'<text x="50" y="24" fill="'+teal+'">● measured score</text><text x="50" y="42" fill="'+blue+'">● gradient prediction</text><text x="50" y="60" fill="'+rust+'">▮ error</text><text x="408" y="'+(Y(0)-6)+'">h</text>');
   return flow+plot+read('Predicted change '+f(d),'Measured change '+f(actual),'Absolute error '+f(Math.abs(actual-d)));
 }],
-expectation:['Vary the chance of a helpful patch','The two possible changes are +4 and −2. Slide until the balance point sits at zero.', [['Probability of +4',0,1,0.01,0.75]],p=>{
+expectation:['Vary the chance of a helpful patch','The two possible changes are +4 and −2. Try 0.33 and 0.34. Which side of zero does each give?', [['Probability of +4',0,1,0.01,0.75]],p=>{
   let mu=6*p-2,v=p*(4-mu)**2+(1-p)*(-2-mu)**2,sd=Math.sqrt(v);
   const X=t=>30+(t+5)*380/12,base=150;
   const stem=(t,q,color)=>'<rect x="'+(X(t)-14)+'" y="'+(base-112*q)+'" width="28" height="'+112*q+'" fill="'+color+'"/>'+label(X(t),base-112*q-7,f(q,2));
@@ -158,7 +158,7 @@ softmax:['Make scores compete','Start with logits [0, 1, 2]. Does adding a share
 }],
 kl:['Compare distributions in both directions','The remaining probability belongs to token B. Make both sliders equal, then swap their positions.',[['Original P(A)',0.01,0.99,0.01,0.8],['Ablated Q(A)',0.01,0.99,0.01,0.5]],(p,q)=>
   bars([['P(A)',p,blue],['Q(A)',q,rust]])+read('KL(P ‖ Q) = '+f(calcKL(p,q),6)+' nats','KL(Q ‖ P) = '+f(calcKL(q,p),6)+' nats','Log probability change for A = '+f(Math.log(q/p),5))],
-signs:['Count extreme outcomes','Hold the number of independent non-ties at eight and compare seven positives with six. The orange bars are the outcomes at least as extreme as yours.',[['Number of non-ties',1,20,1,8],['Positive signs',0,20,1,7]],(n,k)=>{
+signs:['Count extreme outcomes','Hold the number of independent non-ties at eight and compare seven positives with six. Orange marks your count and all larger counts for the one-sided test.',[['Number of non-ties',1,20,1,8],['Positive signs',0,20,1,7]],(n,k)=>{
   if(k>n)return read('Positive signs cannot exceed the number of non-ties. Reduce the second slider.');
   let p=signTail(n,k),both=Math.min(1,2*signTail(n,Math.max(k,n-k)));
   let counts=[],c=1;
@@ -171,20 +171,8 @@ signs:['Count extreme outcomes','Hold the number of independent non-ties at eigh
 }],
 capstone:['Ablate or patch the trained model','The input is Blue. Try both heads, change the layout and retest. The diagram and numbers use the actual model weights.',[['Seed',['0','1','2','3','4','5'],2],['Layout',['Classroom','Theatre'],1],['Intervention',['None','Zero head 1','Zero head 2','Patch head 1','Patch head 2'],1]],(seed,c,k)=>{
   const m=actualModel(seed,c,k);
-  let body='<text x="64" y="26" text-anchor="middle" font-size="11" fill="#496568">classroom · theatre</text>';
-  [['Blue 20 · 20',62],['Red 40 · 40',158]].forEach(([t,y])=>{body+='<rect x="10" y="'+(y-18)+'" width="108" height="36" rx="6" fill="#fff" stroke="'+grey+'"/>'+label(64,y+5,t)});
-  [0,1].forEach(h=>{
-    const y=h?150:70,zero=k===h+1,patched=k===h+3,part=m.current[h]*m.w[h],color=zero?grey:part>0?rust:blue;
-    body+='<path d="M118 62L199 '+y+'" stroke="#87a398" stroke-width="'+(1+8*m.a[h])+'" opacity=".8"/><path d="M118 158L199 '+y+'" stroke="#87a398" stroke-width="'+(1+8*(1-m.a[h]))+'" opacity=".8"/>'+
-      '<path d="M251 '+y+'L352 110" stroke="'+color+'" stroke-width="'+(zero?1.5:1+Math.min(8,Math.abs(part)))+'" '+(zero?'stroke-dasharray="5 5"':'')+'/>'+
-      '<circle cx="225" cy="'+y+'" r="26" fill="'+(patched?'#f7edf6':'#fff')+'" stroke="'+(zero?grey:patched?plum:teal)+'" stroke-width="2.5" '+(zero?'stroke-dasharray="5 4"':'')+'/>'+
-      label(225,y-3,'Head '+(h+1),'font-size="11"')+label(225,y+13,f(m.current[h],2))+
-      label(225,h?y+43:y-33,pct(m.a[h])+' on Blue'+(zero?' · zeroed':patched?' · patched':''),'font-size="11" fill="#496568"')+
-      label(306,h?y+4:y-4+0,f(part,2),'fill="'+color+'" font-weight="700" dy="'+(h?16:-8)+'"');
-  });
-  body+='<rect x="352" y="82" width="98" height="56" rx="8" fill="'+(m.s>0?'#f8e4d8':'#dfe6f5')+'" stroke="'+ink+'"/>'+label(401,104,'score '+f(m.s,2))+label(401,125,(m.s>0?'40':'20')+' seats','font-weight="700"')+
-    label(230,206,'Left lines: thicker means more attention.','font-size="11" fill="#496568"')+label(230,221,'Right lines: push toward 40 (orange) or 20 (blue).','font-size="11" fill="#496568"');
-  return svg(460,228,'Wiring of the two-head model. Each head reads both rows and sends one number to the score.',body)+
+  const modes=[0,1].map(h=>k===h+1?'zeroed':k===h+3?'patched':'');
+  return wiring([[-1,-1],[1,1]],0,m.a,m.current,m.current.map((v,h)=>v*m.w[h]),modes)+
     bars([['Old P(40)',sig(m.original),blue],['New P(40)',sig(m.s),rust]])+
     read('Head state '+pair(...m.current),'Score '+f(m.original,4)+' → '+f(m.s,4),'Score change '+f(m.s-m.original,4),'Forward KL '+f(m.kl,6)+' nats','Prediction '+(m.s>0?'40':'20')+' seats')+
     note('Start with the original score. Zeroing one head sets its output to 0. Patching uses the value from a table with Blue’s selected capacity changed to 40.');

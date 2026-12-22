@@ -3,6 +3,7 @@ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const assert=require('node:assert/strict');
 const html=fs.readFileSync(path.join(__dirname,'../START-HERE.html'),'utf8');
 const [markup,js]=html.split('<script>');
+const visuals=fs.readFileSync(path.join(__dirname,'test_visuals.js'),'utf8');
 const nodes=new Map();
 function parse(s){
   for(const [tag,id] of s.matchAll(/<\w+\s+[^>]*?\bid="([^"]+)"[^>]*>/g)){
@@ -20,6 +21,12 @@ function test(){
   assert.equal(chapters.length,18);
   assert.equal(checkAnswer('[−1, 1/2]',[-1,.5]),'');
   for(const bad of ['','1/0','1,','wrong','2'])assert(checkAnswer(bad,[0]));
+  assert(checkAnswer('0.0054',[.005]));
+  assert(checkAnswer('0.0004',[0]));
+  assert(checkAnswer('-0.005',[.005]));
+  assert(checkAnswer('0.0708',[.0703125]));
+  assert.equal(checkAnswer('0.070',[.0703125]),'');
+  assert.equal(checkAnswer('1/200',[.005]),'');
   assert.equal(signTail(8,7),9/256);
   assert(Math.abs(calcKL(.9,.6)-.226289161)<1e-8);
   const result=actualModel(2,1,1);
@@ -50,15 +57,15 @@ function test(){
   }
   assert.equal(el('bar').value,72);
   location.hash='#readings';render();
-  assert.equal(el('page').innerHTML.match(/class="reading"/g).length,15);
+  assert.equal(el('page').innerHTML.match(/class="reading"/g).length,22);
   location.hash='#start';render();assert(el('page').innerHTML.includes('Resume lesson 18'));
 }
 for(const disabled of [false,true]){
   const storage=new Map();
-  vm.runInNewContext(js.split('</script>')[0]+'\n('+test.toString()+')()',{
+  vm.runInNewContext(js.split('</script>')[0]+'\n'+visuals+'\n('+test.toString()+')()',{
     assert,location:{hash:''},document:{getElementById:id=>nodes.get(id),addEventListener(){}},
     window:{scrollTo(){},addEventListener(){}},
     localStorage:{getItem:k=>storage.get(k)??null,setItem(k,v){if(disabled)throw Error();storage.set(k,v)}}
   });
 }
-console.log('Passed with and without storage. 18 lessons, 72 answer checks, 15 readings and model checks.');
+console.log('Passed with and without storage. 18 lessons, 72 answer checks, 22 readings, SVG geometry and model checks.');

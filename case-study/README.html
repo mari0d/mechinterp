@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When a runtime difference looks like model behavior</title><style>:root{--ink:#183337;--sub:#496568;--brand:#006a55;--warm:#a7401c;--line:#d3ded7;--paper:#faf9f4;--mint:#e6f3ed;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.62 system-ui,sans-serif}
+a{color:var(--brand);text-underline-offset:3px}
+a:hover{color:var(--warm)}
+button,input,select{font:inherit}
+button,.btn,select{cursor:pointer;background:white;border:1px solid #a1b2ae;border-radius:7px;color:var(--ink);padding:8px 13px;font-weight:620;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{background:#f0f7f2;color:#064c3e;border-color:var(--brand)}
+.primary{background:var(--brand);color:white;border-color:var(--brand)}
+.primary:hover{background:#004837;color:white}
+:focus-visible{outline:3px solid #d97833;outline-offset:4px}
+header,.top,.logo,.row,.end,.spread{display:flex;align-items:center;gap:14px}
+header{min-height:64px;position:sticky;top:0;background:#133c39;color:white;justify-content:space-between;padding:10px clamp(16px,3vw,52px);z-index:3}
+header a{color:#fff;text-decoration:none;font-weight:600}
+header a:hover{color:#f2c8a9}
+.logo{font-size:19px;gap:9px}
+.logo span{color:#b2d3c9;font-weight:450;font-size:15px}
+.top{font-size:14px;gap:25px}
+#menu{display:none}
+.shell{display:grid;grid-template-columns:276px minmax(0,1fr);max-width:1400px;margin:auto}
+aside{position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:22px 16px 36px;border-right:1px solid var(--line);scrollbar-width:thin}
+.progress{padding:5px 10px}
+progress{display:block;appearance:none;width:100%;height:6px;margin-top:10px;accent-color:var(--brand);background:#dce5df;border:none;border-radius:5px;overflow:hidden}
+progress::-webkit-progress-bar{background:#dce5df}
+progress::-webkit-progress-value{background:var(--brand)}
+nav a{display:flex;gap:10px;line-height:1.34;padding:8px 10px;text-decoration:none;border-radius:6px;color:#325253;font-size:14px}
+nav a span{font:12px/1.6 var(--mono);color:var(--sub)}
+nav a:hover{background:#f1efe5}
+nav a[aria-current]{background:#d8ebe3;color:#00523e;font-weight:650}
+nav .num{padding:21px 10px 5px;font-size:11px}
+.num{font:650 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--brand)}
+main{max-width:920px;width:100%;margin:0 auto;padding:46px clamp(22px,5vw,74px) 82px;min-width:0;outline:none}
+h1,h2,h3,p{margin:0 0 14px}
+h1{font:normal clamp(37px,4.7vw,57px)/1.07 Georgia,serif;letter-spacing:-.035em;margin:12px 0 18px;text-wrap:balance}
+h2{font-size:23px;line-height:1.25;letter-spacing:-.03em;margin-top:34px}
+h3{font-size:17px;line-height:1.35}
+.lead{font-size:19px;color:var(--sub);line-height:1.5;max-width:64ch}
+.small,small{font-size:14px;color:var(--sub)}
+.formula{padding:10px 16px;margin:0;background:#edf1ee;border-left:3px solid #427c70;font:15px/1.6 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
+.formula+p{margin-top:15px}
+.tip{border-left:3px solid #c66b39;padding:12px 18px;margin:21px 0;background:#f7efe3}
+.interactive,.box,.problem,details.reading{border:1px solid var(--line);border-radius:12px;background:white;padding:20px;margin:15px 0}
+.interactive{border-top:3px solid var(--brand);margin:26px 0}
+.interactive h3{margin:7px 0}
+.interactive .spread{margin-bottom:12px}
+.spread,.end{justify-content:space-between}
+.row,.end,.spread{flex-wrap:wrap}
+.end{margin-top:35px;border-top:1px solid var(--line);padding-top:20px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cols .box{margin:0}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:16px;margin:13px 0}
+.controls label{display:block;font-size:14px;font-weight:580;min-width:0}
+.controls output{float:right;font-family:var(--mono);color:var(--brand)}
+input[type=range]{display:block;width:100%;margin:10px 0 5px;accent-color:var(--brand);cursor:pointer}
+.controls select{display:block;width:100%;font-size:15px;margin-top:4px}
+.readout{background:var(--mint);border-radius:8px;padding:14px 16px;font:15px/1.7 var(--mono);overflow-wrap:anywhere}
+.readout span{display:block}
+.live p{font-size:14px;margin:10px 0 0;color:var(--sub)}
+svg.graph{display:block;width:100%;max-width:530px;height:auto;margin:6px auto}
+.track{height:13px;background:#e2e9e6;border-radius:4px;overflow:hidden}
+.fill{height:100%;background:var(--brand)}
+.barrow{display:grid;grid-template-columns:83px minmax(25px,1fr) 79px;gap:9px;align-items:center;font:14px var(--mono);margin:10px 0}
+.barrow span:last-child{text-align:right}
+details{margin:11px 0 0}
+summary{cursor:pointer;color:var(--brand);font-weight:620}
+details p{margin:10px 0 0}
+.problem label{display:block;margin-bottom:12px;font-weight:580}
+.problem .num{display:block;margin-bottom:7px}
+.problem.done{border-left:4px solid var(--brand)}
+.problem input{border:1px solid #819a95;background:#fff;padding:9px 10px;max-width:100%;min-width:0;flex:1 1 160px;border-radius:6px;font:15px/1.6 var(--mono)}
+.feedback{color:var(--warm);font-weight:600;margin:6px 0 0;font-size:14px}
+.feedback.ok{color:var(--brand)}
+.problem details{font-size:15px}
+#resultList,.box ul{padding-left:20px}
+li{margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:10px 8px}
+th{color:var(--sub)}
+.reading summary{font-weight:600}
+.cover{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(130px,1fr);align-items:center;gap:18px}
+.cover svg{width:100%;height:auto}
+.cover h1{font-size:clamp(42px,4.55vw,58px)}
+code{font-family:var(--mono);font-size:.92em}
+@media(max-width:910px){
+.shell{display:block}aside{display:none;position:fixed;top:64px;background:var(--paper);width:min(96vw,340px);z-index:2;box-shadow:8px 13px 30px #122e3330}
+aside.open{display:block}#menu{display:inline-block;padding:5px 9px}.top{gap:12px}.logo span{display:none}
+main{padding-top:29px}
+}
+@media(max-width:610px){header{gap:9px}.logo{font-size:16px}.top{font-size:13px}#lablink{display:none}.cols,.cover{grid-template-columns:1fr}.cover svg{display:none}main{padding:25px 16px 65px}.box,.interactive,.problem,details.reading{padding:15px}.num{font-size:11px}.lead{font-size:17px}.formula{font-size:14px}.controls{grid-template-columns:1fr}.row{gap:9px}table{font-size:14px}td,th{padding:9px 4px}}
+@media print{header,aside,button,.controls,.end,.problem input,.feedback,.row,.cover svg{display:none!important}.shell{display:block}main{padding:0;max-width:none}body{font-size:11pt;background:white}.box,.interactive,.problem,.formula{break-inside:avoid}h1{font-size:26pt}h2{break-after:avoid}details:not([open]){display:none}}
+.draggable svg.graph{touch-action:none;cursor:crosshair;user-select:none}
+.handle{cursor:grab}
+.draggable:active .handle{cursor:grabbing}
+@media(max-width:610px){.draggable svg.graph{max-width:none;width:125%;margin-left:-12.5%;clip-path:inset(0 10%)}.draggable{overflow:hidden}}
+
+main{overflow-wrap:anywhere} img{width:100%} pre{overflow:auto}
+h2{scroll-margin-top:75px} blockquote{margin:1em 0;padding:1em;border-left:3px solid var(--brand);background:var(--mint)}
+</style>
+<header><a href="../START-HERE.html">← Math studio</a><a href="../START-HERE.html#readings">Reading guide</a></header>
+<main><h1>When a runtime difference looks like model behavior</h1>
+<p>A model had to decide if a room with 20 seats met a 25-seat threshold. A nearby row described another room with 40 seats. Before investigating what the network represented, we checked whether processing the same input in different groups gave comparable scores.</p>
+<h2>The control</h2>
+<p>The custom Swift test processed 446 prompt tokens in groups of eight. It then supplied a fixed nine-token start to the answer. The correct next token was the digit 2. Each trial used a fresh cache. No token was sampled for this measurement.</p>
+<table>
+<thead>
+<tr>
+<th>Final nine tokens</th>
+<th style="text-align:right">Swift with shaders borrowed from Ollama</th>
+<th style="text-align:right">Swift with the matching MLX shaders</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One at a time</td>
+<td style="text-align:right">99.9904%</td>
+<td style="text-align:right">99.9904%</td>
+</tr>
+<tr>
+<td>All nine together</td>
+<td style="text-align:right">0.000843%</td>
+<td style="text-align:right">99.9857%</td>
+</tr>
+<tr>
+<td>Eight, then one</td>
+<td style="text-align:right">99.9812%</td>
+<td style="text-align:right">99.9812%</td>
+</tr>
+</tbody>
+</table>
+<p>Only the shader library in the test build changed for the first comparison. Repeating the comparison with layer tracing reproduced the effect. The library mismatch affected our custom Swift build. This does not show a fault in how Ollama uses its own library.</p>
+<h2>Try the mathematics</h2>
+<p>Use the <a href="layers.csv">recorded values</a> and the chart. Each hidden state is a vector of 8,192 numbers for the final token. Each curve compares nine together with eight then one using the same library. Layer numbering starts at zero.</p>
+<p><img src="layers.svg" alt="Similarity of the final token states across chunk sizes" /></p>
+<ol>
+<li>After lesson 3, inspect the column named across_split_relative_l2. Which measurements hold the input grouping fixed and change only the library?</li>
+<li>After lesson 4, compare the two final cosine values. What does a value near 1 tell you about direction? What does it leave unknown?</li>
+<li>After lesson 16, decide whether the three rows of the table above let you calculate the exact full-vocabulary KL divergence.</li>
+<li>After lesson 17, explain why one successful long run in Swift cannot establish that it is more reliable than Ollama.</li>
+</ol>
+<h2>Check your reasoning</h2>
+<p>The two across columns for each grouping compare libraries. For the split suffix the recorded arrays matched exactly in all layers. The nine-together comparison already differs at layer 0. This bounds where the divergence starts but does not identify a particular kernel. The last cosine values are approximately 0.9944 and 0.1702. A high value alone does not guarantee equal magnitudes or equal output scores.</p>
+<p>Only one token probability is shown for each trial. You can calculate a binary divergence by grouping all other tokens together, but the probabilities within that group are missing. The full-vocabulary divergence remains unknown. The earlier comparison involved different cache states and sampling controls. A single correct sample is compatible with both systems having the same underlying success rate.</p>
+<h2>Where the numbers come from</h2>
+<p>The measurements were taken on 21 December 2026 (UTC) by a Codex agent session driving a custom Swift probe against a local Qwen 4 checkpoint. The full record, build notes and replay steps are in <code>~/projects/oi-local/qwen/benchmarks/analysis_v1/swift_probe/</code> (see RESULTS.md there).</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model</td>
+<td>Qwen 4 35B, text only, Ollama profile <code>qwen4-256k-t03-k20</code></td>
+</tr>
+<tr>
+<td>Manifest SHA-256</td>
+<td><code>4b987485e76605846ae0869e3e948a69ee6ad02a99d6f531b5a426c23575f2ca</code></td>
+</tr>
+<tr>
+<td>Hidden state</td>
+<td>8,192 values at the final position, after each of 40 decoder layers</td>
+</tr>
+<tr>
+<td>Runner</td>
+<td>MLX Swift LM at <code>0566fdf7</code> with test-only changes, MLX Swift 0.33.1, Swift 6.3.3, debug build</td>
+</tr>
+<tr>
+<td>Matched shaders</td>
+<td>MLX 0.32.5 <code>mlx.metallib</code> from the macOS 27 arm64 wheel, hashes in <a href="data/origin.json">origin.json</a></td>
+</tr>
+<tr>
+<td>Borrowed shaders</td>
+<td><code>mlx_metal_v4/mlx.metallib</code> bundled with Ollama 0.40.21</td>
+</tr>
+<tr>
+<td>Machine</td>
+<td>Apple Silicon Mac with 48 GiB unified memory</td>
+</tr>
+</tbody>
+</table>
+<p>Files in <a href="data">data</a>:</p>
+<ul>
+<li><a href="data/fixed-suffix.json">fixed-suffix.json</a> holds the borrowed-shader column of the table. Step 4 is one at a time, step 7 is nine together and step 8 is eight then one. The field <code>two</code> is the probability of the digit 2.</li>
+<li><a href="data/fixed-matched.json">fixed-matched.json</a> holds the matched-shader column in the same step order.</li>
+<li><a href="data/fixed-trace-original.json">fixed-trace-original.json</a> and <a href="data/fixed-trace-matched.json">fixed-trace-matched.json</a> are the repeat runs with layer tracing.</li>
+<li><a href="data/compare_layers.py">compare_layers.py</a> produced <a href="layers.csv">layers.csv</a> from the traced arrays. The arrays themselves were temporary and are not kept.</li>
+</ul>
+<p>What was checked on 22 December 2026. <code>layers.csv</code> and <code>layers.svg</code> here are byte-identical to the originals in the probe folder. The six table values match the JSON files. In the agent transcript, each table value appears in the probe's own output before the agent saved a reformatted copy of that output to a file, and <code>layers.csv</code> is the direct output of the comparison script. The probe folder's offline tests pass (6 of 6). The measurements were not re-run for this check, and the 35 GB of weights were not re-hashed.</p>
+</main></html>

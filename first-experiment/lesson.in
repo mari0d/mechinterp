@@ -47,8 +47,10 @@ code{font-family:var(--mono);font-size:14px}
 a{color:var(--green)}
 li{margin:6px 0}
 @media(max-width:735px){.grid,.result{grid-template-columns:1fr}.result{gap:10px}main{margin-top:18px}section{padding:16px}.head{gap:10px}.controls button{margin-left:0}.metric{font-size:13px}#math{overflow-x:auto}#math table{font-size:13px}select,button{padding:6px}.toggle{font-size:14px}}
+.wiring{display:block;width:100%;max-width:590px;margin:auto}.small{font-size:14px;color:var(--muted)}
 </style>
 <main>
+<p><a href="../START-HERE.html">← Course</a> &nbsp; · &nbsp; <a href="workshop.html">Set the weights</a> &nbsp; · &nbsp; <a href="workshop.html#training">Watch training</a></p>
 <header><div class="eyebrow">Mechanistic interpretability &nbsp; / &nbsp; First experiment</div>
 <h1>Which head carries the answer?</h1>
 <p class="lead">A tiny trained model reads two rows of room capacities. Can you change its answer by replacing one internal number while leaving the input alone?</p>
@@ -79,6 +81,7 @@ li{margin:6px 0}
 <p id="predict"></p>
 <div class="head" id="heads"></div>
 <p class="note">Each head produces one number called an activation. A patch copies that number from the second run into the original. All other inputs and weights stay fixed.</p>
+<div id="wires"></div>
 <div class="result" role="status" aria-live="polite"><div><div class="tag">Current answer</div><div id="answer"></div></div><p id="explain"></p></div>
 <p class="metric" id="sum"></p>
 <details><summary>How the calculation works</summary>
@@ -114,13 +117,7 @@ const answer=y=>y>0?40:20;
 const sum=x=>x.reduce((a,b)=>a+b,0);
 const dot=(a,b)=>sum(a.map((x,i)=>x*b[i]));
 const patch=[false,false];
-function calculate(model,table,q,c){
-  const [scores,values,out]=model.weights;
-  const att=scores.map(h=>{const p=prob(h[q][0]-h[q][1]);return [p,1-p]});
-  const z=values.map((v,h)=>dot(att[h],table.map(row=>dot(row,v))));
-  const contrib=z.map((x,h)=>x*out[h][c]);
-  return {att,z,contrib,y:sum(contrib)};
-}
+WIRING_HERE
 function tableHTML(t,q,c){
   return '<table><thead><tr><th>Room</th><th>Classroom</th><th>Theatre</th></tr></thead><tbody>'+
     t.map((row,r)=>'<tr><th>'+rooms[r]+'</th>'+row.map((x,i)=>'<td class="'+(q===r&&c===i?'changed':'')+'">'+answer(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
@@ -143,6 +140,7 @@ function render(){
     btn.textContent=(patch[h]?'Undo patch ':'Patch head ')+(h+1);
     btn.setAttribute('aria-pressed',String(patch[h]));
   }
+  get('wires').innerHTML=wiring(a,q,u.att.map(row=>row[0]),patch.map((on,h)=>(on?v:u).z[h]),parts,patch.map(on=>on?'patched':''));
   get('answer').textContent=answer(y)+' seats';
   const status=!patch.some(Boolean)?'Original run.':patch.every(Boolean)?'Both heads now use the second run.':answer(y)===answer(u.y)?'The answer stayed the same.':'The answer flipped.';
   get('explain').textContent=status+' The model assigns '+percent(prob(y))+' probability to 40 seats. The score changed by '+fmt(y-u.y)+'.';

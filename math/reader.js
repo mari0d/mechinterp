@@ -59,9 +59,16 @@ function drawDemo(name,target){
   }).join('');
   el(target).innerHTML='<div class="spread"><span class="num">Try it</span><button class="small" id="'+target+'-reset">Reset</button></div><h3>'+label+'</h3><p>'+prompt+'</p><div class="controls">'+controls+'</div><div class="live" aria-live="polite" id="'+target+'-out"></div>';
   const inputs=fields.map((_,i)=>el(target+'-i'+i));
+  const out=el(target+'-out');
+  if(plots[name]){
+    out.classList.add('draggable');
+    if(out.insertAdjacentHTML)out.insertAdjacentHTML('beforebegin','<p class="small">Drag the ring or tap the grid. Use the sliders for keyboard control. Values snap to the slider steps and limits.</p>');
+    connectPlot(name,fields,inputs,out,update);
+  }
   function update(){
     inputs.forEach(inp=>{if(inp.type==='range')el(inp.id+'-o').textContent=inp.value});
-    el(target+'-out').innerHTML=render(...inputs.map(inp=>Number(inp.value)));
+    const values=inputs.map(inp=>Number(inp.value));
+    out.innerHTML=withHandle(name,values,render(...values));
   }
   inputs.forEach(inp=>inp.addEventListener('input',update));
   el(target+'-reset').onclick=()=>{inputs.forEach((inp,i)=>inp.value=Array.isArray(fields[i][1])?fields[i][2]:fields[i][4]);update()};
@@ -70,19 +77,21 @@ function drawDemo(name,target){
 function home(){
   el('page').innerHTML='<div class="cover"><div><div class="num">From Algebra I · 18 lessons</div><h1>Math for reading a model</h1><p class="lead">Start with two numbers. Work up to measuring how one part of a trained model changes its answer.</p></div>'+
     '<svg viewBox="0 0 216 196" aria-hidden="true"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#c6d8cf"/></pattern></defs><rect x="10" y="6" width="195" height="184" rx="10" fill="url(#grid)"/><path d="M15 160H201M40 184V12" stroke="#87a398" stroke-width="2"/><path d="M40 160L160 40L180 160Z" fill="#d1e9db" opacity=".65"/><path d="M40 160L160 40M143 40H160V57" stroke="#006a55" stroke-width="4" fill="none"/><path d="M40 160H180L168 148M180 160L168 172" stroke="#b8471a" stroke-width="4" fill="none"/><path d="M160 40L180 160" stroke="#496568" stroke-width="2" stroke-dasharray="5 6"/></svg></div>'+
-    '<div class="row"><a class="btn primary" href="'+lessonLink(state.last)+'">'+(state.last===1?'Start lesson 01':'Resume lesson '+pad(state.last))+'</a><a class="btn" href="first-experiment/first-experiment.html">Try the trained model ↗</a></div>'+
+    '<div class="row"><a class="btn primary" href="'+lessonLink(state.last)+'">'+(state.last===1?'Start lesson 01':'Resume lesson '+pad(state.last))+'</a><a class="btn" href="first-experiment/first-experiment.html">Patch a head ↗</a></div>'+
     '<h2>Your first 25 minutes</h2><p>Take a sheet of paper. For two lists of equal length, multiply matching entries, then add the products. That is a dot product. This short exercise uses it to choose a winner.</p>'+
     '<ol><li><strong>5 minutes.</strong> Write down the state [3, 4]. The two scoring rows are [2, −1] and [1, 1].</li><li><strong>10 minutes.</strong> Score each row by hand. For the first, calculate 2 × 3 + (−1) × 4. Now set the second state entry to zero. Which row wins?</li><li><strong>10 minutes.</strong> Check with the sliders. Make up another pair of scores. Can you explain which part of the input changed the decision?</li></ol>'+
     '<section class="interactive" id="demo"></section>'+
+    '<h2>Build, train and test a tiny model</h2><p>After lesson 6, try the <a href="first-experiment/workshop.html">16-weight challenge</a>. After lesson 12, <a href="first-experiment/workshop.html#training">replay the training run</a>. Then <a href="first-experiment/first-experiment.html">patch a head</a> to see which one changes the answer.</p>'+
+    '<p class="small">For a visual route, follow the 3Blue1Brown chapters alongside lessons 3–13. Start the optional ARENA coding exercises in lesson 6. Explore GPT-2 in lesson 15 and browse features in lesson 16. All links are in the <a href="#readings">reading guide</a>.</p>'+
     '<h2>A schedule you can adjust</h2><p>Try three 35–45 minute sessions each week. Use the first two for one lesson each. In the third, close your notes, redo one problem from each and tackle the weekly check. Spend an extra session on matrix multiplication or projections whenever you need it.</p>'+
     '<table><thead><tr><th>Week</th><th>Lessons</th><th>Check without notes</th></tr></thead><tbody>'+
     ['Decode a weighted sum and its notation.','Explain why high cosine can hide a large change.','Multiply two matrices and verify the shape.','Change basis and remove one direction.','Compare an eigenvalue with a singular value.','Estimate one slope and make a loss smaller.','Trace a gradient and average paired effects.','Compare two output distributions.','Evaluate an ablation and limit the claim.'].map((s,i)=>'<tr><td>'+(i+1)+'</td><td><a href="#lesson-'+(2*i+1)+'">'+pad(2*i+1)+'</a> · <a href="#lesson-'+(2*i+2)+'">'+pad(2*i+2)+'</a></td><td>'+s+'</td></tr>').join('')+'</tbody></table>'+
     '<h2>How to study</h2><p>Try each calculation before opening the hint. Aim to solve at least three of four without help and explain the last question. Revisit missed questions two days later. The reading links are optional. Start with the <a href="#readings">visual circuits article</a> alongside lesson 1.</p>'+
-    '<div class="box"><h3>Course files</h3><p><a href="math/Workbook.md">Workbook</a> · <a href="math/Solutions.md">Worked solutions</a> · <a href="first-experiment/README.md">Four-week research plan</a> · <a href="case-study/README.md">Qwen case study</a></p><p class="small">The HTML course works offline. Markdown files are also readable in a text editor. '+(storageOK?'Progress is saved in this browser when local file storage is available. Moving this file or clearing site data may reset it.':'Browser storage is unavailable. Progress lasts for this open page.')+'</p></div>';
+    '<div class="box"><h3>Course files</h3><p><a href="math/Workbook.html">Workbook</a> · <a href="math/Solutions.html">Worked solutions</a> · <a href="first-experiment/README.html">Four-week research plan</a> · <a href="case-study/README.html">Qwen case study</a></p><p class="small">The course and the workshop work offline. Online readings are optional. '+(storageOK?'Progress is saved in this browser when local file storage is available. Moving this file or clearing site data may reset it.':'Browser storage is unavailable. Progress lasts for this open page.')+'</p></div>';
   drawDemo('matrix','demo');
 }
 function readPage(){
-  el('page').innerHTML='<div class="num">Companion library · 15 entries</div><h1>Read with a question</h1><p class="lead">Begin with the pictures in Zoom In. Keep the glossary close. Come back to each later paper after its matching lesson.</p><p>All reading links open online. The prompts and lesson notes are available offline.</p>'+
+  el('page').innerHTML='<div class="num">Companion library · '+chapters.reduce((n,c)=>n+c.reads.length,0)+' entries</div><h1>Read with a question</h1><p class="lead">Begin with the pictures in Zoom In. Keep the glossary close. Come back to each later paper after its matching lesson.</p><p>All reading links open online. The prompts and lesson notes are available offline.</p>'+
     chapters.map((c,i)=>!c.reads.length?'':'<h2><a href="#lesson-'+(i+1)+'">'+pad(i+1)+' · '+esc(c.title)+'</a></h2>'+c.reads.map(item=>reading(item,true)).join('')).join('');
 }
 function parseAnswer(s){
@@ -97,7 +106,14 @@ function checkAnswer(input,expected){
   const values=parseAnswer(input);
   if(values.some(x=>!Number.isFinite(x)))return 'Use a decimal or a fraction with a nonzero denominator.';
   if(values.length!==expected.length)return 'Enter '+expected.length+' number'+(expected.length===1?'.':'s in order, separated by commas.');
-  if(values.every((x,i)=>Math.abs(x-expected[i])<0.000501))return '';
+  const parts=input.trim().replace(/^\[|\]$/g,'').split(/\s*[,;]\s*|\s+/);
+  if(values.every((x,i)=>{
+    const target=expected[i];
+    if(Math.abs(x-target)<1e-10)return true;
+    if(parts[i].includes('/'))return false;
+    const places=(parts[i].split('.')[1]||'').length;
+    return places>=3 && places<=10 && Math.abs(x-target)<=0.5*10**(-places)+1e-12;
+  }))return '';
   return 'Try again. Check the signs and keep extra digits until the final step.';
 }
 function lesson(n){
@@ -110,18 +126,23 @@ function lesson(n){
     if(s.startsWith('@ '))return '<section class="interactive" id="demo"></section>';
     return '<p>'+esc(s)+'</p>';
   }).join('');
+  const rotate=n===9?'<section class="interactive"><div class="num">Explore further</div><h3>Rotate an input of length 2</h3><p>Start on the positive x-axis. Turn counterclockwise. Find where the two arrows line up. Compare the stretch a quarter turn later.</p><label>Angle in degrees<input id="angle" type="range" min="0" max="360" value="0"></label><button id="align">Next alignment →</button><div class="live" id="rotation" aria-live="polite"></div></section>':'';
   const problems=c.problems.map((p,i)=>{
     let id=n+'-'+i,done=state.solved[id];
     return '<form id="form'+i+'" class="problem '+(done?'done':'')+'"><label for="q'+i+'"><span class="num" id="label'+i+'">Problem '+(i+1)+(done?' · Solved':'')+'</span>'+esc(p.q)+'</label><div class="row"><input required id="q'+i+'" spellcheck="false" autocomplete="off" placeholder="'+(p.a.length===1?'Your answer':p.a.length+' numbers, separated by commas')+'"><button class="primary" type="submit">Check</button></div><div class="feedback" role="status" id="msg'+i+'"></div>'+
        '<details><summary>Hint</summary><p>'+esc(p.hint)+'</p></details><details><summary>Worked solution</summary><p>'+esc(p.answer)+'</p></details></form>';
   }).join('');
   let grouping=Object.entries(groups).filter(g=>+g[0]<=n).pop()[1];
-  el('page').innerHTML='<div class="num">'+grouping+' · '+pad(n)+' of 18</div><h1>'+esc(c.title)+'</h1><p class="lead">'+esc(c.goal)+'</p>'+html+
+  el('page').innerHTML='<div class="num">'+grouping+' · '+pad(n)+' of 18</div><h1>'+esc(c.title)+'</h1><p class="lead">'+esc(c.goal)+'</p>'+html+rotate+
+    (n===6?'<p><a href="first-experiment/workshop.html">Build the lookup by hand →</a> Set the matrices before inspecting trained weights.</p>':'')+
+    (n===12?'<p><a href="first-experiment/workshop.html#training">Follow 900 gradient updates →</a> Compare the loss and the number of correct answers.</p>':'')+
+    (n===18?'<p><a href="first-experiment/first-experiment.html">Open the attention experiment →</a></p>':'')+
     '<h2>Check your work</h2><p class="small">Use decimals or fractions. Separate coordinates with commas. For approximate answers, give at least three decimal places. An opened solution does not add to your score.</p>'+problems+
     '<div class="box"><div class="num">Explain it</div><h3>'+esc(c.reflect)+'</h3><details><summary>Compare your explanation</summary><p>'+esc(c.explain)+'</p></details></div>'+
     (n===4?'<p><a href="case-study/layers.svg">See the actual layer comparison chart ↗</a></p>':'')+
     (c.reads.length?'<h2>Read alongside this lesson</h2>'+c.reads.map(item=>reading(item)).join(''):'')+
     '<h2>Before you move on</h2><p>'+tasks[n-1]+'</p><div class="end"><a href="'+(n===1?'#start':lessonLink(n-1))+'">← '+(n===1?'Start here':'Previous lesson')+'</a><a class="btn primary" href="'+(n===18?'first-experiment/first-experiment.html':lessonLink(n+1))+'">'+(n===18?'Open the experiment ↗':'Lesson '+pad(n+1)+' →')+'</a></div>';
+  if(n===9)setupSweep();
   drawDemo(c.body.find(s=>s.startsWith('@ ')).slice(2),'demo');
   c.problems.forEach((p,i)=>{
     el('form'+i).onsubmit=e=>{
