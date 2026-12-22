@@ -51,13 +51,13 @@ function reading(item,open=false){
   return '<details class="reading" '+(open?'open':'')+'><summary>'+esc(title)+'</summary><p class="small">'+esc(author)+'</p><p>'+esc(focus)+'</p><p><strong>Try it.</strong> '+esc(activity)+'</p><p><a target="_blank" rel="noopener" href="'+esc(url)+'">Open reading ↗</a></p></details>';
 }
 function drawDemo(name,target){
-  const [label,prompt,fields,render]=demos[name];
+  const [label,prompt,fields,render,opts={}]=demos[name];
   const controls=fields.map(([text,a,b,step,init],i)=>{
     let id=target+'-i'+i;
     if(Array.isArray(a))return '<label>'+text+'<select id="'+id+'">'+a.map((s,j)=>'<option value="'+j+'" '+(j===b?'selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label>';
     return '<label for="'+id+'">'+text+'<output id="'+id+'-o" for="'+id+'"></output><input id="'+id+'" type="range" min="'+a+'" max="'+b+'" step="'+step+'" value="'+init+'"></label>';
   }).join('');
-  el(target).innerHTML='<div class="spread"><span class="num">Try it</span><button class="small" id="'+target+'-reset">Reset</button></div><h3>'+label+'</h3><p>'+prompt+'</p><div class="controls">'+controls+'</div><div class="live" aria-live="polite" id="'+target+'-out"></div>';
+  el(target).innerHTML='<div class="spread"><span class="num">Try it</span><span class="row">'+(opts.play===undefined?'':'<button class="small primary" id="'+target+'-play">▶ Play</button>')+'<button class="small" id="'+target+'-reset">Reset</button></span></div><h3>'+label+'</h3><p>'+prompt+'</p><div class="controls">'+controls+'</div><div class="live" aria-live="polite" id="'+target+'-out"></div>';
   const inputs=fields.map((_,i)=>el(target+'-i'+i));
   const out=el(target+'-out');
   if(plots[name]){
@@ -70,8 +70,24 @@ function drawDemo(name,target){
     const values=inputs.map(inp=>Number(inp.value));
     out.innerHTML=withHandle(name,values,render(...values));
   }
-  inputs.forEach(inp=>inp.addEventListener('input',update));
-  el(target+'-reset').onclick=()=>{inputs.forEach((inp,i)=>inp.value=Array.isArray(fields[i][1])?fields[i][2]:fields[i][4]);update()};
+  // Play walks one slider from its first to its last step. Touching that slider stops it.
+  let timer=null;
+  const playButton=opts.play===undefined?null:el(target+'-play');
+  const stop=()=>{if(timer===null)return;clearInterval(timer);timer=null;playButton.textContent='▶ Play'};
+  if(playButton)playButton.onclick=()=>{
+    const step=inputs[opts.play];
+    if(timer!==null)return stop();
+    if(+step.value>=+step.max)step.value=step.min;
+    update();
+    playButton.textContent='❚❚ Pause';
+    timer=setInterval(()=>{
+      if(!step.isConnected||+step.value>=+step.max)return stop();
+      step.value=+step.value+1;update();
+      if(+step.value>=+step.max)stop();
+    },3200);
+  };
+  inputs.forEach((inp,i)=>inp.addEventListener('input',()=>{if(i===opts.play)stop();update()}));
+  el(target+'-reset').onclick=()=>{stop();inputs.forEach((inp,i)=>inp.value=Array.isArray(fields[i][1])?fields[i][2]:fields[i][4]);update()};
   update();
 }
 function home(){

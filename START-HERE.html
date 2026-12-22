@@ -98,6 +98,14 @@ main{padding-top:29px}
 .handle{cursor:grab}
 .draggable:active .handle{cursor:grabbing}
 @media(max-width:610px){.draggable svg.graph{max-width:none;width:125%;margin-left:-12.5%;clip-path:inset(0 10%)}.draggable{overflow:hidden}}
+.live .step{background:#f7efe3;border-left:3px solid #c66b39;border-radius:0 8px 8px 0;padding:11px 15px;margin:12px 0;font-size:15px;color:var(--ink);line-height:1.55;min-height:5.4em}
+.wiring .later{opacity:.18}
+.wiring .now{animation:reveal .7s ease both}
+.wiring .now .flow{stroke-dasharray:1 1;stroke-dashoffset:1;animation:draw 1.1s ease .15s forwards}
+.wiring .dot{opacity:.9}
+@keyframes reveal{from{opacity:0}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.wiring .now,.wiring .now .flow{animation:none;stroke-dasharray:none}.wiring .dot{display:none}}
 </style>
 </head>
 <body>
@@ -200,35 +208,77 @@ function calculate(model,table,q,c){
 }
 // Each attention width refers to the original row. Patching replaces the scalar
 // after the lookup. With these fixed keys the attention itself stays unchanged.
-function wiring(table,q,a,z,parts,modes=['','']){
+// story is optional. Lesson 18 passes it to reveal the calculation one stage at a time:
+// {stage, base, baseParts, donor, donorZ}. Stages: 0 input, 1 attention, 2 head outputs,
+// 3 readout, 4 intervention, 5 readout after the intervention. base and baseParts are
+// the head outputs and contributions before any intervention. Without story the
+// picture shows the final state, exactly as before.
+function wiring(table,q,a,z,parts,modes=['',''],story){
   const number=x=>x.toFixed(2).replace('-','−');
+  const real=modes,stage=story?story.stage:5,acted=real.some(Boolean);
+  if(story&&stage<4){z=story.base;modes=['',''];}
+  if(story&&stage<5)parts=story.baseParts;
+  // Each part of the picture is faint with its numbers hidden (later), animated (now) or plain.
+  const state=from=>!story?'':stage<from?'later':stage===from?'now':'';
+  const readState=!story?'':stage<3||(stage===4&&acted)?'later':stage===3||stage===5?'now':'';
+  const wrap=(s,body)=>s?'<g class="'+s+'">'+body+'</g>':body;
+  const shown=(s,x)=>s==='later'?'?':number(x);
+  const len=story?' pathLength="1" class="flow"':'';
+  const dot=(s,d,color)=>s==='now'?'<circle class="dot" r="4" fill="'+color+'"><animateMotion dur="1.6s" repeatCount="indefinite" path="'+d+'"/></circle>':'';
   const score=parts[0]+parts[1],tie=Math.abs(score)<1e-12;
   const text=(x,y,t,size=13,fill='#172d32')=>
     '<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+fill+'" font-size="'+size+'">'+t+'</text>';
-  let body=text(62,20,'class · theatre',12);
+  let body=story?'<defs><marker id="tip-patch" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#84477c"/></marker>'+
+    '<marker id="tip-zero" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#667876"/></marker></defs>':'';
+  let rows=text(62,20,'class · theatre',12);
   table.forEach((row,i)=>{
     const y=i?162:68;
-    body+='<rect x="6" y="'+(y-24)+'" width="110" height="48" rx="7" fill="'+(i===q?'#e1f2ec':'#fff')+'" stroke="#95a9a5"/>'+
+    rows+='<rect x="6" y="'+(y-24)+'" width="110" height="48" rx="7" fill="'+(i===q?'#e1f2ec':'#fff')+'" stroke="#95a9a5"/>'+
       text(61,y-4,i?'Red':'Blue')+text(61,y+14,row.map(x=>x>0?40:20).join(' · '));
   });
+  body+=wrap(state(0),rows);
   parts.forEach((part,h)=>{
     const y=h?157:73,zero=modes[h]==='zeroed',patched=modes[h]==='patched';
-    const color=zero||part===0?'#667876':part>0?'#b8471a':'#425aa2';
+    const color=zero||part===0||readState==='later'?'#667876':part>0?'#b8471a':'#425aa2';
     const dashed=zero?' stroke-dasharray="5 4"':'';
+    let attend='';
     for(const r of [0,1]){
-      const prob=r?1-a[h]:a[h];
-      body+='<path d="M116 '+(r?162:68)+'L191 '+y+'" stroke="#87a398" stroke-width="'+(1+8*prob)+'" opacity=".82"/>';
+      const prob=r?1-a[h]:a[h],d='M116 '+(r?162:68)+'L191 '+y;
+      attend+='<path d="'+d+'" stroke="#87a398" stroke-width="'+(1+8*prob)+'" opacity=".82"'+len+'/>'+(prob>.5?dot(state(1),d,'#006a55'):'');
     }
-    body+='<path d="M249 '+y+'L350 115" stroke="'+color+'" stroke-width="'+(zero?1.5:1+Math.min(8,Math.abs(part)))+'"'+dashed+'/>'+
-      '<circle cx="220" cy="'+y+'" r="29" fill="'+(patched?'#f7edf6':'#fff')+'" stroke="'+(zero?'#95a9a5':patched?'#84477c':'#006a55')+'" stroke-width="2.5"'+dashed+'/>'+
-      text(220,y-4,'Head '+(h+1),12)+text(220,y+14,number(z[h]))+
-      text(220,h?204:24,((q?1-a[h]:a[h])*100).toFixed(1)+'% on '+(q?'Red':'Blue')+(modes[h]?' · '+modes[h]:''),12)+
-      text(306,h?y+12:y-7,number(part),13,color);
+    attend+=text(220,h?204:24,state(1)==='later'?'?':((q?1-a[h]:a[h])*100).toFixed(1)+'% on '+(q?'Red':'Blue')+(modes[h]?' · '+modes[h]:''),12);
+    const out='M249 '+y+'L350 115',read=readState;
+    const contribution='<path d="'+out+'" stroke="'+color+'" stroke-width="'+(zero?1.5:1+Math.min(8,Math.abs(part)))+'"'+dashed+len+'/>'+
+      dot(read,out,color)+text(306,h?y+12:y-7,shown(read,part),13,color);
+    const head=story&&real[h]&&stage===4?'now':state(2);
+    const node='<circle cx="220" cy="'+y+'" r="29" fill="'+(patched?'#f7edf6':'#fff')+'" stroke="'+(zero?'#95a9a5':patched?'#84477c':'#006a55')+'" stroke-width="2.5"'+dashed+'/>'+
+      text(220,y-4,'Head '+(h+1),12)+text(220,y+14,shown(head,z[h]));
+    body+=wrap(state(1),attend)+wrap(read,contribution)+wrap(head,node);
   });
-  body+='<rect x="350" y="86" width="108" height="58" rx="8" fill="'+(tie?'#fff':score>0?'#f8e4d8':'#dfe6f5')+'" stroke="#172d32"/>'+
-    text(404,109,'score '+number(score))+text(404,129,tie?'Tie':(score>0?'40':'20')+' seats',14);
-  return '<svg class="graph wiring" role="img" viewBox="0 0 465 215" aria-label="Head outputs '+z.map(number).join(' and ')+'. Contributions '+parts.map(number).join(' and ')+'. Score '+number(score)+'.">'+body+'</svg>'+
+  body+=wrap(readState,'<rect x="350" y="86" width="108" height="58" rx="8" fill="'+(readState==='later'||tie?'#fff':score>0?'#f8e4d8':'#dfe6f5')+'" stroke="#172d32"/>'+
+    text(404,109,'score '+shown(readState,score))+text(404,129,readState==='later'?'?':tie?'Tie':(score>0?'40':'20')+' seats',14)+
+    (story&&stage===5&&acted?text(404,162,'was '+number(story.baseParts[0]+story.baseParts[1]),12,'#667876'):''));
+  if(story)body+=wrap(state(4),intervention(real,story,q,text,stage<4?()=>'?':number));
+  const label=(story?'Step '+(stage+1)+' of 6. ':'')+'Head outputs '+z.map(number).join(' and ')+'. Contributions '+parts.map(number).join(' and ')+'. Score '+number(score)+'.';
+  return '<svg class="graph wiring" role="img" viewBox="0 0 465 '+(story?292:215)+'" aria-label="'+label+'">'+body+'</svg>'+
     '<p class="small">Thicker lines on the left mean more attention. On the right, orange pushes toward 40 and blue toward 20. The two signed contributions add up to the score.</p>';
+}
+// The strip under the lesson 18 diagram: where the replacement value comes from.
+function intervention(modes,story,q,text,number){
+  const h=modes.findIndex(Boolean);
+  let s='<path d="M6 226H458" stroke="#d3dcd6"/>'+text(61,246,'Intervention',12,'#486065');
+  if(h<0)return s+text(290,262,'None selected. Both heads keep their values.',13,'#486065');
+  const patched=modes[h]==='patched',color=patched?'#84477c':'#667876';
+  const arrow=h?'M220 236L220 192':'M244 250C304 238 300 116 251 84';
+  s+='<rect x="6" y="254" width="110" height="34" rx="7" fill="'+(patched?'#f7edf6':'#fff')+'" stroke="'+color+'"/>'+
+    (patched?text(61,268,'Second run: '+(q?'Red':'Blue'),11)+text(61,283,story.donor[q].map(x=>x>0?40:20).join(' · '),12):
+      text(61,276,'Set to zero',12))+
+    '<path d="M116 262L194 260" stroke="'+color+'" stroke-width="1.5"'+(patched?'':' stroke-dasharray="5 4"')+'/>'+
+    '<circle cx="220" cy="260" r="24" fill="'+(patched?'#f7edf6':'#fff')+'" stroke="'+color+'" stroke-width="2"'+(patched?'':' stroke-dasharray="5 4"')+'/>'+
+    text(220,256,'Head '+(h+1),11)+text(220,272,number(patched?story.donorZ[h]:0),13)+
+    '<path d="'+arrow+'" stroke="'+color+'" stroke-width="2.5" fill="none" pathLength="1" class="flow" marker-end="url(#tip-'+(patched?'patch':'zero')+')"/>'+
+    '<circle class="dot" r="4" fill="'+color+'"><animateMotion dur="1.6s" repeatCount="indefinite" path="'+arrow+'"/></circle>';
+  return s;
 }
 
 // Each activity consists of labelled controls and a pure display function.
@@ -291,7 +341,7 @@ function actualModel(seed,layout,choice){
   const base=heads(false), donor=heads(true), current=base.slice();
   if(choice>0)current[(choice-1)%2]=choice<=2?0:donor[(choice-1)%2];
   const w=out.map(v=>v[layout]),s=dot(current,w),original=dot(base,w);
-  return {a,w,base,current,s,original,kl:calcKL(sig(original),sig(s))};
+  return {a,w,base,donor,current,s,original,kl:calcKL(sig(original),sig(s))};
 }
 const demos={
 blend:['Mix the room values','Move Blue’s share. Predict which endpoint will give 40.',[['Blue share',0,100,5,75]],b=>{
@@ -402,14 +452,34 @@ signs:['Count extreme outcomes','Hold the number of independent non-ties at eigh
     '<path d="M18 172H422" stroke="'+ink+'"/>'+body+label(220,207,'Number of positive signs under a fair coin','font-size="11"'))+
     read('At least '+k+' positives out of '+n,'One-sided p = '+f(p,8)+' (orange area)','Two-sided p = '+f(both,8),'Equally likely sign strings '+2**n);
 }],
-capstone:['Ablate or patch the trained model','The input is Blue. Try both heads, change the layout and retest. The diagram and numbers use the actual model weights.',[['Seed',['0','1','2','3','4','5'],2],['Layout',['Classroom','Theatre'],1],['Intervention',['None','Zero head 1','Zero head 2','Patch head 1','Patch head 2'],1]],(seed,c,k)=>{
-  const m=actualModel(seed,c,k);
+capstone:['Ablate or patch the trained model','The input is Blue. Press Play to watch the numbers travel through the model one step at a time, or drag the Step slider yourself. Then try both heads, change the layout and replay.',[['Seed',['0','1','2','3','4','5'],2],['Layout',['Classroom','Theatre'],1],['Intervention',['None','Zero head 1','Zero head 2','Patch head 1','Patch head 2'],1],['Step',1,6,1,6]],(seed,c,k,step)=>{
+  const m=actualModel(seed,c,k),stage=step-1,[scores,values]=models[seed].weights;
   const modes=[0,1].map(h=>k===h+1?'zeroed':k===h+3?'patched':'');
-  return wiring([[-1,-1],[1,1]],0,m.a,m.current,m.current.map((v,h)=>v*m.w[h]),modes)+
-    bars([['Old P(40)',sig(m.original),blue],['New P(40)',sig(m.s),rust]])+
-    read('Head state '+pair(...m.current),'Score '+f(m.original,4)+' → '+f(m.s,4),'Score change '+f(m.s-m.original,4),'Forward KL '+f(m.kl,6)+' nats','Prediction '+(m.s>0?'40':'20')+' seats')+
-    note('Start with the original score. Zeroing one head sets its output to 0. Patching uses the value from a table with Blue’s selected capacity changed to 40.');
-}]
+  const table=[[-1,-1],[1,1]],donor=table.map(row=>row.slice());
+  donor[0][c]=1;
+  const baseParts=m.base.map((v,h)=>v*m.w[h]),parts=m.current.map((v,h)=>v*m.w[h]);
+  const story={stage,base:m.base,baseParts,donor,donorZ:m.donor};
+  const layout=['classroom','theatre'][c],h=(k-1)%2;
+  const paren=x=>x<0?'('+f(x)+')':f(x);
+  const terms=(z,p)=>z.map((v,i)=>paren(v)+' × '+paren(m.w[i])).join(' + ')+' = '+f(p[0]+p[1]);
+  const seats=y=>(y>0?40:20)+' seats';
+  const steps=[
+    'Input. The question asks how many seats Blue has in the '+layout+' layout. Blue holds 20 · 20, written −1, −1. Red holds 40 · 40, written +1, +1.',
+    'Attention. Each head chooses how much to read from each row. Head 1 puts '+pct(m.a[0])+' on Blue and head 2 puts '+pct(m.a[1])+'. Thicker lines carry more.',
+    'Head outputs. Each head blends the rows by its attention: 1 − 2 × share in each column. Then it dots the blend with its two value weights. '+
+      [0,1].map(i=>'Head '+(i+1)+': '+paren(1-2*m.a[i])+' × ('+f(values[i][0])+' + '+paren(values[i][1])+') = '+f(m.base[i])+'.').join(' '),
+    'Readout. Multiply each head output by its '+layout+' output weight and add: '+terms(m.base,baseParts)+'. Below zero means 20 seats, so the model answers '+seats(m.original)+'.',
+    k===0?'Intervene. No intervention is selected, so nothing changes. Choose one above and press Play again.':
+      k<=2?'Intervene. Head '+(h+1)+'’s output '+f(m.base[h])+' is replaced by 0. Attention and the other head stay as they were. Predict the new score before the next step.':
+      'Intervene. A second run uses the same model on a table where Blue’s '+layout+' capacity is 40. There head '+(h+1)+' outputs '+f(m.donor[h])+'. Only that one number is copied into the original run. Predict the new score before the next step.',
+    'Read out again. '+terms(m.current,parts)+'.'+(k===0?' Nothing changed.':' The score moved by '+f(m.s-m.original)+' and the answer '+((m.s>0)===(m.original>0)?'stays at ':'flips to ')+seats(m.s)+'.')
+  ];
+  return wiring(table,0,m.a,m.current,parts,modes,story)+
+    '<p class="step"><strong>Step '+step+' of 6 · </strong>'+steps[stage]+'</p>'+
+    (stage<5?'':bars([['Old P(40)',sig(m.original),blue],['New P(40)',sig(m.s),rust]])+
+    read('Head state '+pair(...m.current),'Score '+f(m.original,4)+' → '+f(m.s,4),'Score change '+f(m.s-m.original,4),'Forward KL '+f(m.kl,6)+' nats','Prediction '+seats(m.s))+
+    note('Start with the original score. Zeroing one head sets its output to 0. Patching uses the value from a table with Blue’s selected capacity changed to 40.'));
+},{play:3}]
 };
 
 const el=id=>document.getElementById(id);
@@ -465,13 +535,13 @@ function reading(item,open=false){
   return '<details class="reading" '+(open?'open':'')+'><summary>'+esc(title)+'</summary><p class="small">'+esc(author)+'</p><p>'+esc(focus)+'</p><p><strong>Try it.</strong> '+esc(activity)+'</p><p><a target="_blank" rel="noopener" href="'+esc(url)+'">Open reading ↗</a></p></details>';
 }
 function drawDemo(name,target){
-  const [label,prompt,fields,render]=demos[name];
+  const [label,prompt,fields,render,opts={}]=demos[name];
   const controls=fields.map(([text,a,b,step,init],i)=>{
     let id=target+'-i'+i;
     if(Array.isArray(a))return '<label>'+text+'<select id="'+id+'">'+a.map((s,j)=>'<option value="'+j+'" '+(j===b?'selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label>';
     return '<label for="'+id+'">'+text+'<output id="'+id+'-o" for="'+id+'"></output><input id="'+id+'" type="range" min="'+a+'" max="'+b+'" step="'+step+'" value="'+init+'"></label>';
   }).join('');
-  el(target).innerHTML='<div class="spread"><span class="num">Try it</span><button class="small" id="'+target+'-reset">Reset</button></div><h3>'+label+'</h3><p>'+prompt+'</p><div class="controls">'+controls+'</div><div class="live" aria-live="polite" id="'+target+'-out"></div>';
+  el(target).innerHTML='<div class="spread"><span class="num">Try it</span><span class="row">'+(opts.play===undefined?'':'<button class="small primary" id="'+target+'-play">▶ Play</button>')+'<button class="small" id="'+target+'-reset">Reset</button></span></div><h3>'+label+'</h3><p>'+prompt+'</p><div class="controls">'+controls+'</div><div class="live" aria-live="polite" id="'+target+'-out"></div>';
   const inputs=fields.map((_,i)=>el(target+'-i'+i));
   const out=el(target+'-out');
   if(plots[name]){
@@ -484,8 +554,24 @@ function drawDemo(name,target){
     const values=inputs.map(inp=>Number(inp.value));
     out.innerHTML=withHandle(name,values,render(...values));
   }
-  inputs.forEach(inp=>inp.addEventListener('input',update));
-  el(target+'-reset').onclick=()=>{inputs.forEach((inp,i)=>inp.value=Array.isArray(fields[i][1])?fields[i][2]:fields[i][4]);update()};
+  // Play walks one slider from its first to its last step. Touching that slider stops it.
+  let timer=null;
+  const playButton=opts.play===undefined?null:el(target+'-play');
+  const stop=()=>{if(timer===null)return;clearInterval(timer);timer=null;playButton.textContent='▶ Play'};
+  if(playButton)playButton.onclick=()=>{
+    const step=inputs[opts.play];
+    if(timer!==null)return stop();
+    if(+step.value>=+step.max)step.value=step.min;
+    update();
+    playButton.textContent='❚❚ Pause';
+    timer=setInterval(()=>{
+      if(!step.isConnected||+step.value>=+step.max)return stop();
+      step.value=+step.value+1;update();
+      if(+step.value>=+step.max)stop();
+    },3200);
+  };
+  inputs.forEach((inp,i)=>inp.addEventListener('input',()=>{if(i===opts.play)stop();update()}));
+  el(target+'-reset').onclick=()=>{stop();inputs.forEach((inp,i)=>inp.value=Array.isArray(fields[i][1])?fields[i][2]:fields[i][4]);update()};
   update();
 }
 function home(){

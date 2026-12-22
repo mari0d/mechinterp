@@ -26,16 +26,11 @@ The owner is the learner. They describe themselves as a visual and mechanical le
 
 ## Build and test
 
-System Python has no NumPy, so use `uv`. In zsh, define a function; a command stored in a variable will not word-split.
+System Python has no NumPy; `check.sh` runs everything through `uv` in the right order.
 
 ```sh
-py() { uv run -q --no-project --with numpy --with markdown-it-py python -B "$@"; }
-py first-experiment/build.py      # experiment and workshop, embeds weights
-python3 -B math/build.py          # reader, workbook, solutions, reading guide
-py math/companions.py             # HTML copies of the Markdown companions
-node math/test.js                 # reader, answers, drawings
-py math/verify.py                 # recomputes all 72 answers independently
-py -m unittest discover -s first-experiment
+./check.sh            # build experiment → reader → companions, then all tests incl. Chrome
+./check.sh --clean    # also fail if a rebuild changed tracked files (GitHub Actions runs this)
 ```
 
 Rebuild in that order, because the reader embeds the experiment's weights. To look at a page, Chrome is at `/Applications/Google Chrome.app`; `--headless=new --screenshot` works on `file://` URLs.
@@ -43,8 +38,8 @@ Rebuild in that order, because the reader embeds the experiment's weights. To lo
 ## Known gaps, in the order I would take them
 
 1. ~~**Rebuilds are not byte-stable.**~~ Fixed: exports are rounded to nine significant digits. See `CHANGES.md`.
-2. **No repeatable drag test.** Real mouse drags were checked once by hand through the Chrome DevTools protocol on lessons 3, 4, 5, 7, 8, 9 and 10. The Node tests cover the coordinate mapping only.
-3. **HTML companions can drift.** Nothing fails if a `.md` is edited and `math/companions.py` is not re-run.
+2. ~~**No repeatable drag test.**~~ Fixed: `math/test_browser.js` (driver in `math/chrome.js`).
+3. ~~**HTML companions can drift.**~~ Fixed: `./check.sh --clean` in CI fails on any stale generated file.
 4. **Prose not proofread.** The new workshop text and the four generated companion pages were not read line by line.
 5. **Case study measurements were not re-run.** They were checked against saved files and the agent transcript only. See the provenance section in `case-study/README.md`.
 

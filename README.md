@@ -22,6 +22,7 @@ The home page suggests nine weeks, with two new lessons and one review session p
 - In lessons 3–5 and 7–10, drag the ring on the grid or use the sliders. In lesson 9, rotate the arrow. Four angles give two lines. Explain why.
 - After lesson 6, [set the 16 weights](first-experiment/workshop.html). Can you get all 64 answers right without looking at the trained model? The hint includes one possible solution.
 - After lesson 12, [watch seed 2 train](first-experiment/workshop.html#training). Step 0 shows initialization. Each subsequent frame uses a recorded update from the Python model. Compare the weights, loss and scores at steps 30, 80 and 900.
+- In lesson 18, press Play to watch the numbers travel through the trained model step by step, then see a patch or ablation change the answer.
 - In [the patching experiment](first-experiment/first-experiment.html), follow the signed contributions through the wiring diagram. Try patching both heads before changing the room.
 - In the [visual reading track](START-HERE.html#readings), follow 3Blue1Brown alongside the math, start the optional ARENA exercises in lesson 6, then try Transformer Explainer in lesson 15 and Neuronpedia after the lesson 16 readings.
 
@@ -36,22 +37,12 @@ The browser saves progress locally when permitted. Keep your own notes if you mo
 
 ## Maintaining the course
 
-The generated HTML works offline without setup. From the course root, Python 3 rebuilds the math reader and Node checks the interactive calculations.
+The generated HTML works offline without setup. To rebuild everything and run every test, install [uv](https://docs.astral.sh/uv/), Node 22 or later and Chrome, then run from the course root:
 
 ```sh
-python3 -B math/build.py
-node math/test.js
+./check.sh            # rebuild, then run the reader, answer, model and browser tests
+./check.sh --clean    # also fail if the rebuild changed a tracked file (what GitHub runs)
+SKIP_BROWSER=1 ./check.sh   # without Chrome
 ```
 
-For a complete rebuild, use a Python environment with NumPy and markdown-it-py. The last command also builds formatted HTML versions of the workbook, solutions, plan and case study. The Markdown originals remain available. Rebuild in this order so the course embeds the latest experiment weights.
-
-```sh
-python3 -B first-experiment/build.py
-python3 -B math/build.py
-python3 -B math/companions.py
-python3 -B math/verify.py
-python3 -B -m unittest discover -s first-experiment
-node math/test.js
-```
-
-The build checks for signed answers in the worked solutions. The tests also check the drawings and the recorded training trajectory. [CHANGES.md](CHANGES.md) records the review and improvements.
+The build checks for signed answers in the worked solutions. The tests also check the drawings and the recorded training trajectory, and `math/test_browser.js` drags every plot with a real pointer in headless Chrome. [CHANGES.md](CHANGES.md) records the review and improvements.

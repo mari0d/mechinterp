@@ -58,7 +58,7 @@ function actualModel(seed,layout,choice){
   const base=heads(false), donor=heads(true), current=base.slice();
   if(choice>0)current[(choice-1)%2]=choice<=2?0:donor[(choice-1)%2];
   const w=out.map(v=>v[layout]),s=dot(current,w),original=dot(base,w);
-  return {a,w,base,current,s,original,kl:calcKL(sig(original),sig(s))};
+  return {a,w,base,donor,current,s,original,kl:calcKL(sig(original),sig(s))};
 }
 const demos={
 blend:['Mix the room values','Move Blue’s share. Predict which endpoint will give 40.',[['Blue share',0,100,5,75]],b=>{
@@ -169,12 +169,32 @@ signs:['Count extreme outcomes','Hold the number of independent non-ties at eigh
     '<path d="M18 172H422" stroke="'+ink+'"/>'+body+label(220,207,'Number of positive signs under a fair coin','font-size="11"'))+
     read('At least '+k+' positives out of '+n,'One-sided p = '+f(p,8)+' (orange area)','Two-sided p = '+f(both,8),'Equally likely sign strings '+2**n);
 }],
-capstone:['Ablate or patch the trained model','The input is Blue. Try both heads, change the layout and retest. The diagram and numbers use the actual model weights.',[['Seed',['0','1','2','3','4','5'],2],['Layout',['Classroom','Theatre'],1],['Intervention',['None','Zero head 1','Zero head 2','Patch head 1','Patch head 2'],1]],(seed,c,k)=>{
-  const m=actualModel(seed,c,k);
+capstone:['Ablate or patch the trained model','The input is Blue. Press Play to watch the numbers travel through the model one step at a time, or drag the Step slider yourself. Then try both heads, change the layout and replay.',[['Seed',['0','1','2','3','4','5'],2],['Layout',['Classroom','Theatre'],1],['Intervention',['None','Zero head 1','Zero head 2','Patch head 1','Patch head 2'],1],['Step',1,6,1,6]],(seed,c,k,step)=>{
+  const m=actualModel(seed,c,k),stage=step-1,[scores,values]=models[seed].weights;
   const modes=[0,1].map(h=>k===h+1?'zeroed':k===h+3?'patched':'');
-  return wiring([[-1,-1],[1,1]],0,m.a,m.current,m.current.map((v,h)=>v*m.w[h]),modes)+
-    bars([['Old P(40)',sig(m.original),blue],['New P(40)',sig(m.s),rust]])+
-    read('Head state '+pair(...m.current),'Score '+f(m.original,4)+' → '+f(m.s,4),'Score change '+f(m.s-m.original,4),'Forward KL '+f(m.kl,6)+' nats','Prediction '+(m.s>0?'40':'20')+' seats')+
-    note('Start with the original score. Zeroing one head sets its output to 0. Patching uses the value from a table with Blue’s selected capacity changed to 40.');
-}]
+  const table=[[-1,-1],[1,1]],donor=table.map(row=>row.slice());
+  donor[0][c]=1;
+  const baseParts=m.base.map((v,h)=>v*m.w[h]),parts=m.current.map((v,h)=>v*m.w[h]);
+  const story={stage,base:m.base,baseParts,donor,donorZ:m.donor};
+  const layout=['classroom','theatre'][c],h=(k-1)%2;
+  const paren=x=>x<0?'('+f(x)+')':f(x);
+  const terms=(z,p)=>z.map((v,i)=>paren(v)+' × '+paren(m.w[i])).join(' + ')+' = '+f(p[0]+p[1]);
+  const seats=y=>(y>0?40:20)+' seats';
+  const steps=[
+    'Input. The question asks how many seats Blue has in the '+layout+' layout. Blue holds 20 · 20, written −1, −1. Red holds 40 · 40, written +1, +1.',
+    'Attention. Each head chooses how much to read from each row. Head 1 puts '+pct(m.a[0])+' on Blue and head 2 puts '+pct(m.a[1])+'. Thicker lines carry more.',
+    'Head outputs. Each head blends the rows by its attention: 1 − 2 × share in each column. Then it dots the blend with its two value weights. '+
+      [0,1].map(i=>'Head '+(i+1)+': '+paren(1-2*m.a[i])+' × ('+f(values[i][0])+' + '+paren(values[i][1])+') = '+f(m.base[i])+'.').join(' '),
+    'Readout. Multiply each head output by its '+layout+' output weight and add: '+terms(m.base,baseParts)+'. Below zero means 20 seats, so the model answers '+seats(m.original)+'.',
+    k===0?'Intervene. No intervention is selected, so nothing changes. Choose one above and press Play again.':
+      k<=2?'Intervene. Head '+(h+1)+'’s output '+f(m.base[h])+' is replaced by 0. Attention and the other head stay as they were. Predict the new score before the next step.':
+      'Intervene. A second run uses the same model on a table where Blue’s '+layout+' capacity is 40. There head '+(h+1)+' outputs '+f(m.donor[h])+'. Only that one number is copied into the original run. Predict the new score before the next step.',
+    'Read out again. '+terms(m.current,parts)+'.'+(k===0?' Nothing changed.':' The score moved by '+f(m.s-m.original)+' and the answer '+((m.s>0)===(m.original>0)?'stays at ':'flips to ')+seats(m.s)+'.')
+  ];
+  return wiring(table,0,m.a,m.current,parts,modes,story)+
+    '<p class="step"><strong>Step '+step+' of 6 · </strong>'+steps[stage]+'</p>'+
+    (stage<5?'':bars([['Old P(40)',sig(m.original),blue],['New P(40)',sig(m.s),rust]])+
+    read('Head state '+pair(...m.current),'Score '+f(m.original,4)+' → '+f(m.s,4),'Score change '+f(m.s-m.original,4),'Forward KL '+f(m.kl,6)+' nats','Prediction '+seats(m.s))+
+    note('Start with the original score. Zeroing one head sets its output to 0. Patching uses the value from a table with Blue’s selected capacity changed to 40.'));
+},{play:3}]
 };

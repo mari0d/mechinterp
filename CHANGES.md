@@ -94,3 +94,11 @@ Different NumPy installs disagreed in the last bits of their sums (up to about 5
 ## Commit history rewritten · 22 December 2026
 
 Before the first push to GitHub, every commit's author and committer email was changed to the GitHub no-reply address, so all hashes changed. The old and new hashes are: `7e0fa5e` → `8757f8e`, `cf6f0b5` → `cd12033`, `b8ee2f6` → `5875bf4`, `81ed2ba` → `f7a3558`, `205d89c` → `3b15f96`. References in this file and `HANDOFF.md` use the new hashes.
+
+## Lesson 18 animation, browser tests and CI · 22 December 2026
+
+- **Lesson 18 plays the calculation step by step.** The capstone widget has a Step slider (1–6) and a Play button: input → attention → head outputs → readout → intervention → readout again. Values that have not been computed yet are faint and shown as `?`, so you can predict before each step. Moving dots show which way numbers flow. The intervention strip under the diagram shows where the replacement comes from: the second run's head output for a patch, or zero for an ablation. Each step has a caption with the arithmetic in actual numbers. The probability bars and readout appear at the last step. Motion is switched off for readers who ask their system for reduced motion.
+- `wiring()` in `first-experiment/wiring.js` takes an optional `story` argument for this. Without it, the experiment and workshop pages draw the same diagram as before.
+- `math/test_visuals.js` checks every step for all 6 seeds × 2 layouts × 5 interventions: what is hidden, when the donor value and "was" score appear, and that head outputs equal (1 − 2 × share) × (sum of value weights).
+- **Repeatable drag test.** `math/test_browser.js` drives headless Chrome through `math/chrome.js` (no npm packages). It drags the handle on the home page and lessons 3, 4, 5, 7, 8, 9 and 10, taps the grid, checks that drags starting outside a plot do nothing, steps the lesson 9 sweep, plays and pauses lesson 18, and checks for sideways scrolling at 390 px and 1200 px.
+- **One command for everything.** `./check.sh` rebuilds in order and runs all tests. `./check.sh --clean` also fails if the rebuild changed a tracked file, which catches stale HTML companions. GitHub Actions runs it on every push (`.github/workflows/check.yml`). markdown-it-py is pinned to 4.4.0 so companion pages build identically everywhere.

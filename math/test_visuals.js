@@ -58,7 +58,7 @@ function verifyGraphics(){
   const area=items=>items.reduce((s,t)=>s+attr(t,'height'),0);
   near(area(bars.filter(t=>t.includes('#b8471a')))/area(bars),9/256);
   for(let seed=0;seed<6;seed++)for(const c of [0,1])for(let k=0;k<5;k++){
-    const picture=draw('capstone',seed,c,k);
+    const picture=draw('capstone',seed,c,k,6);
     const base=[[-1,-1],[1,1]],donor=[[-1,-1],[1,1]];
     donor[0][c]=1;
     const parts=[0,1].map(h=>k===h+1?0:calculate(models[seed],k===h+3?donor:base,0,c).contrib[h]);
@@ -67,6 +67,24 @@ function verifyGraphics(){
     assert(picture.includes('score '+score.toFixed(2).replace('-','−')));
     assert.equal(picture.includes(' · patched'),k>=3);
     assert.equal(picture.includes(' · zeroed'),k===1||k===2);
+    // The step-by-step story: hidden values stay hidden until their step.
+    const m=actualModel(seed,c,k),[,values]=models[seed].weights,num=x=>x.toFixed(2).replace('-','−');
+    for(const h of [0,1])near((1-2*m.a[h])*(values[h][0]+values[h][1]),m.base[h]);
+    for(let step=1;step<=6;step++){
+      const frame=draw('capstone',seed,c,k,step);
+      assert(frame.includes('Step '+step+' of 6'));
+      assert(frame.includes('class="now"'),'step '+step+' animates something');
+      assert.equal(frame.includes('score ?'),step<=3||(step===5&&k>0));
+      if(step===4)assert(frame.includes('score '+num(m.original)));
+      assert.equal(frame.includes(' · patched'),step>=5&&k>=3);
+      assert.equal(frame.includes('Second run: Blue'),k>=3);
+      if(k>=3&&step>=5)assert(frame.includes('>'+num(m.donor[(k-1)%2])+'</text>'));
+      assert.equal(frame.includes('was '+num(m.original)),step===6&&k>0);
+      assert.equal(frame.includes('Forward KL'),step===6);
+      assert.doesNotMatch(frame,/NaN|undefined/);
+    }
   }
+  const plain=wiring([[-1,-1],[1,1]],0,[.8,.6],[1,2],[1,-3]);
+  assert(!/class="(later|now)"|\?|animateMotion/.test(plain));
 }
 verifyGraphics();
