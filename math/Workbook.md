@@ -52,7 +52,7 @@ Its main methods are probes, which read a feature out of the internal numbers; p
 
 People work on it because these models are now used for real decisions. Knowing how a model reaches an answer helps detect unsafe or deceptive behaviour, fix errors and decide when to trust it. It is also simply good science: a working network is a new kind of object to understand. Research groups at Anthropic, Google DeepMind and OpenAI work on it, along with universities and many independent researchers. Some of them started exactly where this course starts.
 
-> Think of a calculator you did not build. Pressing its buttons tells you what it does. Opening it and testing one wire at a time tells you how. Lessons 1–17 give you the tools to read the wires. Lesson 18 is your first test.
+> Think of a program you only have as a compiled binary. Running it tells you what it does. Disassembling it and patching one instruction at a time tells you how. A trained model is like that binary, except that its instructions are millions of numbers. Lessons 1–17 teach you to read them. Lesson 18 is your first patch.
 
 ### How the course is laid out
 
