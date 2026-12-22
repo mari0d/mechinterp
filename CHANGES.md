@@ -64,7 +64,7 @@ Not done in this pass, in rough order of value for a visual or hands-on learner.
 
 ## Follow-up · 22 December 2026
 
-Verified the original review against commit `cf6f0b5`. The original reader, workbook, solutions and reading guide rebuilt byte-for-byte. The original Node checks, two toy model tests and six offline Swift probe tests passed. The archived score files, comparison script, layer table and chart matched the copies in oi-local.
+Verified the original review against commit `cd12033`. The original reader, workbook, solutions and reading guide rebuilt byte-for-byte. The original Node checks, two toy model tests and six offline Swift probe tests passed. The archived score files, comparison script, layer table and chart matched the copies in oi-local.
 
 ### Completed
 
@@ -90,3 +90,7 @@ Different NumPy installs disagreed in the last bits of their sums (up to about 5
 - Rounding cannot rule out the noise ever straddling a rounding boundary. Measured on the current data, that is about a 1-in-3000 chance per rebuild on a new machine, and it would show as a one-digit diff.
 - `first-experiment/test_workshop.py` compares each recorded training step at `rtol=1e-8` instead of `1e-10`, since the stored values now carry up to 5e-10 relative rounding.
 - The lesson 18 numbers in `math/course.txt` and the asserts in `math/test.js` did not change. All checks pass.
+
+## Commit history rewritten · 22 December 2026
+
+Before the first push to GitHub, every commit's author and committer email was changed to the GitHub no-reply address, so all hashes changed. The old and new hashes are: `7e0fa5e` → `8757f8e`, `cf6f0b5` → `cd12033`, `b8ee2f6` → `5875bf4`, `81ed2ba` → `f7a3558`, `205d89c` → `3b15f96`. References in this file and `HANDOFF.md` use the new hashes.

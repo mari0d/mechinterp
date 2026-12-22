@@ -4,8 +4,8 @@ For the Claude session taking over this course. Read this, then `CHANGES.md`, th
 
 ## State
 
-- Clean working tree on `main`. `b8ee2f6` is the last content commit; the commit after it adds only this file.
-- All builds and tests pass at `b8ee2f6` (commands below).
+- Clean working tree on `main`. `5875bf4` is the last content commit; the commit after it adds only this file.
+- All builds and tests pass at `5875bf4` (commands below).
 - You are the only writer. The Codex session that built the course has been stopped. Do not expect anyone else to edit this folder.
 
 ## What this is
