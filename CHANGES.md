@@ -81,3 +81,12 @@ Verified the original review against commit `cf6f0b5`. The original reader, work
 The numerical verification script recomputes 72 answers and checks the case study against saved scores and layer summaries. The expanded Node tests check geometry, slider mapping, shaded tails, matrix highlights and all 60 combinations in the lesson 18 wiring diagram. The four Python tests compare the browser calculations and recorded training trajectory with NumPy. Headless Chrome exercised dragging, the sweep, editing weights, training playback, patching and narrow layouts.
 
 The archived case study was checked offline. No Qwen inference or new Swift measurements were run. The training replay is for the small synthetic model alone. The earlier raw layer arrays are unavailable, so the archived layer summaries cannot be regenerated from them here.
+
+## Byte-stable rebuilds · 22 December 2026
+
+Different NumPy installs disagreed in the last bits of their sums (up to about 5e-14 relative), so every rebuild rewrote `START-HERE.html`, `first-experiment/first-experiment.html` and `first-experiment/workshop.html`.
+
+- `first-experiment/build.py` now rounds every exported number to nine significant digits. Rebuilds with NumPy 1.26.4 and 2.5.5 produced byte-identical files, and a second rebuild leaves `git status` clean.
+- Rounding cannot rule out the noise ever straddling a rounding boundary. Measured on the current data, that is about a 1-in-3000 chance per rebuild on a new machine, and it would show as a one-digit diff.
+- `first-experiment/test_workshop.py` compares each recorded training step at `rtol=1e-8` instead of `1e-10`, since the stored values now carry up to 5e-10 relative rounding.
+- The lesson 18 numbers in `math/course.txt` and the asserts in `math/test.js` did not change. All checks pass.

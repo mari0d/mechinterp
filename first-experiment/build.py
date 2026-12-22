@@ -6,6 +6,21 @@ from train import fit, report
 
 root = Path(__file__).resolve().parent
 trace = []
+# NumPy installs differ in the last bits of their sums (about 1e-14 relative),
+# so full-precision exports change on every machine. Nine significant digits
+# hide that noise (a boundary crossing is about a 1-in-3000 event per rebuild)
+# and stay far inside the 1e-7 tolerances of the tests.
+DIGITS = 9
+
+
+def rounded(value):
+    if isinstance(value, float):
+        return float(f'{value:.{DIGITS}g}')
+    if isinstance(value, (list, tuple)):
+        return [rounded(v) for v in value]
+    if isinstance(value, dict):
+        return {k: rounded(v) for k, v in value.items()}
+    return value
 
 
 def snapshot(step, weights, loss):
@@ -25,7 +40,7 @@ def build(name, **fields):
 
 
 data = [report(fit(seed, record=snapshot if seed == 2 else None)) for seed in range(6)]
-build('lesson', WEIGHTS=json.dumps(data, separators=(',', ':')))
-build('workshop', TRACE=json.dumps(trace, separators=(',', ':')),
+build('lesson', WEIGHTS=json.dumps(rounded(data), separators=(',', ':')))
+build('workshop', TRACE=json.dumps(rounded(trace), separators=(',', ':')),
       LAB=(root / 'workshop.js').read_text(encoding='utf-8'),
       STYLE=(root.parent / 'math/styles.css').read_text(encoding='utf-8'))

@@ -23,8 +23,9 @@ class WorkshopTests(unittest.TestCase):
         weights = fit(2, steps=0)
         for row in self.frames:
             loss, gradient = loss_grad(weights, X[TRAIN])
+            # build.py stores nine significant digits, so allow 5e-10 relative error.
             np.testing.assert_allclose(row, [loss, *(v for w in weights for v in w.flat)],
-                                       atol=1e-11, rtol=1e-10)
+                                       atol=1e-11, rtol=1e-8)
             weights = [w - 0.4 * g for w, g in zip(weights, gradient)]
         page = (ROOT / 'first-experiment.html').read_text(encoding='utf-8')
         trained = json.loads(page.split('const models=')[1].split(';')[0])[2]

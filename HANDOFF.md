@@ -42,7 +42,7 @@ Rebuild in that order, because the reader embeds the experiment's weights. To lo
 
 ## Known gaps, in the order I would take them
 
-1. **Rebuilds are not byte-stable.** The embedded weights differ in the last digit (about 1e-15) between NumPy installs, so three generated files show noise in `git diff`. Rounding the weights on export in `first-experiment/build.py` should fix it. The lesson 18 numbers in `course.txt` and the asserts in `math/test.js` depend on those weights, so re-run everything after.
+1. ~~**Rebuilds are not byte-stable.**~~ Fixed: exports are rounded to nine significant digits. See `CHANGES.md`.
 2. **No repeatable drag test.** Real mouse drags were checked once by hand through the Chrome DevTools protocol on lessons 3, 4, 5, 7, 8, 9 and 10. The Node tests cover the coordinate mapping only.
 3. **HTML companions can drift.** Nothing fails if a `.md` is edited and `math/companions.py` is not re-run.
 4. **Prose not proofread.** The new workshop text and the four generated companion pages were not read line by line.
