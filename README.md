@@ -34,3 +34,5 @@ Edit math/course.txt and math/readings.txt, then run these from this folder to r
 python3 -B math/build.py
 node math/test.js
 ```
+
+The build stops if a worked solution does not state its stored answer. The project is under git, so `git diff` shows what a rebuild changed. [CHANGES.md](CHANGES.md) records the December 2026 review, what was changed and what is still open.

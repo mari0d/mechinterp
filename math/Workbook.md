@@ -102,7 +102,7 @@ Add, scale and measure vectors, then trace a residual update.
 
 ### One number per feature
 
-A scalar is one number. A vector is an ordered list of numbers. To draw x = [3, 4], start at the origin [0, 0], go three units right and four up, then draw an arrow from the origin to that point. The entries are its coordinates. Negative coordinates go left or down. A 2,048-dimensional vector works by the same arithmetic with many more entries.
+A scalar is one number. A vector is an ordered list of numbers. To draw x = [3, 4], start at the origin [0, 0], go three units right and four up, then draw an arrow from the origin to that point. The entries are its coordinates. Negative coordinates go left or down. The hidden states in the Qwen case study are vectors with 8,192 entries. They work by the same arithmetic.
 
 `[3, 4] + [−1, 2] = [2, 6]`
 

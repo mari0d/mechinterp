@@ -47,7 +47,7 @@ For positive a and b, ln(ab) = ln(a) + ln(b), and ln(a/b) = ln(a) − ln(b). Try
 @@ Vectors, distances and residuals
 Add, scale and measure vectors, then trace a residual update.
 ## One number per feature
-A scalar is one number. A vector is an ordered list of numbers. To draw x = [3, 4], start at the origin [0, 0], go three units right and four up, then draw an arrow from the origin to that point. The entries are its coordinates. Negative coordinates go left or down. A 2,048-dimensional vector works by the same arithmetic with many more entries.
+A scalar is one number. A vector is an ordered list of numbers. To draw x = [3, 4], start at the origin [0, 0], go three units right and four up, then draw an arrow from the origin to that point. The entries are its coordinates. Negative coordinates go left or down. The hidden states in the Qwen case study are vectors with 8,192 entries. They work by the same arithmetic.
 = [3, 4] + [−1, 2] = [2, 6]
 = 2 × [3, 4] = [6, 8]
 Add matching entries. To scale a vector, multiply every entry by the same scalar. A negative scalar reverses the arrow. Subtracting two vectors gives the change from one to the other.
@@ -61,7 +61,7 @@ Suppose a layer starts at x = [3, 4] and adds an update u = [−1, 2]. The new s
 @ vectors
 ? Add [2, −3] and [−4, 8].|-2,5|Match coordinates.|[2 − 4, −3 + 8] = [−2, 5].
 ? Find the length of [−5, 12].|13|Square the entries.|√(25 + 144) = √169 = 13.
-? Normalize [6, 8] to unit length.|0.6,0.8|First find the length.|The norm is 10. Divide both coordinates by 10.
+? Normalize [6, 8] to unit length.|0.6,0.8|First find the length.|The norm is 10. Divide both coordinates by 10 to get [0.6, 0.8].
 ? What is the distance from [1, 2] to [4, 6]?|5|Subtract first.|The difference is [3, 4]. Its length is 5.
 ! If an update is exactly the negative of the current state, what is left?|The zero vector. The relative change is 1 if the initial state was nonzero. There is no direction left to compare.
 
@@ -104,7 +104,7 @@ The first column tells you what A does to [1, 0]. The second column tells you wh
 A linear map preserves addition and scaling. A(x + y) equals Ax + Ay. A(3x) equals 3Ax. Adding a fixed nonzero bias b gives the related affine rule Ax + b, which moves the zero input away from zero.
 > A vocabulary readout can store one row per possible token. Two rows w₂ and w₃ give a score gap (w₂ − w₃) · x when biases are absent. That single direction measures the preference between those two tokens.
 @ matrix
-? A matrix has 7 rows and 3 columns. How many entries must its input vector have?|3|Each row reads the entire input.|Each row makes a dot product with three entries. Seven scores come out.
+? A matrix has 7 rows and 3 columns. How many entries must its input vector have?|3|Each row reads the entire input.|Each row makes a dot product with 3 entries. Seven scores come out.
 ? Multiply [[1, 2], [−1, 3]] by [2, 4].|10,10|One dot product per row.|1 × 2 + 2 × 4 = 10. The other row gives −2 + 12 = 10.
 ? Multiply [[1, 2], [−1, 3]] by [0, 1].|2,3|The second input is the only nonzero one.|The answer is the second column, [2, 3].
 ? For x = [3, 1] and token rows [2, 0] and [1, 1], find the first score minus the second.|2|Compute both dot products.|The scores are 6 and 4. Their difference is 2. The difference row [1, −1] gives the same result.
@@ -154,8 +154,8 @@ Our basis directions are perpendicular but have length √2. An orthonormal basi
 @ basis
 ? Give the usual coordinates of 2b₁ + 3b₂ using this lesson’s basis.|5,-1|Add the first entries and subtract the second coefficient.|2[1, 1] + 3[1, −1] = [5, −1].
 ? Express [6, 2] in the basis b₁, b₂.|4,2|Use the half-sum and half-difference.|a = (6 + 2)/2 = 4. b = (6 − 2)/2 = 2.
-? What is the rank of [[1, 2], [2, 4]]?|1|Compare the second column to the first.|The second column is twice the first. Only one direction is independent.
-? A score reads the first usual coordinate with w = [1, 0]. Give its new weight vector Bᵀw.|1,1|The first usual coordinate is a + b.|The score must add the two new coordinates. For c = [3, 2] this recovers 5.
+? What is the rank of [[1, 2], [2, 4]]?|1|Compare the second column to the first.|The second column is twice the first. Only one direction is independent, so the rank is 1.
+? A score reads the first usual coordinate with w = [1, 0]. Give its new weight vector Bᵀw.|1,1|The first usual coordinate is a + b.|The score must add the two new coordinates, so the weights are [1, 1]. For c = [3, 2] this recovers 5.
 ! If the first coordinate is zero in one basis, must it stay zero after a basis change?|No. For instance [0, 2] has new coordinates [1, −1]. The vector is the same. Its description changed.
 
 @@ Projections and ablations
@@ -177,7 +177,7 @@ Take two token rows [1, 0] and [0, 1]. Before removal, their scores are 4 and 2.
 @ projection
 ? Find the coefficient along [2, 0] for x = [6, 5].|3|Divide the dot product by the squared norm of the direction.|12 / 4 = 3. The coefficient depends on the length used for d.
 ? For that same example give the projected vector.|6,0|Scale the direction by the coefficient.|3 × [2, 0] = [6, 0].
-? Remove the [1, 1] component from [5, 1]. What remains?|2,-2|The projected vector has two equal entries.|The coefficient is 6/2 = 3. Subtract [3, 3] from [5, 1].
+? Remove the [1, 1] component from [5, 1]. What remains?|2,-2|The projected vector has two equal entries.|The coefficient is 6/2 = 3. Subtract [3, 3] from [5, 1] to leave [2, −2].
 ? The score is [2, −1] · x. For x = [4, 2], how much does the score drop after removing the [1, 1] component?|3|Compute the original score minus the new one.|The original score is 8 − 2 = 6. The new score is 2 + 1 = 3. The drop is 3.
 ! Can you add projections onto two arbitrary directions to project onto their span?|That works directly for mutually orthogonal directions. Overlapping directions can double count a shared component. An orthonormal basis avoids that problem.
 
@@ -298,7 +298,7 @@ For a linear readout s = 3h + 1, that estimate is exact. For a nonlinear score, 
 > In a gradient-based attribution experiment, rank candidate components by their estimated effects. Test a few high-ranked and low-ranked candidates with actual interventions. A large gradient alone does not say how far an activation moved.
 @ chain
 ? If h = 2x and s = h², find ds/dx at x = 3.|24|Compute the intermediate h first.|h = 6, so ds/dh = 12. Multiply by dh/dx = 2 to get 24.
-? For s = (2x)² + 5x, find the derivative at x = 3.|29|Add the direct path.|The squared path contributes 24 and the direct path contributes 5.
+? For s = (2x)² + 5x, find the derivative at x = 3.|29|Add the direct path.|The squared path contributes 24 and the direct path contributes 5, giving 29.
 ? For the training example, change the target to 8. Find ∂L/∂w.|-3|The prediction stays 7. Multiply the new error by x.|(7 − 8) × 3 = −3.
 ? An activation changes from 2 to 5 and the local score gradient is −4. Estimate new score minus old score.|-12|Use the signed difference of activations.|−4 × (5 − 2) = −12.
 ! How would you check that your backpropagation calculation is right?|Change one weight by a small amount in both directions. Compare the centered numerical slope with the gradient, keeping all other inputs fixed. Try several step sizes if rounding is a concern.
@@ -349,7 +349,7 @@ The next token depends on what has already been written. If a model gives the di
 An exact answer may also require a stopping symbol. To compare candidates, decide where the sequence ends. Record whether you use raw model probabilities or a filtered sampling distribution.
 > A common training loss is the negative log probability of the observed answer. For the two-token example the summed loss is about 0.9163. Lower is better. Compare this with the gradient of the loss in lesson 12.
 @ softmax
-? For logits [0, 0, 0, 0], give the probability assigned to one choice.|0.25|All scores match.|Each exponent is 1 and the total is 4.
+? For logits [0, 0, 0, 0], give the probability assigned to one choice.|0.25|All scores match.|Each exponent is 1 and the total is 4, so each probability is 1/4 = 0.25.
 ? Find the second probability for scores [0, ln(3)].|0.75|Undo the log by exponentiating.|3/(1 + 3) = 0.75.
 ? At temperature 0.5, what is the scaled gap between logits 1 and 3?|4|Divide the gap by T.|(3 − 1)/0.5 = 4.
 ? Two successive target tokens have conditional probabilities 0.5 and 0.5. Give their total natural log probability to three decimals.|-1.386294361|Take the natural log of the product.|ln(0.25) = 2 ln(0.5) ≈ −1.386.
@@ -395,7 +395,7 @@ If you chose a 0.05 cutoff and the one-sided test beforehand, 0.0352 crosses it.
 @ signs
 ? Six independent nonzero differences are all positive. Under fair signs, find the one-sided p-value.|0.015625|There is one all-positive string.|1/2⁶ = 1/64 = 0.015625.
 ? Eight independent pairs give seven positive and one negative. Find the two-sided p-value to three decimals.|0.0703125|Count both extreme tails.|Twice 9/256 gives 18/256 ≈ 0.0703.
-? For paired changes [2, 1, 0, −3, 0, 4], how many non-ties enter a sign test?|4|Drop only exact ties.|Two zeros are removed. Three positives and one negative remain.
+? For paired changes [2, 1, 0, −3, 0, 4], how many non-ties enter a sign test?|4|Drop only exact ties.|Two zeros are removed. Three positives and one negative remain, so 4 enter the test.
 ? Among 10 prespecified tests, give the Bonferroni per-test cutoff for a family cutoff of 0.05.|0.005|Divide by the number of tests.|0.05/10 = 0.005. This is conservative and does not repair a bad study design.
 ! If a component is chosen because it looked impressive on these eight prompts, what should you do next?|Freeze the head choice, metric, direction and comparison before collecting new independent prompts. Report the original eight as exploratory.
 

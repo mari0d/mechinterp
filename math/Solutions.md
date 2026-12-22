@@ -58,7 +58,7 @@ exp(0) is 1 and exp increases. You need a negative exponent to get a positive nu
 
 **3. Normalize [6, 8] to unit length.**
 
-The norm is 10. Divide both coordinates by 10.
+The norm is 10. Divide both coordinates by 10 to get [0.6, 0.8].
 
 **4. What is the distance from [1, 2] to [4, 6]?**
 
@@ -94,7 +94,7 @@ No. The lengths can differ and a small change along an important direction can c
 
 **1. A matrix has 7 rows and 3 columns. How many entries must its input vector have?**
 
-Each row makes a dot product with three entries. Seven scores come out.
+Each row makes a dot product with 3 entries. Seven scores come out.
 
 **2. Multiply [[1, 2], [−1, 3]] by [2, 4].**
 
@@ -146,11 +146,11 @@ a = (6 + 2)/2 = 4. b = (6 − 2)/2 = 2.
 
 **3. What is the rank of [[1, 2], [2, 4]]?**
 
-The second column is twice the first. Only one direction is independent.
+The second column is twice the first. Only one direction is independent, so the rank is 1.
 
 **4. A score reads the first usual coordinate with w = [1, 0]. Give its new weight vector Bᵀw.**
 
-The score must add the two new coordinates. For c = [3, 2] this recovers 5.
+The score must add the two new coordinates, so the weights are [1, 1]. For c = [3, 2] this recovers 5.
 
 **Reflection**
 
@@ -168,7 +168,7 @@ No. For instance [0, 2] has new coordinates [1, −1]. The vector is the same. I
 
 **3. Remove the [1, 1] component from [5, 1]. What remains?**
 
-The coefficient is 6/2 = 3. Subtract [3, 3] from [5, 1].
+The coefficient is 6/2 = 3. Subtract [3, 3] from [5, 1] to leave [2, −2].
 
 **4. The score is [2, −1] · x. For x = [4, 2], how much does the score drop after removing the [1, 1] component?**
 
@@ -274,7 +274,7 @@ h = 6, so ds/dh = 12. Multiply by dh/dx = 2 to get 24.
 
 **2. For s = (2x)² + 5x, find the derivative at x = 3.**
 
-The squared path contributes 24 and the direct path contributes 5.
+The squared path contributes 24 and the direct path contributes 5, giving 29.
 
 **3. For the training example, change the target to 8. Find ∂L/∂w.**
 
@@ -314,7 +314,7 @@ It samples the randomness of generation for one input. Wording, difficulty and s
 
 **1. For logits [0, 0, 0, 0], give the probability assigned to one choice.**
 
-Each exponent is 1 and the total is 4.
+Each exponent is 1 and the total is 4, so each probability is 1/4 = 0.25.
 
 **2. Find the second probability for scores [0, ln(3)].**
 
@@ -366,7 +366,7 @@ Twice 9/256 gives 18/256 ≈ 0.0703.
 
 **3. For paired changes [2, 1, 0, −3, 0, 4], how many non-ties enter a sign test?**
 
-Two zeros are removed. Three positives and one negative remain.
+Two zeros are removed. Three positives and one negative remain, so 4 enter the test.
 
 **4. Among 10 prespecified tests, give the Bonferroni per-test cutoff for a family cutoff of 0.05.**
 
