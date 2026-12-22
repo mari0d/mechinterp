@@ -56,6 +56,13 @@ const page='file://'+path.resolve(__dirname,'../START-HERE.html');
       assert(await b.eval(`el('rotation').textContent.includes('Aligned')`));
       checks++;
     }
+    // Lesson 00: Play walks the six steps of one prediction.
+    await go('intro');
+    await b.eval(`el('demo-play').click()`);
+    await b.sleep(3500);
+    assert.equal(await b.eval(`el('demo-i1').value`),'2');
+    await b.eval(`el('demo-play').click()`);
+    checks++;
     // Lesson 18: Play restarts at step 1 and advances; touching the slider pauses.
     await go('lesson-18');
     assert.equal(await b.eval(`el('demo-i3').value`),'6');
@@ -77,7 +84,7 @@ const page='file://'+path.resolve(__dirname,'../START-HERE.html');
     // Layout: nothing wider than the screen on a phone, and every diagram fits its box.
     for(const width of [390,1200]){
       await b.send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<500});
-      for(const hash of ['start','lesson-5','lesson-18']){
+      for(const hash of ['start','intro','lesson-5','lesson-18','further']){
         await go(hash);
         // Phones draw draggable plots at 125% and clip them on purpose (styles.css).
         const over=await b.eval(`[...document.querySelectorAll('main *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&!e.closest('table,.draggable')).map(e=>e.tagName+'.'+e.getAttribute('class')).slice(0,3)`);

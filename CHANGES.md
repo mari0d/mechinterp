@@ -113,3 +113,10 @@ Before the first push to GitHub, every commit's author and committer email was c
 ## Published · 22 December 2026
 
 The repository is public and served by GitHub Pages at https://mari0d.github.io/mechinterp/. `index.html` redirects to `START-HERE.html`, and `.nojekyll` makes Pages serve the files as they are.
+
+## Lesson 00 and Go further · 22 December 2026
+
+- **Lesson 00 · What is an LLM?** (`math/intro.txt`). For someone new to language models: a model guesses the next token, everything inside is arithmetic, and that's why the course teaches math. A Play-able widget follows one prediction through six steps (text → tokens → vectors → layers → scores → probabilities). Each step names the lessons whose math it needs. One prompt is the same Blue/Red seat lookup the course's toy model learns. The numbers are illustrative and labelled that way; scores are log probabilities plus a constant, so softmax reproduces the bars exactly (tested). The lesson then explains training as gradient descent, why we open the box, what the field of mechanistic interpretability is (features, circuits, superposition; probes, patching, sparse autoencoders, attribution graphs; who works on it and why), and how the course is laid out. It has no checked problems, so the course still has 72. It also appears at the start of the printable workbook.
+- New learners' home button now starts at lesson 00, and lesson 01's back link points to it.
+- **Go further** (`math/further.txt`, `#further`). 15 picks in four groups: deepen the math, build and watch, frontier research, find your path. Each pick has a Read/Watch/Explore/Build tag, what it adds, and one thing to try that ties back to a lesson. All 15 links were opened and their titles checked on 22 December 2026. Harvard's Stat 110 page refused automated access, so Seeing Theory replaced it. The picks are also appended to `READING-GUIDE.md`. Linked from the home page, the end of lesson 18 and the sidebar.
+- Tests: Node renders both pages and moves every lesson 00 control. `test_visuals.js` checks each prompt's data and every step. The browser test plays lesson 00 and checks both pages at phone width (52 checks).

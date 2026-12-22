@@ -88,3 +88,24 @@ function verifyGraphics(){
   assert(!/class="(later|now)"|\?|animateMotion/.test(plain));
 }
 verifyGraphics();
+function verifyIntro(){
+  const near=(a,b)=>assert(Math.abs(a-b)<1e-8,a+' vs '+b);
+  // Lesson 00: every step of every prompt draws, the data is a real distribution,
+  // and the captions point at the right step.
+  for(const [i,p] of llmPrompts.entries()){
+    near(p.attention.reduce((a,b)=>a+b,0),1);
+    near(p.next.reduce((a,[,q])=>a+q,0),1);
+    assert.equal(p.attention.length,p.tokens.length);
+    assert.equal(p.tokens.join(''),p.text);
+    for(let step=1;step<=6;step++){
+      const html=demos.llm[3](i,step);
+      assert(html.includes('Step '+step+' of 6'));
+      assert.doesNotMatch(html,/NaN|undefined/);
+    }
+    // Scores are log probabilities plus a constant, so softmax gives the bars back.
+    const scores=p.next.map(([,q])=>Math.log(q)+4),z=scores.reduce((a,s)=>a+Math.exp(s),0);
+    scores.forEach((s,k)=>near(Math.exp(s)/z,p.next[k][1]));
+    assert(demos.llm[3](i,6).includes(p.text+' '+p.next[0][0]));
+  }
+}
+verifyIntro();

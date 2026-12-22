@@ -19,6 +19,7 @@ The owner is the learner. They describe themselves as a visual and mechanical le
 | Path | Role |
 |---|---|
 | `math/course.txt`, `math/readings.txt` | Lesson and reading sources. Edit these. |
+| `math/intro.txt`, `math/further.txt` | Lesson 00 ("What is an LLM?", no checked problems) and the Go further picks. Edit these. Check every new link opens before adding it. |
 | `math/widgets.js`, `geometry.js`, `reader.js`, `reader.in`, `styles.css` | Reader source. |
 | `first-experiment/train.py`, `lesson.in`, `workshop.in`, `workshop.js`, `wiring.js` | Toy model, patching experiment and workshop source. |
 | `START-HERE.html`, `READING-GUIDE.md`, `math/Workbook.md`, `math/Solutions.md`, every other `.html` | Generated. Never edit by hand. They are tracked in git. |

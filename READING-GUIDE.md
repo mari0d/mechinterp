@@ -177,3 +177,135 @@ Neel Nanda · LessWrong
 Use this as a project menu. Start with an A-rated problem, check for later work, then shrink it to one reproducible question. Difficulty estimates vary. Some projects require weeks.
 
 **Try it.** Write the prediction, the smallest dataset, a comparison condition and a stopping rule. Decide what evidence would make you change your mind.
+
+# Go further
+
+For after the course, or to go deeper into any part of it.
+
+## Deepen the math
+
+### Read · [Mathematics for Machine Learning](https://mml-book.github.io/)
+
+Marc Peter Deisenroth, A. Aldo Faisal and Cheng Soon Ong · Cambridge University Press, 2020 · free PDF
+
+The textbook version of lessons 3–17: linear algebra, matrix decompositions, vector calculus and probability, all aimed at machine learning. Read chapters 2–4 after lesson 10 and chapter 5 after lesson 13.
+
+**Try it.** Redo the SVD widget from lesson 10 by hand for a 2 × 2 matrix of your choice, then check it against chapter 4.
+
+### Watch · [MIT 18.06 Linear Algebra](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/)
+
+Gilbert Strang · MIT OpenCourseWare, 2010 · video lectures
+
+The classic lecture course. Strang explains with pictures of column spaces and projections. Lectures 14–16 (orthogonality and projections) and 29 (SVD) map onto lessons 8 and 10.
+
+**Try it.** After lecture 15, explain in one sentence why removing a direction in lesson 8 is a projection.
+
+### Explore · [Seeing Theory](https://seeing-theory.brown.edu/)
+
+Daniel Kunin and colleagues · Brown University
+
+Probability and statistics as interactive animations. Drag, sample and watch distributions form. It suits lessons 14–17 well.
+
+**Try it.** In the Basic Probability chapter, flip the coin until the share of heads settles. How many flips did it take to stay within 0.05 of one half?
+
+### Read · [Visual Information Theory](https://colah.github.io/posts/2015-09-Visual-Information/)
+
+Christopher Olah · 2015
+
+Entropy, cross-entropy and KL divergence drawn as areas and code lengths. This is the picture behind lessons 15 and 16.
+
+**Try it.** Find the diagram that shows why KL is not symmetric. Connect it to the two directions you computed in lesson 16.
+
+## Build and watch
+
+### Watch · [Neural Networks: Zero to Hero](https://karpathy.ai/zero-to-hero.html)
+
+Andrej Karpathy · video series
+
+Builds backpropagation, then a small GPT, from an empty file, line by line. It is the best next step after the workshop's 16 weights.
+
+**Try it.** Watch the first video (micrograd). Trace one gradient by hand exactly as in lesson 13, then check it against his code.
+
+### Watch · [How might LLMs store facts](https://www.3blue1brown.com/lessons/mlp)
+
+Grant Sanderson · 3Blue1Brown, 2024
+
+The MLP layer visualised, ending with superposition: why many features can share fewer dimensions.
+
+**Try it.** Pause at the superposition section. Relate "nearly perpendicular" to the cosine you measured in lesson 4.
+
+### Build · [TransformerLens](https://github.com/TransformerLensOrg/TransformerLens)
+
+Neel Nanda and contributors · open-source library
+
+The standard Python library for this research. It loads GPT-2-style models and lets you cache, read and patch any activation.
+
+**Try it.** Reproduce the lesson 18 experiment on GPT-2 small: patch one attention head's output from a second prompt and measure the change in the correct token's log probability.
+
+### Build · [nnsight](https://nnsight.net/)
+
+NDIF · open-source library
+
+Another way to read and edit activations. It works with almost any PyTorch model, and it can run very large models remotely.
+
+**Try it.** Run its tutorial, then compare how it and TransformerLens express the same patch.
+
+## Frontier research
+
+### Read · [Scaling Monosemanticity](https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html)
+
+Adly Templeton and colleagues · Anthropic, 2024
+
+Sparse autoencoders applied to a production model, finding millions of interpretable features and steering behaviour with them. It follows on from the lesson 16 reading.
+
+**Try it.** Pick one feature from the paper's examples. Write how you would test that it causes a behaviour, not just correlates with it.
+
+### Read · [On the Biology of a Large Language Model](https://transformer-circuits.pub/2025/attribution-graphs/biology.html)
+
+Jack Lindsey and colleagues · Anthropic, 2025
+
+Attribution graphs trace how a model goes from prompt to answer, including planning ahead in poems and multi-step reasoning. It is heavily illustrated.
+
+**Try it.** Choose one case study. Redraw its graph in the style of the lesson 18 wiring diagram: inputs, intermediate features, output.
+
+### Read · [Progress measures for grokking via mechanistic interpretability](https://arxiv.org/abs/2301.05217)
+
+Neel Nanda and colleagues · ICLR 2023
+
+A small transformer fully reverse-engineered: it learned modular addition using rotations, which is Fourier math. Watch it switch from memorising to generalising during training.
+
+**Try it.** Compare their training curves with your workshop replay. What would a "progress measure" for the 16-weight model be?
+
+### Read · [Locating and Editing Factual Associations in GPT](https://arxiv.org/abs/2202.05262)
+
+Kevin Meng and colleagues · NeurIPS 2022
+
+Causal tracing, which is activation patching across every layer and position, used to locate where a fact is stored, then edit it.
+
+**Try it.** Their main figure is a grid of patching effects. Explain what one bright cell means in lesson 18's terms.
+
+### Read · [Open Problems in Mechanistic Interpretability](https://arxiv.org/abs/2501.16496)
+
+Lee Sharkey and colleagues · 2025 preprint
+
+A map of what is unsolved, written by many groups in the field. Use it to choose a question.
+
+**Try it.** Mark three open problems you could start on with a small model and a laptop.
+
+## Find your path
+
+### Read · [How To Become A Mechanistic Interpretability Researcher](https://www.alignmentforum.org/posts/jP9KDyMkchuv6tHwm/how-to-become-a-mechanistic-interpretability-researcher)
+
+Neel Nanda · AI Alignment Forum
+
+A practical plan from learning the basics to running and writing up your own projects.
+
+**Try it.** Write down a two-week mini-project using the advice on scoping small.
+
+### Build · [ARENA · full curriculum](https://learn.arena.education/)
+
+ARENA
+
+The whole hands-on course: transformers, interpretability, sparse autoencoders and more, as exercises with solutions. The course links individual chapters; this is the full list.
+
+**Try it.** Choose the next chapter after the ones linked in lessons 6–13 and schedule two sessions for it.

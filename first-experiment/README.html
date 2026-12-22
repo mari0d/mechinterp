@@ -146,6 +146,11 @@ button:active,.btn:active{transform:translateY(1px)}
 .dots{gap:2px}.dots b{width:5px;height:5px}
 .cover svg path[stroke-dasharray]{stroke-dasharray:5 6;stroke-dashoffset:0;animation:reveal .6s ease 1.2s both}
 .primary.small{color:#fff}
+.further{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px;margin:12px 0 8px}
+.pick{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 1px 2px #1233370a;transition:transform .15s,box-shadow .15s}
+.pick:hover{transform:translateY(-2px);box-shadow:0 12px 28px -16px #12333755}
+.pick h3{margin:8px 0 2px}.pick h3 a{text-decoration:none}.pick p{font-size:15px;margin:8px 0 0}
+.kind{display:inline-block;font:650 11px/1.6 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);background:var(--tint);border-radius:5px;padding:1px 7px}
 
 main{overflow-wrap:anywhere} img{width:100%} pre{overflow:auto}
 h2{scroll-margin-top:75px} blockquote{margin:1em 0;padding:1em;border-left:3px solid var(--brand);background:var(--mint)}

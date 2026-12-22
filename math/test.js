@@ -55,6 +55,18 @@ function test(){
       assert.equal(lessonCount(i+1),j+1);
     });
   }
+  location.hash='#intro';render();
+  assert(el('page').innerHTML.includes('What is an LLM?'));
+  assert(el('nav').innerHTML.includes('href="#intro" aria-current="page"'));
+  demos.llm[2].forEach(([,a,b],j)=>{
+    for(const v of Array.isArray(a)?a.map((_,k)=>k):[a,b]){
+      el('demo-i'+j).value=v;el('demo-i'+j).input();
+      assert.doesNotMatch(el('demo-out').innerHTML,/NaN|Infinity|undefined/);
+    }
+  });
+  location.hash='#further';render();
+  assert.equal(el('page').innerHTML.match(/class="pick"/g).length,further.length);
+  assert(further.length>=12);
   assert.equal(el('bar').value,72);
   location.hash='#readings';render();
   assert.equal(el('page').innerHTML.match(/class="reading"/g).length,22);
@@ -68,4 +80,4 @@ for(const disabled of [false,true]){
     localStorage:{getItem:k=>storage.get(k)??null,setItem(k,v){if(disabled)throw Error();storage.set(k,v)}}
   });
 }
-console.log('Passed with and without storage. 18 lessons, 72 answer checks, 22 readings, SVG geometry and model checks.');
+console.log('Passed with and without storage. Lesson 00, 18 lessons, Go further, 72 answer checks, 22 readings, SVG geometry and model checks.');

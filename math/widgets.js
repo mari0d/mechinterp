@@ -60,6 +60,18 @@ function actualModel(seed,layout,choice){
   const w=out.map(v=>v[layout]),s=dot(current,w),original=dot(base,w);
   return {a,w,base,donor,current,s,original,kl:calcKL(sig(original),sig(s))};
 }
+// Lesson 00: illustrative prompts for "Follow one prediction". Not real model output.
+const llmPrompts=[
+  {text:'The cat sat on the',tokens:['The',' cat',' sat',' on',' the'],attention:[.06,.34,.22,.30,.08],focus:'“cat” and “on”',
+   next:[['mat',.41],['floor',.22],['sofa',.14],['bed',.09],['other words',.14]]},
+  {text:'Paris is the capital of',tokens:['Paris',' is',' the',' capital',' of'],attention:[.52,.05,.04,.31,.08],focus:'“Paris” and “capital”',
+   next:[['France',.92],['the',.03],['Europe',.01],['other words',.04]]},
+  {text:'Blue has 20 seats. Red has 40. Blue has',tokens:['Blue',' has',' 20',' seats','.',' Red',' has',' 40','.',' Blue',' has'],attention:[.30,.02,.38,.04,.01,.03,.01,.07,.01,.12,.01],focus:'the first “Blue” and its “20”, the same lookup the course’s toy model learns',
+   next:[['20',.86],['40',.11],['other words',.03]]}
+];
+function llmHash(t){let h=7;for(const ch of t)h=(h*31+ch.codePointAt(0))%100003;return h}
+const llmId=t=>String(1000+llmHash(t)%49000);
+const llmVector=t=>Array.from({length:8},(_,k)=>Math.round(100*Math.sin(llmHash(t)*(k+1)*1.7))/100);
 const demos={
 blend:['Mix the room values','Move Blue’s share. Predict which endpoint will give 40.',[['Blue share',0,100,5,75]],b=>{
   const x=b/100;
@@ -169,6 +181,60 @@ signs:['Count extreme outcomes','Hold the number of independent non-ties at eigh
     '<path d="M18 172H422" stroke="'+ink+'"/>'+body+label(220,207,'Number of positive signs under a fair coin','font-size="11"'))+
     read('At least '+k+' positives out of '+n,'One-sided p = '+f(p,8)+' (orange area)','Two-sided p = '+f(both,8),'Equally likely sign strings '+2**n);
 }],
+llm:['Follow one prediction','Press Play to watch one guess being made, or drag the Step slider. The numbers are illustrative, not from a real model, but every step is the real kind of calculation.',[['Prompt',llmPrompts.map(p=>p.text+' …'),0],['Step',1,6,1,1]],(which,step)=>{
+  const p=llmPrompts[which],n=p.tokens.length,stage=step-1;
+  const names=['Text','Tokens','Vectors','Layers','Scores','Probability'],math=['','L1–2','L3–4, 7','L5–10','L4–5','L14–16'];
+  let strip='';
+  names.forEach((name,i)=>{
+    const x=4+i*93,on=i===stage,done=i<stage;
+    strip+='<rect x="'+x+'" y="6" width="80" height="34" rx="7" fill="'+(on?teal:done?'#e1f2ec':'#fff')+'" stroke="'+(on||done?teal:grey)+'"/>'+
+      label(x+40,28,name,'font-size="12" fill="'+(on?'#fff':done?teal:'#667876')+'"'+(on?' font-weight="650"':''))+
+      label(x+40,56,math[i],'font-size="11" fill="#667876"')+
+      (i<5?'<path d="M'+(x+82)+' 23h9" stroke="'+(done?teal:grey)+'" marker-end="url(#llm-tip)"/>':'');
+  });
+  strip='<defs><marker id="llm-tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#95a9a5"/></marker></defs>'+strip;
+  const w=548/n,cx=i=>10+w*(i+.5),box=(i,y,fill)=>'<rect x="'+(10+w*i+2)+'" y="'+y+'" width="'+(w-4)+'" height="26" rx="5" fill="'+fill+'" stroke="'+grey+'"/>'+label(cx(i),y+17,esc(p.tokens[i].trim()||'␣'),'font-size="'+(n>8?10:12)+'"');
+  let panel='',h=120,hint='';
+  if(stage===0){
+    panel=label(280,70,esc(p.text)+' <tspan fill="'+rust+'" font-weight="700">?</tspan>','font-size="19"')+'';
+    hint='The model sees only this text, and must guess what comes next.';
+  }else if(stage===1){
+    panel=p.tokens.map((t,i)=>box(i,40,'#fff')+label(cx(i),88,llmId(t),'font-size="11" fill="'+blue+'"')).join('')+'';
+    hint='Each token gets an ID number (made up here). Real vocabularies hold about 100,000 tokens.';
+  }else if(stage===2){
+    h=168;
+    panel=p.tokens.map((t,i)=>box(i,14,'#fff')+llmVector(t).map((v,k)=>'<rect x="'+(cx(i)-9)+'" y="'+(48+k*14)+'" width="18" height="12" rx="2" fill="'+(v>0?rust:blue)+'" opacity="'+(.15+.85*Math.abs(v)).toFixed(2)+'"/>').join('')).join('')+'';
+    hint='Each token becomes a list of numbers: 8 shown, real models use thousands. Orange is positive, blue negative, darker is larger.';
+  }else if(stage===3){
+    h=150;
+    const y=118,last=n-1;
+    panel=p.tokens.map((t,i)=>box(i,y,i===last?'#e1f2ec':'#fff')).join('')+
+      p.attention.map((a,i)=>i===last||a<.005?'':'<path d="M'+cx(last)+' '+y+'Q'+((cx(last)+cx(i))/2)+' '+(y-24-150*Math.abs(last-i)/n)+' '+cx(i)+' '+y+'" fill="none" stroke="'+plum+'" stroke-width="'+(1+14*a).toFixed(1)+'" opacity=".75"/>'+
+        (a>=.15?label(cx(i),y-8,Math.round(100*a)+'%','font-size="11" fill="'+plum+'" font-weight="650"'):'')).join('')+'';
+    hint='Line thickness is attention: how much the last token mixes in from each earlier one. This repeats in every layer.';
+  }else{
+    const shown=p.next,scores=shown.map(([,q])=>Math.log(q)+4),top=shown[0][0];
+    h=40+28*shown.length;
+    panel=shown.map(([word,q],i)=>{
+      const y=22+28*i,v=stage===4?scores[i]:q,x0=stage===4?300:170,scale=stage===4?46:330;
+      const width=Math.abs(v)*scale,x=stage===4&&v<0?x0-width:x0;
+      return '<text x="150" y="'+(y+15)+'" text-anchor="end" font-size="13">'+esc(word)+'</text>'+
+        '<rect x="'+x+'" y="'+(y+2)+'" width="'+width.toFixed(1)+'" height="18" rx="3" fill="'+(i===0&&stage===5?rust:stage===4?blue:'#b9cfc8')+'"/>'+
+        label(stage===4?(v<0?x-26:x+width+26):x+width+34,y+15,stage===4?f(v,2):pct(q),'font-size="12"');
+    }).join('')+(stage===4?'<path d="M300 14V'+(h-8)+'" stroke="'+ink+'"/>':'');
+  }
+  const steps=[
+    'Text. You type some text and the model must guess what comes next. It cannot read letters, so everything that follows turns text into numbers and does arithmetic on them.',
+    'Tokens. The text is cut into tokens: words or pieces of words. Each one is looked up in a fixed list and replaced by its ID number. A lookup is a function: one input, one output (lessons 1–2).',
+    'Vectors. Each ID picks a row from a large table of learned numbers. The row is a vector, an arrow in many dimensions. Words used in similar ways get arrows pointing in similar directions. Comparing directions needs dot products and cosine (lessons 3–4) and changing the axes you read them along (lesson 7).',
+    'Layers. In each layer, attention lets every token weigh the earlier tokens and mix in a weighted average of their vectors. Here the last token puts most weight on '+p.focus+'. The weights come from a softmax (lesson 15). The mixing and transforming are matrix multiplications (lessons 5–6), and each layer adds its result onto the running vector (lesson 3). Finding meaningful directions inside takes projections, eigenvectors and SVD (lessons 8–10).',
+    'Scores. The final vector for the last token is dotted with one learned row per word in the vocabulary, giving one score per word (lessons 4–5). Only the differences between scores matter: adding the same number to every score changes nothing in the next step.',
+    'Probabilities. Softmax turns scores into probabilities that add to 100% (lessons 2 and 15). The model picks a word, usually a likely one: "'+p.text+' '+p.next[0][0]+'". Then it starts again from step 1 with the longer text. Interpretability asks which internal numbers in step 4 made "'+p.next[0][0]+'" win. Lesson 18 tests that by changing one of them.'
+  ];
+  return svg(560,64,'The six steps of one prediction. Step '+step+', '+names[stage]+', is highlighted.',strip)+
+    svg(560,h,'Step '+step+' of 6: '+names[stage]+'.',panel)+(hint?'<p class="small">'+hint+'</p>':'')+
+    '<p class="step"><strong>Step '+step+' of 6 · </strong>'+steps[stage]+'</p>';
+},{play:1}],
 capstone:['Ablate or patch the trained model','The input is Blue. Press Play to watch the numbers travel through the model one step at a time, or drag the Step slider yourself. Then try both heads, change the layout and replay.',[['Seed',['0','1','2','3','4','5'],2],['Layout',['Classroom','Theatre'],1],['Intervention',['None','Zero head 1','Zero head 2','Patch head 1','Patch head 2'],1],['Step',1,6,1,6]],(seed,c,k,step)=>{
   const m=actualModel(seed,c,k),stage=step-1,[scores,values]=models[seed].weights;
   const modes=[0,1].map(h=>k===h+1?'zeroed':k===h+3?'patched':'');

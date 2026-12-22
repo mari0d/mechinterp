@@ -4,6 +4,8 @@ Open [Start here](START-HERE.html) in your browser, or use the online copy at ht
 
 **For today, take 25 minutes.** Use the first exercise on the home page. Multiply the two scoring rows by the same input on paper. Before you move the second slider to zero, predict which row will win. Explain the change in one sentence. Come back to lesson 1 if the signs or fractions are confusing.
 
+New to language models? Start with **lesson 00, What is an LLM?** It follows one prediction from text to probabilities, shows which lessons' math each step needs, and explains what the field of mechanistic interpretability does. When you finish, the **Go further** page lists books, videos, tools and current research.
+
 ## Choose your pace
 
 The home page suggests nine weeks, with two new lessons and one review session per week. Take extra time on lessons 4–8. When you can compute a score and remove a vector component, try the [15-minute attention experiment](first-experiment/first-experiment.html). You can return to it after lesson 18 to measure the changes in probability.

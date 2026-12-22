@@ -146,6 +146,11 @@ button:active,.btn:active{transform:translateY(1px)}
 .dots{gap:2px}.dots b{width:5px;height:5px}
 .cover svg path[stroke-dasharray]{stroke-dasharray:5 6;stroke-dashoffset:0;animation:reveal .6s ease 1.2s both}
 .primary.small{color:#fff}
+.further{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px;margin:12px 0 8px}
+.pick{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 1px 2px #1233370a;transition:transform .15s,box-shadow .15s}
+.pick:hover{transform:translateY(-2px);box-shadow:0 12px 28px -16px #12333755}
+.pick h3{margin:8px 0 2px}.pick h3 a{text-decoration:none}.pick p{font-size:15px;margin:8px 0 0}
+.kind{display:inline-block;font:650 11px/1.6 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);background:var(--tint);border-radius:5px;padding:1px 7px}
 
 main{overflow-wrap:anywhere} img{width:100%} pre{overflow:auto}
 h2{scroll-margin-top:75px} blockquote{margin:1em 0;padding:1em;border-left:3px solid var(--brand);background:var(--mint)}
@@ -153,6 +158,40 @@ h2{scroll-margin-top:75px} blockquote{margin:1em 0;padding:1em;border-left:3px s
 <header><a href="../START-HERE.html">← Math studio</a><a href="../START-HERE.html#readings">Reading guide</a></header>
 <main><h1>Mathematics for mechanistic interpretability</h1>
 <p>Use pencil and paper first. Vector entries are in order. For approximate answers keep extra digits until the last step. The interactive version is <a href="../START-HERE.html">START-HERE.html</a>. The <a href="Solutions.html">solutions</a> are separate.</p>
+<h2>00 · What is an LLM?</h2>
+<p>See what a language model does with your words, and why reading it takes math.</p>
+<h3>A machine that guesses the next word</h3>
+<p>A large language model (LLM), such as Claude, ChatGPT or Qwen, does one thing over and over: given some text, it guesses what comes next. To write a reply, it guesses one piece, adds it to the text and guesses again.</p>
+<p><code>&quot;Paris is the capital of&quot; → France 92% · the 3% · Europe 1% · …      (illustrative numbers)</code></p>
+<p>The model never sees letters or words. Every step is arithmetic on lists of numbers. That is why this is a math course: to understand what a model is doing, you have to be able to read its numbers.</p>
+<p><a href="../START-HERE.html#intro">Try the interactive example for this lesson</a>.</p>
+<h3>Each step needs a piece of math</h3>
+<p>Every step in the widget above is a calculation you will learn to do by hand on small examples.</p>
+<p><code>Tokens          a lookup table, which is a function           lessons 1–2</code></p>
+<p><code>Vectors         arrows, lengths, directions, dot products     lessons 3–4, 7</code></p>
+<p><code>Layers          matrices that mix and transform vectors       lessons 5–6, 8–10</code></p>
+<p><code>Scores          one dot product per word in the vocabulary    lessons 4–5</code></p>
+<p><code>Probabilities   softmax, logs and comparing distributions     lessons 14–16</code></p>
+<h3>Where do the numbers come from?</h3>
+<p>Nobody types in the numbers. A model starts with billions of random ones, called weights. It practises guessing the next word on a huge amount of text. After each guess, every weight is nudged slightly in the direction that would have made the right answer more likely. Repeat this billions of times and good predictions emerge.</p>
+<p>That nudging is gradient descent, the subject of lessons 11–13. In the workshop you can watch it happen to a model with only 16 weights.</p>
+<h3>Why open the box?</h3>
+<p>Because nobody wrote the rules, nobody knows them in advance. A model can give the right answer for a wrong reason, or rely on something we would not trust. Mechanistic interpretability looks inside to find out how an answer was actually produced.</p>
+<p>Looking is not enough, because many internal numbers move together. The real test is an experiment: change one internal number, keep everything else the same, and measure whether the answer changes. That is what &quot;measure how one part of a trained model changes its answer&quot; means. In lesson 18 you will do exactly this on a small trained model.</p>
+<h3>What is the field of mechanistic interpretability?</h3>
+<p>It is a young research field, mostly from the last five years, that tries to reverse-engineer trained neural networks into steps a person can follow. It is like taking apart a compiled program to recover its source code. &quot;Mechanistic&quot; means it explains how the network computes an answer, not only which parts of the input mattered.</p>
+<p>Its main ideas are features, circuits and superposition. A feature is something the network represents, such as &quot;this text is French&quot; or &quot;this number is a seat count&quot;. A feature is usually a direction in a vector of internal numbers, which is why vectors and projections come first in this course. A circuit is a group of components working together on a task, such as heads that copy a name from earlier in the text. Superposition means a network can pack more features than it has dimensions, so a single internal number often means several things at once.</p>
+<p>Its main methods are probes, which read a feature out of the internal numbers; patching and ablation, which replace or remove one internal value and measure the effect; sparse autoencoders, which split internal vectors into many simpler features; and attribution graphs, which trace a path from input to answer. Lessons 13 and 16–18 introduce these. The Go further page lists the key papers.</p>
+<p>People work on it because these models are now used for real decisions. Knowing how a model reaches an answer helps detect unsafe or deceptive behaviour, fix errors and decide when to trust it. It is also simply good science: a working network is a new kind of object to understand. Research groups at Anthropic, Google DeepMind and OpenAI work on it, along with universities and many independent researchers. Some of them started exactly where this course starts.</p>
+<blockquote>
+<p>Think of a calculator you did not build. Pressing its buttons tells you what it does. Opening it and testing one wire at a time tells you how. Lessons 1–17 give you the tools to read the wires. Lesson 18 is your first test.</p>
+</blockquote>
+<h3>How the course is laid out</h3>
+<p><code>Lessons 1–2     algebra bridge     functions, sums, powers and logs</code></p>
+<p><code>Lessons 3–10    linear algebra     the model's numbers are vectors and matrices</code></p>
+<p><code>Lessons 11–13   calculus           how training sets the numbers, and how to trace an effect</code></p>
+<p><code>Lessons 14–17   probability        turning scores into chances, comparing runs, testing fairly</code></p>
+<p><code>Lesson 18       the experiment     change one part and measure the answer</code></p>
 <h2>01 · Work with numbers and functions</h2>
 <p>Evaluate a rule on positive and negative inputs, then solve it backwards.</p>
 <h3>Start with a tiny prediction</h3>

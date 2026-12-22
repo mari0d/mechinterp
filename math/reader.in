@@ -20,6 +20,8 @@
 'use strict';
 const chapters={{CHAPTERS}};
 const models={{MODELS}};
+const further={{FURTHER}};
+const introLesson={{INTRO}};
 {{GEOMETRY}}
 {{WIRING}}
 {{WIDGETS}}

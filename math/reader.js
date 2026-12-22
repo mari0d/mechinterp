@@ -36,7 +36,8 @@ function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){sto
 const groupOf=n=>Object.keys(groups).filter(k=>+k<=n).length;
 function lessonCount(n){return [0,1,2,3].filter(i=>state.solved[n+'-'+i]).length}
 function navigation(n){
-  let s='<a href="#start" '+(!n?'aria-current="page"':'')+'>Start here</a>';
+  let s='<a href="#start" '+(!n?'aria-current="page"':'')+'>Start here</a>'+
+    '<div class="num">Before you start</div><a href="#intro" '+(n==='intro'?'aria-current="page"':'')+'><span>00</span>What is an LLM?</a>';
   let total=0;
   chapters.forEach((c,i)=>{
     let j=i+1,done=lessonCount(j);
@@ -45,6 +46,7 @@ function navigation(n){
     s+='<a href="'+lessonLink(j)+'" data-group="'+groupOf(j)+'" '+(n===j?'aria-current="page"':'')+'><span>'+pad(j)+'</span>'+navNames[i]+
       '<i class="dots" title="'+done+' of 4 solved">'+[0,1,2,3].map(k=>'<b'+(k<done?' class="on"':'')+'></b>').join('')+'</i></a>';
   });
+  s+='<div class="num">After the course</div><a href="#further" '+(n==='further'?'aria-current="page"':'')+'><span>→</span>Go further</a>';
   el('nav').innerHTML=s;
   el('meter').textContent=total+' of 72 problems solved';
   el('bar').value=total;
@@ -93,11 +95,13 @@ function drawDemo(name,target){
   el(target+'-reset').onclick=()=>{stop();inputs.forEach((inp,i)=>inp.value=Array.isArray(fields[i][1])?fields[i][2]:fields[i][4]);update()};
   update();
 }
+// A new learner has opened no lesson and solved nothing yet.
+const fresh=()=>state.last===1&&!Object.keys(state.solved).length;
 function home(){
   el('page').setAttribute('data-group',0);
   el('page').innerHTML='<div class="cover"><div><div class="num">From Algebra I · 18 lessons</div><h1>Math for reading a model</h1><p class="lead">Start with two numbers. Work up to measuring how one part of a trained model changes its answer.</p></div>'+
     '<svg viewBox="0 0 216 196" aria-hidden="true"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#c6d8cf"/></pattern></defs><rect x="10" y="6" width="195" height="184" rx="10" fill="url(#grid)"/><path d="M15 160H201M40 184V12" stroke="#87a398" stroke-width="2"/><path d="M40 160L160 40L180 160Z" fill="#d1e9db" opacity=".65"/><path d="M40 160L160 40M143 40H160V57" stroke="#006a55" stroke-width="4" fill="none"/><path d="M40 160H180L168 148M180 160L168 172" stroke="#b8471a" stroke-width="4" fill="none"/><path d="M160 40L180 160" stroke="#496568" stroke-width="2" stroke-dasharray="5 6"/></svg></div>'+
-    '<div class="row"><a class="btn primary" href="'+lessonLink(state.last)+'">'+(state.last===1?'Start lesson 01':'Resume lesson '+pad(state.last))+'</a><a class="btn" href="first-experiment/first-experiment.html">Patch a head ↗</a></div>'+
+    '<div class="row"><a class="btn primary" href="'+(fresh()?'#intro':lessonLink(state.last))+'">'+(fresh()?'Start with 00 · What is an LLM?':state.last===1?'Start lesson 01':'Resume lesson '+pad(state.last))+'</a><a class="btn" href="first-experiment/first-experiment.html">Patch a head ↗</a></div>'+
     '<h2>Your first 25 minutes</h2><p>Take a sheet of paper. For two lists of equal length, multiply matching entries, then add the products. That is a dot product. This short exercise uses it to choose a winner.</p>'+
     '<ol><li><strong>5 minutes.</strong> Write down the state [3, 4]. The two scoring rows are [2, −1] and [1, 1].</li><li><strong>10 minutes.</strong> Score each row by hand. For the first, calculate 2 × 3 + (−1) × 4. Now set the second state entry to zero. Which row wins?</li><li><strong>10 minutes.</strong> Check with the sliders. Make up another pair of scores. Can you explain which part of the input changed the decision?</li></ol>'+
     '<section class="interactive" id="demo"></section>'+
@@ -106,7 +110,7 @@ function home(){
     '<h2>A schedule you can adjust</h2><p>Try three 35–45 minute sessions each week. Use the first two for one lesson each. In the third, close your notes, redo one problem from each and tackle the weekly check. Spend an extra session on matrix multiplication or projections whenever you need it.</p>'+
     '<table><thead><tr><th>Week</th><th>Lessons</th><th>Check without notes</th></tr></thead><tbody>'+
     ['Decode a weighted sum and its notation.','Explain why high cosine can hide a large change.','Multiply two matrices and verify the shape.','Change basis and remove one direction.','Compare an eigenvalue with a singular value.','Estimate one slope and make a loss smaller.','Trace a gradient and average paired effects.','Compare two output distributions.','Evaluate an ablation and limit the claim.'].map((s,i)=>'<tr><td>'+(i+1)+'</td><td><a href="#lesson-'+(2*i+1)+'">'+pad(2*i+1)+'</a> · <a href="#lesson-'+(2*i+2)+'">'+pad(2*i+2)+'</a></td><td>'+s+'</td></tr>').join('')+'</tbody></table>'+
-    '<h2>How to study</h2><p>Try each calculation before opening the hint. Aim to solve at least three of four without help and explain the last question. Revisit missed questions two days later. The reading links are optional. Start with the <a href="#readings">visual circuits article</a> alongside lesson 1.</p>'+
+    '<h2>How to study</h2><p>Try each calculation before opening the hint. Aim to solve at least three of four without help and explain the last question. Revisit missed questions two days later. The reading links are optional. Start with the <a href="#readings">visual circuits article</a> alongside lesson 1. When you finish, <a href="#further">go further</a> with books, videos, tools and current research.</p>'+
     '<div class="box"><h3>Course files</h3><p><a href="math/Workbook.html">Workbook</a> · <a href="math/Solutions.html">Worked solutions</a> · <a href="first-experiment/README.html">Four-week research plan</a> · <a href="case-study/README.html">Qwen case study</a></p><p class="small">The course and the workshop work offline. Online readings are optional. '+(storageOK?'Progress is saved in this browser when local file storage is available. Moving this file or clearing site data may reset it.':'Browser storage is unavailable. Progress lasts for this open page.')+'</p></div>';
   drawDemo('matrix','demo');
 }
@@ -114,6 +118,14 @@ function readPage(){
   el('page').setAttribute('data-group',0);
   el('page').innerHTML='<div class="num">Companion library · '+chapters.reduce((n,c)=>n+c.reads.length,0)+' entries</div><h1>Read with a question</h1><p class="lead">Begin with the pictures in Zoom In. Keep the glossary close. Come back to each later paper after its matching lesson.</p><p>All reading links open online. The prompts and lesson notes are available offline.</p>'+
     chapters.map((c,i)=>!c.reads.length?'':'<h2><a href="#lesson-'+(i+1)+'">'+pad(i+1)+' · '+esc(c.title)+'</a></h2>'+c.reads.map(item=>reading(item,true)).join('')).join('');
+}
+function furtherPage(){
+  el('page').setAttribute('data-group',0);
+  const sections=[...new Set(further.map(f=>f[0]))];
+  el('page').innerHTML='<div class="num">After the course · '+further.length+' picks</div><h1>Go further</h1><p class="lead">Books, videos, tools and current research for when you finish, or whenever one lesson makes you want more.</p>'+
+    '<p>Each pick says what it adds and gives one thing to try. The tag shows the kind of activity: <span class="kind">Read</span> <span class="kind">Watch</span> <span class="kind">Explore</span> <span class="kind">Build</span></p>'+
+    sections.map(g=>'<h2>'+esc(g)+'</h2><div class="further">'+further.filter(f=>f[0]===g).map(([,kind,title,author,url,focus,activity])=>
+      '<article class="pick"><span class="kind">'+esc(kind)+'</span><h3><a target="_blank" rel="noopener" href="'+esc(url)+'">'+esc(title)+' ↗</a></h3><p class="small">'+esc(author)+'</p><p>'+esc(focus)+'</p><p><strong>Try it.</strong> '+esc(activity)+'</p></article>').join('')+'</div>').join('');
 }
 function parseAnswer(s){
   const chunks=s.trim().replace(/[−–]/g,'-').replace(/^\[|\]$/g,'').split(/\s*[,;]\s*|\s+/);
@@ -137,16 +149,26 @@ function checkAnswer(input,expected){
   }))return '';
   return 'Try again. Check the signs and keep extra digits until the final step.';
 }
-function lesson(n){
-  const c=chapters[n-1];
-  state.last=n;save();
-  const html=c.body.map(s=>{
+function bodyHTML(lines){
+  return lines.map(s=>{
     if(s.startsWith('## '))return '<h2>'+esc(s.slice(3))+'</h2>';
     if(s.startsWith('= '))return '<div class="formula">'+esc(s.slice(2))+'</div>';
     if(s.startsWith('> '))return '<div class="tip">'+esc(s.slice(2))+'</div>';
     if(s.startsWith('@ '))return '<section class="interactive" id="demo"></section>';
     return '<p>'+esc(s)+'</p>';
   }).join('');
+}
+// Lesson 00 has no checked problems; it explains what the course is for.
+function intro(){
+  el('page').setAttribute('data-group',0);
+  el('page').innerHTML='<div class="num">Before you start · 00</div><h1>'+esc(introLesson.title)+'</h1><p class="lead">'+esc(introLesson.goal)+'</p>'+bodyHTML(introLesson.body)+
+    '<div class="end"><a href="#start">← Start here</a><a class="btn primary" href="#lesson-1">Lesson 01 →</a></div>';
+  drawDemo(introLesson.body.find(s=>s.startsWith('@ ')).slice(2),'demo');
+}
+function lesson(n){
+  const c=chapters[n-1];
+  state.last=n;save();
+  const html=bodyHTML(c.body);
   const rotate=n===9?'<section class="interactive"><div class="num">Explore further</div><h3>Rotate an input of length 2</h3><p>Start on the positive x-axis. Turn counterclockwise. Find where the two arrows line up. Compare the stretch a quarter turn later.</p><label>Angle in degrees<input id="angle" type="range" min="0" max="360" value="0"></label><button id="align">Next alignment →</button><div class="live" id="rotation" aria-live="polite"></div></section>':'';
   const problems=c.problems.map((p,i)=>{
     let id=n+'-'+i,done=state.solved[id];
@@ -159,12 +181,12 @@ function lesson(n){
   el('page').innerHTML=journey+'<div class="num">'+grouping+' · '+pad(n)+' of 18</div><h1>'+esc(c.title)+'</h1><p class="lead">'+esc(c.goal)+'</p>'+html+rotate+
     (n===6?'<p><a href="first-experiment/workshop.html">Build the lookup by hand →</a> Set the matrices before inspecting trained weights.</p>':'')+
     (n===12?'<p><a href="first-experiment/workshop.html#training">Follow 900 gradient updates →</a> Compare the loss and the number of correct answers.</p>':'')+
-    (n===18?'<p><a href="first-experiment/first-experiment.html">Open the attention experiment →</a></p>':'')+
+    (n===18?'<p><a href="first-experiment/first-experiment.html">Open the attention experiment →</a></p><p>Finished the course? <a href="#further">See where to go next →</a></p>':'')+
     '<h2>Check your work</h2><p class="small">Use decimals or fractions. Separate coordinates with commas. For approximate answers, give at least three decimal places. An opened solution does not add to your score.</p>'+problems+
     '<div class="box"><div class="num">Explain it</div><h3>'+esc(c.reflect)+'</h3><details><summary>Compare your explanation</summary><p>'+esc(c.explain)+'</p></details></div>'+
     (n===4?'<p><a href="case-study/layers.svg">See the actual layer comparison chart ↗</a></p>':'')+
     (c.reads.length?'<h2>Read alongside this lesson</h2>'+c.reads.map(item=>reading(item)).join(''):'')+
-    '<h2>Before you move on</h2><p>'+tasks[n-1]+'</p><div class="end"><a href="'+(n===1?'#start':lessonLink(n-1))+'">← '+(n===1?'Start here':'Previous lesson')+'</a><a class="btn primary" href="'+(n===18?'first-experiment/first-experiment.html':lessonLink(n+1))+'">'+(n===18?'Open the experiment ↗':'Lesson '+pad(n+1)+' →')+'</a></div>';
+    '<h2>Before you move on</h2><p>'+tasks[n-1]+'</p><div class="end"><a href="'+(n===1?'#intro':lessonLink(n-1))+'">← '+(n===1?'00 · What is an LLM?':'Previous lesson')+'</a><a class="btn primary" href="'+(n===18?'first-experiment/first-experiment.html':lessonLink(n+1))+'">'+(n===18?'Open the experiment ↗':'Lesson '+pad(n+1)+' →')+'</a></div>';
   if(n===9)setupSweep();
   drawDemo(c.body.find(s=>s.startsWith('@ ')).slice(2),'demo');
   c.problems.forEach((p,i)=>{
@@ -185,8 +207,8 @@ function closeMenu(){el('outline').classList.remove('open');el('menu').setAttrib
 function render(){
   const h=location.hash.slice(1),n=/^lesson-\d+$/.test(h)?Number(h.slice(7)):0;
   closeMenu();
-  navigation(h==='readings'?-1:n);
-  if(n>=1&&n<=chapters.length)lesson(n);else if(h==='readings')readPage();else home();
+  navigation(h==='readings'?-1:h==='intro'||h==='further'?h:n);
+  if(n>=1&&n<=chapters.length)lesson(n);else if(h==='readings')readPage();else if(h==='intro')intro();else if(h==='further')furtherPage();else home();
   el('page').focus({preventScroll:true});
   window.scrollTo(0,0);
   document.title=el('page').querySelector('h1').textContent+' · Mechinterp';

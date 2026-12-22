@@ -1,0 +1,32 @@
+What is an LLM?
+See what a language model does with your words, and why reading it takes math.
+## A machine that guesses the next word
+A large language model (LLM), such as Claude, ChatGPT or Qwen, does one thing over and over: given some text, it guesses what comes next. To write a reply, it guesses one piece, adds it to the text and guesses again.
+= "Paris is the capital of" → France 92% · the 3% · Europe 1% · …      (illustrative numbers)
+The model never sees letters or words. Every step is arithmetic on lists of numbers. That is why this is a math course: to understand what a model is doing, you have to be able to read its numbers.
+@ llm
+## Each step needs a piece of math
+Every step in the widget above is a calculation you will learn to do by hand on small examples.
+= Tokens          a lookup table, which is a function           lessons 1–2
+= Vectors         arrows, lengths, directions, dot products     lessons 3–4, 7
+= Layers          matrices that mix and transform vectors       lessons 5–6, 8–10
+= Scores          one dot product per word in the vocabulary    lessons 4–5
+= Probabilities   softmax, logs and comparing distributions     lessons 14–16
+## Where do the numbers come from?
+Nobody types in the numbers. A model starts with billions of random ones, called weights. It practises guessing the next word on a huge amount of text. After each guess, every weight is nudged slightly in the direction that would have made the right answer more likely. Repeat this billions of times and good predictions emerge.
+That nudging is gradient descent, the subject of lessons 11–13. In the workshop you can watch it happen to a model with only 16 weights.
+## Why open the box?
+Because nobody wrote the rules, nobody knows them in advance. A model can give the right answer for a wrong reason, or rely on something we would not trust. Mechanistic interpretability looks inside to find out how an answer was actually produced.
+Looking is not enough, because many internal numbers move together. The real test is an experiment: change one internal number, keep everything else the same, and measure whether the answer changes. That is what "measure how one part of a trained model changes its answer" means. In lesson 18 you will do exactly this on a small trained model.
+## What is the field of mechanistic interpretability?
+It is a young research field, mostly from the last five years, that tries to reverse-engineer trained neural networks into steps a person can follow. It is like taking apart a compiled program to recover its source code. "Mechanistic" means it explains how the network computes an answer, not only which parts of the input mattered.
+Its main ideas are features, circuits and superposition. A feature is something the network represents, such as "this text is French" or "this number is a seat count". A feature is usually a direction in a vector of internal numbers, which is why vectors and projections come first in this course. A circuit is a group of components working together on a task, such as heads that copy a name from earlier in the text. Superposition means a network can pack more features than it has dimensions, so a single internal number often means several things at once.
+Its main methods are probes, which read a feature out of the internal numbers; patching and ablation, which replace or remove one internal value and measure the effect; sparse autoencoders, which split internal vectors into many simpler features; and attribution graphs, which trace a path from input to answer. Lessons 13 and 16–18 introduce these. The Go further page lists the key papers.
+People work on it because these models are now used for real decisions. Knowing how a model reaches an answer helps detect unsafe or deceptive behaviour, fix errors and decide when to trust it. It is also simply good science: a working network is a new kind of object to understand. Research groups at Anthropic, Google DeepMind and OpenAI work on it, along with universities and many independent researchers. Some of them started exactly where this course starts.
+> Think of a calculator you did not build. Pressing its buttons tells you what it does. Opening it and testing one wire at a time tells you how. Lessons 1–17 give you the tools to read the wires. Lesson 18 is your first test.
+## How the course is laid out
+= Lessons 1–2     algebra bridge     functions, sums, powers and logs
+= Lessons 3–10    linear algebra     the model's numbers are vectors and matrices
+= Lessons 11–13   calculus           how training sets the numbers, and how to trace an effect
+= Lessons 14–17   probability        turning scores into chances, comparing runs, testing fairly
+= Lesson 18       the experiment     change one part and measure the answer
