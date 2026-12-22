@@ -21,19 +21,19 @@ Use the [recorded values](layers.csv) and the chart. Each hidden state is a vect
 ![Similarity of the final token states across chunk sizes](layers.svg)
 
 1. After lesson 3, inspect the column named across_split_relative_l2. Which measurements hold the input grouping fixed and change only the library?
-2. After lesson 4, compare the two final cosine values. What does a value near 1 tell you about direction? What does it leave unknown?
+2. After lesson 4, compare `matched_cosine` and `original_cosine` at layer 39, the ends of the two curves in the chart. What does a value near 1 tell you about direction? What does it leave unknown?
 3. After lesson 16, decide whether the three rows of the table above let you calculate the exact full-vocabulary KL divergence.
-4. After lesson 17, explain why one successful long run in Swift cannot establish that it is more reliable than Ollama.
+4. After lesson 17, explain why one correct answer from each runtime cannot show that one runtime is more reliable than the other.
 
 ## Check your reasoning
 
-The two across columns for each grouping compare libraries. For the split suffix the recorded arrays matched exactly in all layers. The nine-together comparison already differs at layer 0. This bounds where the divergence starts but does not identify a particular kernel. The last cosine values are approximately 0.9944 and 0.1702. A high value alone does not guarantee equal magnitudes or equal output scores.
+The two across columns for each grouping compare libraries. For eight then one, the recorded arrays matched exactly in all layers. The nine-together comparison already differs at layer 0. This bounds where the divergence starts but does not identify a particular kernel. The last cosine values are approximately 0.9944 and 0.1702. A high value alone does not guarantee equal magnitudes or equal output scores.
 
-Only one token probability is shown for each trial. You can calculate a binary divergence by grouping all other tokens together, but the probabilities within that group are missing. The full-vocabulary divergence remains unknown. The earlier comparison involved different cache states and sampling controls. A single correct sample is compatible with both systems having the same underlying success rate.
+The table shows one token probability per trial (the JSON files add the top five). You can calculate a binary divergence by grouping all other tokens together, but the probabilities within that group are missing. The full-vocabulary divergence remains unknown. A single correct answer is compatible with both systems having the same underlying success rate. Comparing reliability needs many independent trials on each system and a test chosen before looking.
 
 ## Where the numbers come from
 
-The measurements were taken on 21 December 2026 (UTC) by a Codex agent session driving a custom Swift probe against a local Qwen 4 checkpoint. The full record, build notes and replay steps are in `~/projects/oi-local/qwen/benchmarks/analysis_v1/swift_probe/` (see RESULTS.md there).
+The measurements were taken on 21 December 2026 (UTC) by a Codex agent session driving a custom Swift probe against a local Qwen 4 checkpoint. The full record, build notes and replay steps are kept in the author's local probe project (`oi-local/qwen/benchmarks/analysis_v1/swift_probe/`), which is not part of this course.
 
 | Item | Value |
 |---|---|
@@ -45,11 +45,11 @@ The measurements were taken on 21 December 2026 (UTC) by a Codex agent session d
 | Borrowed shaders | `mlx_metal_v4/mlx.metallib` bundled with Ollama 0.40.21 |
 | Machine | Apple Silicon Mac with 48 GiB unified memory |
 
-Files in [data](data):
+Files in the `data` folder:
 
 - [fixed-suffix.json](data/fixed-suffix.json) holds the borrowed-shader column of the table. Step 4 is one at a time, step 7 is nine together and step 8 is eight then one. The field `two` is the probability of the digit 2.
 - [fixed-matched.json](data/fixed-matched.json) holds the matched-shader column in the same step order.
 - [fixed-trace-original.json](data/fixed-trace-original.json) and [fixed-trace-matched.json](data/fixed-trace-matched.json) are the repeat runs with layer tracing.
 - [compare_layers.py](data/compare_layers.py) produced [layers.csv](layers.csv) from the traced arrays. The arrays themselves were temporary and are not kept.
 
-What was checked on 22 December 2026. `layers.csv` and `layers.svg` here are byte-identical to the originals in the probe folder. The six table values match the JSON files. In the agent transcript, each table value appears in the probe's own output before the agent saved a reformatted copy of that output to a file, and `layers.csv` is the direct output of the comparison script. The probe folder's offline tests pass (6 of 6). The measurements were not re-run for this check, and the 35 GB of weights were not re-hashed.
+**Checked on 22 December 2026.** `layers.csv` and `layers.svg` here are byte-identical to the originals in the probe folder. The six table values match the JSON files. In the agent transcript, each table value appears in the probe's own output before the agent saved a reformatted copy of that output to a file, and `layers.csv` is the direct output of the comparison script. The probe folder's offline tests pass (6 of 6). The measurements were not re-run for this check, and the 35 GB of weights were not re-hashed.

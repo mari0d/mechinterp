@@ -97,7 +97,7 @@ function mode(){
   byId('title').textContent=training?'Watch the weights change':'Build a model by hand';
   byId('weightTitle').textContent=training?'Learned weights':'Your 16 weights';
   byId('key').textContent=(training?'Shown to three decimals. ':'Enter numbers from −5 to 5. ')+
-    'Blue cells are negative, orange cells positive. Darker means larger magnitude.';
+    'Blue shading means negative, orange shading positive. Darker means larger magnitude.';
   byId('weightHelp').textContent=training?'Follow one weight from step 0 to 80. Which column does each head favor by magnitude?':'Your design stays in this tab while you switch modes. A blank counts as zero. Values outside the range are capped.';
   byId('reflection').textContent=training?'Compare steps 80 and 900. Both give 64 correct answers. The later model assigns higher confidence on average. Look for a negative read weight paired with a negative output weight. What happens when the two signs multiply?':'Try a table where the rooms disagree on both columns. Then choose one where they agree on only one column. Which error can an average of the two rooms hide?';
   const link=byId('continue');

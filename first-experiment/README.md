@@ -15,8 +15,8 @@ The model reads a tiny table. Blue has 20 seats and Red has 40. You ask for Blue
 1. At seed 2, choose which head to patch based only on the attention percentages. Record your prediction.
 2. Patch each head separately. Compare both the answer and the change in the signed score. A component can matter even when the final answer stays the same.
 3. Try both patches together. The model combines only two numbers at this point, so the result should match the second run. This checks the implementation.
-4. Keep the seed and switch to classroom capacity. Then switch to seed 5. Revise the narrowest claim that explains the observations.
-5. Check the calculation under the expandable section. Follow the numbers in [train.py](train.py) from attention to the final score.
+4. Keep the seed and switch to classroom capacity. Then switch to seed 5. Write the narrowest claim that explains all these observations.
+5. Check the calculation under “How the calculation works”. Follow the numbers in [train.py](train.py) from attention to the final score.
 
 **A check after trying it** — at seed 2, head 2 assigns about 90% attention to Blue and head 1 about 87%. Patching head 1 alone flips the theatre answer. Head 2 alone leaves it at 20. Both heads read mostly from the same room. They transmit different combinations of the columns. The answer also depends on how the output layer weights each head.
 
@@ -42,7 +42,7 @@ Read [Zhang and Nanda on patching methods](https://arxiv.org/abs/2309.16042) and
 
 ## Week 4 · Investigate a small question of your own
 
-A natural next project is **which components help a small language model match a room name to the correct value?** Use a model supported by your tutorial and keep the experiment separate from the large Qwen runtime.
+A natural next project is **which components help a small language model match a room name to the correct value?** Use a small model supported by your tutorial, not the large Qwen 4 model from the case study.
 
 - Generate paired prompts that differ in exactly one value. Verify how the tokenizer splits each candidate. For multi-token answers compare full answer log probabilities, or explicitly limit your claim to a single distinguishing token.
 - First establish that the model reliably solves the baseline. Balance order, target, value and distractor. Set aside a new prompt template and fresh names for confirmation.
@@ -50,7 +50,7 @@ A natural next project is **which components help a small language model match a
 - Scan layers and positions on the exploratory set. Select one small region and test it unchanged on the held-out set. Try the reverse direction and a no-change patch.
 - Publish a short notebook with the data generator, expected outcomes, measured effects, one alternative explanation and an observation that would change your mind. A failed replication is useful if the controls are clear.
 
-For software behavior, first test whether the same input gives comparable scores when processed in different ways. In the [Swift runtime experiment](../case-study/README.md), changing only a shader library changed the answer. That is a runtime diagnostic. A claim about learned behavior needs a stable runtime before intervening on internal activations.
+Before studying a model's internals, first test whether the same input gives comparable scores when processed in different ways. In the [Swift runtime experiment](../case-study/README.md), changing only a shader library changed the answer. That is a runtime diagnostic. A claim about learned behavior needs a stable runtime before intervening on internal activations.
 
 ## Rebuild and verify
 

@@ -102,6 +102,50 @@ main{padding-top:29px}
 @keyframes reveal{from{opacity:0}}
 @keyframes draw{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){.wiring .now,.wiring .now .flow{animation:none;stroke-dasharray:none}.wiring .dot{display:none}}
+/* Colour by part of the course. reader.js sets data-group on the page, the sidebar and the journey strip. */
+:root{--accent:var(--brand);--tint:#d8ebe3}
+[data-group="1"]{--accent:#ad4a1f;--tint:#f8e7dc}
+[data-group="2"]{--accent:#006a55;--tint:#d8ebe3}
+[data-group="3"]{--accent:#84477c;--tint:#f2e4f0}
+[data-group="4"]{--accent:#3d57a0;--tint:#e1e8f7}
+[data-group="5"]{--accent:#8a5a00;--tint:#f6ead1}
+body{background:var(--paper) radial-gradient(#e4e2d5 1px,transparent 1.2px) 0 0/22px 22px}
+header{background:linear-gradient(100deg,#133c39 0%,#164a45 60%,#1b544c 100%);box-shadow:0 1px 0 #0d2b29,0 6px 18px -10px #0d2b2999}
+main .num,nav .num{color:var(--accent)}
+nav a{align-items:baseline;transition:background .15s,color .15s}
+nav a[aria-current]{background:var(--tint);color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.dots{margin-left:auto;display:flex;gap:3px;align-self:center;padding-left:6px}
+.dots b{width:6px;height:6px;border-radius:50%;background:#d3ddd8;transition:background .3s,transform .3s}
+.dots b.on{background:var(--accent)}
+.journey{display:flex;gap:4px;margin:0 0 26px}
+.journey a{flex:1;height:9px;border-radius:5px;position:relative;background:color-mix(in srgb,var(--accent) 16%,#fff);transition:transform .15s,background .2s}
+.journey a::before{content:"";position:absolute;inset:-8px 0}
+.journey a.some{background:color-mix(in srgb,var(--accent) 50%,#fff)}
+.journey a.done{background:var(--accent)}
+.journey a.here{background:var(--accent);outline:2px solid var(--ink);outline-offset:2px}
+.journey a:hover{transform:scaleY(1.7)}
+.journey span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+main h2::before{content:"";display:inline-block;width:.42em;height:.42em;border-radius:2px;background:var(--accent);margin-right:.5em;vertical-align:.14em;transform:rotate(45deg)}
+.formula{border-left-color:var(--accent)}
+.interactive{border-top-color:var(--accent);box-shadow:0 1px 2px #1233370a,0 14px 34px -18px #12333740}
+.interactive .num{display:inline-flex;align-items:center;gap:7px}
+.interactive .spread>.num::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--tint);animation:pulse 2.4s ease-in-out infinite}
+.box,.problem,details.reading{box-shadow:0 1px 2px #1233370a}
+.problem.done{border-left-color:var(--accent);background:linear-gradient(90deg,var(--tint),#fff 40%)}
+.readout{background:var(--tint)}
+.cover svg path{stroke-dasharray:420;stroke-dashoffset:420;animation:draw 1.4s ease forwards}
+.cover svg path:nth-of-type(3){animation-delay:.35s}.cover svg path:nth-of-type(4){animation-delay:.8s}.cover svg path:nth-of-type(5){animation-delay:1.2s}
+.cover svg path[fill]:not([fill=none]){stroke-dasharray:none;animation:reveal 1.2s ease .9s both}
+button,.btn{transition:background .15s,border-color .15s,transform .1s}
+button:active,.btn:active{transform:translateY(1px)}
+@keyframes pulse{50%{box-shadow:0 0 0 7px transparent}}
+@media (prefers-reduced-motion:reduce){.cover svg path{animation:none;stroke-dasharray:none}.interactive .spread>.num::before{animation:none}}
+@media print{.journey,.dots{display:none}body{background:white}}
+.cover svg pattern path{animation:none;stroke-dasharray:none}
+.shell{grid-template-columns:292px minmax(0,1fr)}
+.dots{gap:2px}.dots b{width:5px;height:5px}
+.cover svg path[stroke-dasharray]{stroke-dasharray:5 6;stroke-dashoffset:0;animation:reveal .6s ease 1.2s both}
+.primary.small{color:#fff}
 
 main{overflow-wrap:anywhere} img{width:100%} pre{overflow:auto}
 h2{scroll-margin-top:75px} blockquote{margin:1em 0;padding:1em;border-left:3px solid var(--brand);background:var(--mint)}
@@ -118,8 +162,8 @@ h2{scroll-margin-top:75px} blockquote{margin:1em 0;padding:1em;border-left:3px s
 <li>At seed 2, choose which head to patch based only on the attention percentages. Record your prediction.</li>
 <li>Patch each head separately. Compare both the answer and the change in the signed score. A component can matter even when the final answer stays the same.</li>
 <li>Try both patches together. The model combines only two numbers at this point, so the result should match the second run. This checks the implementation.</li>
-<li>Keep the seed and switch to classroom capacity. Then switch to seed 5. Revise the narrowest claim that explains the observations.</li>
-<li>Check the calculation under the expandable section. Follow the numbers in <a href="train.py">train.py</a> from attention to the final score.</li>
+<li>Keep the seed and switch to classroom capacity. Then switch to seed 5. Write the narrowest claim that explains all these observations.</li>
+<li>Check the calculation under “How the calculation works”. Follow the numbers in <a href="train.py">train.py</a> from attention to the final score.</li>
 </ol>
 <p><strong>A check after trying it</strong> — at seed 2, head 2 assigns about 90% attention to Blue and head 1 about 87%. Patching head 1 alone flips the theatre answer. Head 2 alone leaves it at 20. Both heads read mostly from the same room. They transmit different combinations of the columns. The answer also depends on how the output layer weights each head.</p>
 <p>The toy is a trained attention network with 16 learned numbers, structured inputs and one output score per layout. Row keys are room identities. Attention depends on the query room. Each head mixes the two capacity columns into one scalar for the output layer. This deliberately simple architecture makes it possible to check every step. It has no tokenizer, language training or long-context memory. The default example was chosen to make the distinction easy to see. The six seeds and exhaustive 16-table sweep show how far that example generalizes within the toy.</p>
@@ -133,7 +177,7 @@ h2{scroll-margin-top:75px} blockquote{margin:1em 0;padding:1em;border-left:3px s
 <p>Try the <a href="https://learn.arena.education/chapter1_transformer_interp/21_ioi/">indirect object identification exercises</a> alongside <a href="https://arxiv.org/abs/2211.00593">Wang and colleagues’ GPT-2 Small paper</a>. Reproduce one result about a head that helps the model pick a name. Measure the score of the right name minus that of the alternative, before and after patching. Keep names and token positions aligned. Include a same-run patch, unrelated positions and other heads.</p>
 <p>Read <a href="https://arxiv.org/abs/2309.16042">Zhang and Nanda on patching methods</a> and <a href="https://arxiv.org/abs/2404.15255">Heimersheim and Nanda on interpreting interventions</a>. Try changing the control prompt. Write down whether your conclusion survives.</p>
 <h2>Week 4 · Investigate a small question of your own</h2>
-<p>A natural next project is <strong>which components help a small language model match a room name to the correct value?</strong> Use a model supported by your tutorial and keep the experiment separate from the large Qwen runtime.</p>
+<p>A natural next project is <strong>which components help a small language model match a room name to the correct value?</strong> Use a small model supported by your tutorial, not the large Qwen 4 model from the case study.</p>
 <ul>
 <li>Generate paired prompts that differ in exactly one value. Verify how the tokenizer splits each candidate. For multi-token answers compare full answer log probabilities, or explicitly limit your claim to a single distinguishing token.</li>
 <li>First establish that the model reliably solves the baseline. Balance order, target, value and distractor. Set aside a new prompt template and fresh names for confirmation.</li>
@@ -141,7 +185,7 @@ h2{scroll-margin-top:75px} blockquote{margin:1em 0;padding:1em;border-left:3px s
 <li>Scan layers and positions on the exploratory set. Select one small region and test it unchanged on the held-out set. Try the reverse direction and a no-change patch.</li>
 <li>Publish a short notebook with the data generator, expected outcomes, measured effects, one alternative explanation and an observation that would change your mind. A failed replication is useful if the controls are clear.</li>
 </ul>
-<p>For software behavior, first test whether the same input gives comparable scores when processed in different ways. In the <a href="../case-study/README.html">Swift runtime experiment</a>, changing only a shader library changed the answer. That is a runtime diagnostic. A claim about learned behavior needs a stable runtime before intervening on internal activations.</p>
+<p>Before studying a model's internals, first test whether the same input gives comparable scores when processed in different ways. In the <a href="../case-study/README.html">Swift runtime experiment</a>, changing only a shader library changed the answer. That is a runtime diagnostic. A claim about learned behavior needs a stable runtime before intervening on internal activations.</p>
 <h2>Rebuild and verify</h2>
 <p>The HTML contains the learned parameters and runs the forward pass locally. The build uses Python with NumPy. Tests also call Node.js to compare the page’s calculations to the Python network. No external data is needed.</p>
 <pre><code class="language-sh">python3 -B train.py

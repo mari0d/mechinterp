@@ -32,6 +32,8 @@ try{
   localStorage.setItem(key,JSON.stringify(state));
 }catch(e){storageOK=false}
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){storageOK=false}}
+// Each part of the course has its own colour (styles.css, data-group 1–5).
+const groupOf=n=>Object.keys(groups).filter(k=>+k<=n).length;
 function lessonCount(n){return [0,1,2,3].filter(i=>state.solved[n+'-'+i]).length}
 function navigation(n){
   let s='<a href="#start" '+(!n?'aria-current="page"':'')+'>Start here</a>';
@@ -39,8 +41,9 @@ function navigation(n){
   chapters.forEach((c,i)=>{
     let j=i+1,done=lessonCount(j);
     total+=done;
-    if(groups[j])s+='<div class="num">'+groups[j]+'</div>';
-    s+='<a href="'+lessonLink(j)+'" '+(n===j?'aria-current="page"':'')+'><span>'+pad(j)+'</span>'+navNames[i]+(done===4?' ✓':'')+'</a>';
+    if(groups[j])s+='<div class="num" data-group="'+groupOf(j)+'">'+groups[j]+'</div>';
+    s+='<a href="'+lessonLink(j)+'" data-group="'+groupOf(j)+'" '+(n===j?'aria-current="page"':'')+'><span>'+pad(j)+'</span>'+navNames[i]+
+      '<i class="dots" title="'+done+' of 4 solved">'+[0,1,2,3].map(k=>'<b'+(k<done?' class="on"':'')+'></b>').join('')+'</i></a>';
   });
   el('nav').innerHTML=s;
   el('meter').textContent=total+' of 72 problems solved';
@@ -91,6 +94,7 @@ function drawDemo(name,target){
   update();
 }
 function home(){
+  el('page').setAttribute('data-group',0);
   el('page').innerHTML='<div class="cover"><div><div class="num">From Algebra I · 18 lessons</div><h1>Math for reading a model</h1><p class="lead">Start with two numbers. Work up to measuring how one part of a trained model changes its answer.</p></div>'+
     '<svg viewBox="0 0 216 196" aria-hidden="true"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#c6d8cf"/></pattern></defs><rect x="10" y="6" width="195" height="184" rx="10" fill="url(#grid)"/><path d="M15 160H201M40 184V12" stroke="#87a398" stroke-width="2"/><path d="M40 160L160 40L180 160Z" fill="#d1e9db" opacity=".65"/><path d="M40 160L160 40M143 40H160V57" stroke="#006a55" stroke-width="4" fill="none"/><path d="M40 160H180L168 148M180 160L168 172" stroke="#b8471a" stroke-width="4" fill="none"/><path d="M160 40L180 160" stroke="#496568" stroke-width="2" stroke-dasharray="5 6"/></svg></div>'+
     '<div class="row"><a class="btn primary" href="'+lessonLink(state.last)+'">'+(state.last===1?'Start lesson 01':'Resume lesson '+pad(state.last))+'</a><a class="btn" href="first-experiment/first-experiment.html">Patch a head ↗</a></div>'+
@@ -107,6 +111,7 @@ function home(){
   drawDemo('matrix','demo');
 }
 function readPage(){
+  el('page').setAttribute('data-group',0);
   el('page').innerHTML='<div class="num">Companion library · '+chapters.reduce((n,c)=>n+c.reads.length,0)+' entries</div><h1>Read with a question</h1><p class="lead">Begin with the pictures in Zoom In. Keep the glossary close. Come back to each later paper after its matching lesson.</p><p>All reading links open online. The prompts and lesson notes are available offline.</p>'+
     chapters.map((c,i)=>!c.reads.length?'':'<h2><a href="#lesson-'+(i+1)+'">'+pad(i+1)+' · '+esc(c.title)+'</a></h2>'+c.reads.map(item=>reading(item,true)).join('')).join('');
 }
@@ -149,7 +154,9 @@ function lesson(n){
        '<details><summary>Hint</summary><p>'+esc(p.hint)+'</p></details><details><summary>Worked solution</summary><p>'+esc(p.answer)+'</p></details></form>';
   }).join('');
   let grouping=Object.entries(groups).filter(g=>+g[0]<=n).pop()[1];
-  el('page').innerHTML='<div class="num">'+grouping+' · '+pad(n)+' of 18</div><h1>'+esc(c.title)+'</h1><p class="lead">'+esc(c.goal)+'</p>'+html+rotate+
+  const journey='<div class="journey" role="navigation" aria-label="All lessons">'+chapters.map((_,i)=>'<a href="'+lessonLink(i+1)+'" data-group="'+groupOf(i+1)+'" title="'+pad(i+1)+' · '+esc(navNames[i])+'" class="'+(i+1===n?'here':lessonCount(i+1)===4?'done':lessonCount(i+1)?'some':'')+'"><span>'+pad(i+1)+'</span></a>').join('')+'</div>';
+  el('page').setAttribute('data-group',groupOf(n));
+  el('page').innerHTML=journey+'<div class="num">'+grouping+' · '+pad(n)+' of 18</div><h1>'+esc(c.title)+'</h1><p class="lead">'+esc(c.goal)+'</p>'+html+rotate+
     (n===6?'<p><a href="first-experiment/workshop.html">Build the lookup by hand →</a> Set the matrices before inspecting trained weights.</p>':'')+
     (n===12?'<p><a href="first-experiment/workshop.html#training">Follow 900 gradient updates →</a> Compare the loss and the number of correct answers.</p>':'')+
     (n===18?'<p><a href="first-experiment/first-experiment.html">Open the attention experiment →</a></p>':'')+

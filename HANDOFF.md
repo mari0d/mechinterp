@@ -40,7 +40,7 @@ Rebuild in that order, because the reader embeds the experiment's weights. To lo
 1. ~~**Rebuilds are not byte-stable.**~~ Fixed: exports are rounded to nine significant digits. See `CHANGES.md`.
 2. ~~**No repeatable drag test.**~~ Fixed: `math/test_browser.js` (driver in `math/chrome.js`).
 3. ~~**HTML companions can drift.**~~ Fixed: `./check.sh --clean` in CI fails on any stale generated file.
-4. **Prose not proofread.** The new workshop text and the four generated companion pages were not read line by line.
+4. ~~**Prose not proofread.**~~ Done; see `CHANGES.md`.
 5. **Case study measurements were not re-run.** They were checked against saved files and the agent transcript only. See the provenance section in `case-study/README.md`.
 
 ## Rules worth keeping

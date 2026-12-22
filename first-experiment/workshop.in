@@ -35,7 +35,7 @@ button:disabled{opacity:.5;cursor:default}
 <p class="lead">Can you answer all 64 questions using just 16 numbers? Give each head a job. Try to read the right room first, then separate classroom and theatre.</p>
 <p>The model reads 20 as −1 and 40 as +1. A negative score picks 20 and a positive score picks 40. A tie counts as a miss. Start with one table. The check below also tries every other possible table.</p>
 <details><summary>Need a starting point?</summary>
-<ol><li>For both heads, give the requested room a higher score than its neighbor. Try 1 for a match and 0 otherwise. A softmax turns these scores into attention shares.</li>
+<ol><li>For both heads, give the requested room a higher score than the other room. Try 1 for a match and 0 otherwise. A softmax turns these scores into attention shares.</li>
 <li>Let head 1 pass only classroom and head 2 pass only theatre. Use 1 to keep a column and 0 to ignore it.</li>
 <li>Send each head to its own output column with the same pattern. Once this works, swap the heads in both places. Why does the answer stay the same?</li></ol>
 <button id="solution">Show one working design</button></details>
