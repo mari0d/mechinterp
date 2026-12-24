@@ -4,7 +4,7 @@ Open [Start here](START-HERE.html) in your browser, or use the online copy at ht
 
 **For today, take 25 minutes.** Use the first exercise on the home page. Multiply the two scoring rows by the same input on paper. Before you move the second slider to zero, predict which row will win. Explain the change in one sentence. Come back to lesson 1 if the signs or fractions are confusing.
 
-New to language models? Start with **lesson 00, What is an LLM?** It follows one prediction from text to probabilities, shows which lessons' math each step needs, and explains what the field of mechanistic interpretability does. When you finish, the **Go further** page lists books, videos, tools and current research.
+New to language models? Start with **lesson 00, What is an LLM?** It follows one prediction from text to probabilities, shows which lessons' math each step needs, and explains what the field of mechanistic interpretability does. When you finish, the **Go further** page lists books, videos, tools and current research. A side tutorial, [Speculative decoding](speculative/index.html), shows how a big model can write faster without changing what it writes.
 
 ## Choose your pace
 

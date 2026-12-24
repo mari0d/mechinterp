@@ -182,6 +182,16 @@ Use this as a project menu. Start with an A-rated problem, check for later work,
 
 For after the course, or to go deeper into any part of it.
 
+## Side tutorials
+
+### Explore · [Speculative decoding](speculative/index.html)
+
+This course · side tutorial
+
+How a big model writes faster without changing what it writes: a small model drafts, the big one checks in bulk. It uses the probability from lessons 14–15 and connects to lesson 00's section on determinism.
+
+**Try it.** Step through one round, then make the draft as wrong as you like and watch the output stay the same.
+
 ## Deepen the math
 
 ### Read · [Mathematics for Machine Learning](https://mml-book.github.io/)

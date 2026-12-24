@@ -1,0 +1,41 @@
+Speculative decoding
+Make a big model write faster without changing what it writes.
+## Why writing is slow
+A language model writes one token at a time (see lesson 00 of the course). Each new token needs a full pass through the model, and each pass has to read every weight from memory. For a large model that is tens of gigabytes per token. The chip can do arithmetic far faster than it can fetch those weights, so most of its arithmetic units sit idle, waiting on memory.
+Here is the useful fact. Checking several tokens in one pass costs about the same as producing one, because the weights are read once and reused for every position. This is how a model reads your whole prompt in one go.
+= writing 100 tokens: 100 passes over every weight      checking 5 tokens: 1 pass
+## Guess cheaply, check in bulk
+Speculative decoding uses that fact. A small, fast draft model guesses the next few tokens, say four. The big target model then runs once over all four positions and computes its own probabilities at each one. Drafted tokens that the target agrees with are kept, up to the first disagreement. At that point the target's own choice is used instead, and the rest of the draft is thrown away.
+Every round therefore produces at least one token the big model stands behind, and up to five: the four drafted ones plus one more from the target's final position. The two models must share a tokenizer, the table that turns text into token IDs, so their guesses can be compared position by position.
+% speculation
+@ specRound
+## Agreeing without changing the answer
+With greedy decoding the rule is simple: keep a drafted token if it is also the target's top choice. With sampling, the target would not always pick its top choice either, so "agree" has to mean something subtler. Write q for the draft's probability of a token and p for the target's.
+= keep the drafted token x with probability min(1, p(x) / q(x))
+= if it is rejected, sample instead from the leftover r(x), proportional to max(0, p(x) − q(x))
+If the draft was underconfident (q below p), the token is always kept. If it was overconfident, the token is kept only part of the time. The leftover distribution fills exactly the gap the draft missed. Add the two routes together and every token comes out with probability exactly p, the same distribution the big model alone would give. This trick is called rejection sampling. It uses only the probability rules from lessons 14–15.
+= P(output x) = q(x) × min(1, p(x)/q(x)) + P(reject) × r(x) = min(p(x), q(x)) + max(0, p(x) − q(x)) = p(x)
+@ specProof
+## How much faster?
+Call α the acceptance rate: the chance that a drafted token is kept. For sampling it is the overlap between the two distributions, the sum of min(p, q). A drafted token only counts if every token before it was kept too, so the chances multiply. With k drafted tokens, the expected number of tokens per round is a geometric sum (lesson 2):
+= tokens per round = 1 + α + α² + … + αᵏ = (1 − αᵏ⁺¹) / (1 − α)
+Each round costs one target pass plus k draft passes, and a draft pass costs a fraction c of a target pass.
+= speedup ≈ (1 − αᵏ⁺¹) / ((1 − α)(1 + c·k))
+= α = 0.8, k = 4, c = 0.05:   tokens per round = (1 − 0.8⁵) / 0.2 ≈ 3.36   speedup ≈ 3.36 / 1.2 ≈ 2.8×
+Longer drafts pay off only while the draft keeps being right. Predictable text, such as code, boilerplate or a quoted passage, gets long accepted runs. Creative text gets short ones.
+@ specTimeline
+## Where the guesses come from
+The idea was published independently by Leviathan and colleagues at Google and by Chen and colleagues at DeepMind, within months of each other in 2022–23. Their draft was a smaller model from the same family. Later methods find cheaper guessers. Medusa adds a few extra prediction heads to the big model itself. EAGLE predicts from the big model's internal features instead of from tokens. Prompt lookup decoding needs no model at all: it copies a matching run of tokens from the prompt, which works well when editing code or summarising, because the output repeats the input. SpecInfer checks a whole tree of alternative guesses in one pass.
+## The same answer, in theory
+The acceptance rule is exact mathematics, so the output distribution is unchanged. The arithmetic is not quite unchanged, though. The target now processes several positions in one pass instead of one at a time, so it adds numbers in a different order and rounds differently (lesson 00, "Same input, same answer?"). Usually the difference is invisible. At a near-tie between two tokens it can flip a choice, and the text diverges from there.
+The course's Qwen case study has exactly this shape: the final nine tokens were processed together or one at a time. With correct GPU kernels the probability of the right answer moved only from 99.9904% to 99.9857%. With a mismatched shader library it collapsed to under 0.001%. To test a speculative setup, compare greedy outputs with speculation on and off, and expect rare divergences at near-ties, not systematic ones.
+% noise
+## In practice: Tern
+Tern is a local inference server by this course's author for one Qwen 4 checkpoint on Apple silicon (github.com/mari0d/tern). It uses the multi-token-prediction head that ships with the model as its draft. The head proposes one token (k = 1), and the main model verifies two positions in one pass: the last accepted token and the proposal.
+= drafts accepted: 173 of 210 (82%) to 182 of 200 (91%)      time per token: 23.7 ms → 16.3 ms at 8K tokens of context, about 31% less
+Plug those into the formula: with k = 1 a round yields 1 + α ≈ 1.8 tokens, but it costs about 1.25 plain steps, because the two-position check plus the draft head is not quite free. 1.8 / 1.25 ≈ 1.45 times as many tokens per second, which matches the measured 23.7 / 16.3.
+Tern's real lesson is about exactness. Its goal was strict: in greedy mode, drafting must give exactly the same scores and tokens as ordinary decoding. At first it did not. On a 682-token coding prompt, token 164 came out as " drain" instead of " yield", an exact tie under ordinary decoding. The cause was the GPU library choosing different kernels for a two-row product than for a one-row product, which sum in a different order. It took three patches to make the verification pass sum each row exactly as a single-row step does. After them, every traced score vector matched ordinary decoding, up to the model's full 262,144-token window.
+> When speculation changes your output, suspect the arithmetic before the acceptance rule. Find the first position where the scores differ, then the first layer, then the first operation, exactly as you would bisect a regression.
+## A side channel
+Speculation makes speed depend on content. Predictable text is accepted in long runs and arrives in bursts; surprising text trickles out one token per round. Anyone who can see the burst sizes, for example from packet sizes on the network, learns how predictable each part of the output was. In 2024, Wei and colleagues at the University of Toronto reported that an observer watching per-round token counts could fingerprint queries and recover private inputs with over 90% accuracy across three speculative decoding methods. Padding packets and grouping tokens from several rounds reduced the leak, at a large cost in bandwidth.
+It is the same pattern as speculative execution in CPUs: an optimisation whose timing depends on the data it works on.

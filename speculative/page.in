@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speculative decoding · Mechinterp</title>
+<style>{{STYLES}}
+.solo{max-width:920px}
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="../START-HERE.html" aria-label="Course home"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 27H29M5 29V3M5 27L23 6M17 6H23V12" stroke="currentColor" stroke-width="2.5" fill="none"/><circle cx="22" cy="21" r="4" fill="#eb9769"/></svg> Mechinterp <span> / &nbsp; Side tutorial</span></a>
+<div class="top"><a href="../START-HERE.html">← Math studio</a><a href="../START-HERE.html#further">Go further</a></div>
+</header>
+<main id="page" class="solo" data-group="0"></main>
+<noscript>This page needs JavaScript for its widgets. The text is in speculative/lesson.txt.</noscript>
+<script>
+'use strict';
+const lessonData={{LESSON}};
+const reads={{READS}};
+const analogies={{ANALOGIES}};
+{{GEOMETRY}}
+{{FRAME}}
+{{WIDGETS}}
+function page(){
+  const bg=backgrounds.find(b=>b[0]===state.background);
+  el('page').innerHTML='<div class="num">Side tutorial · after lesson 00</div><h1>'+esc(lessonData.title)+'</h1><p class="lead">'+esc(lessonData.goal)+'</p>'+
+    '<p class="small">Examples: '+(bg?esc(bg[1]):'everyday')+' · <a href="../START-HERE.html#start">change on the course home page</a></p>'+
+    bodyHTML(lessonData.body,true)+
+    '<h2>Read more</h2><div class="further">'+reads.map(([kind,title,author,url,focus])=>'<article class="pick"><span class="kind">'+esc(kind)+'</span><h3><a target="_blank" rel="noopener" href="'+esc(url)+'">'+esc(title)+' ↗</a></h3><p class="small">'+esc(author)+'</p><p>'+esc(focus)+'</p></article>').join('')+'</div>'+
+    '<div class="end"><a href="../START-HERE.html#intro">← Lesson 00 · What is an LLM?</a><a class="btn primary" href="../START-HERE.html">Back to the course</a></div>';
+  lessonData.body.filter(s=>s.startsWith('@ ')).forEach(s=>drawDemo(s.slice(2),'w-'+s.slice(2)));
+}
+page();
+</script>
+</body>
+</html>

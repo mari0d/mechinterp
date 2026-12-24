@@ -25,6 +25,7 @@ const introLesson={{INTRO}};
 const analogies={{ANALOGIES}};
 {{GEOMETRY}}
 {{WIRING}}
+{{FRAME}}
 {{WIDGETS}}
 {{READER}}
 </script>

@@ -9,7 +9,9 @@ py() { uv run -q --no-project --with 'numpy>=1.26' --with 'markdown-it-py==4.4.0
 echo '== build';      py first-experiment/build.py
                       py math/build.py
                       py math/companions.py
+                      py speculative/build.py
 echo '== reader';     node math/test.js
+echo '== speculative'; node speculative/test.js
 echo '== answers';    py math/verify.py
 echo '== model';      py -m unittest discover -q -s first-experiment
 if [ "${SKIP_BROWSER:-}" != 1 ]; then

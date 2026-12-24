@@ -1,8 +1,5 @@
-const el=id=>document.getElementById(id);
-const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const pad=n=>String(n).padStart(2,'0');
 const lessonLink=n=>'#lesson-'+n;
-const key='mechinterp-math-v1';
 const groups={1:'Algebra bridge',3:'Linear algebra',11:'Calculus',14:'Probability & statistics',18:'Final experiment'};
 const navNames=['Numbers and functions','Notation and logs','Vectors and residuals','Dot products and cosine','Matrices and scores','Matrix multiplication','Change of basis','Projections','Eigenvectors','SVD','Derivatives','Gradients','The chain rule','Expected values','Softmax and log scores','KL divergence','Hypothesis tests','Measure an intervention'];
 const tasks=[
@@ -25,22 +22,6 @@ const tasks=[
  'State a null hypothesis and choose a test before looking at results.',
  'Write a claim with a control, a counterexample and a scope limit.'
 ];
-// Background picker: examples in the learner's own terms. Order matches analogies.txt columns.
-const backgrounds=[
- ['curious','Curious newcomer','Everyday examples · the default'],
- ['developer','Software developer','Debuggers, tests, profilers'],
- ['security','Security researcher','Reverse engineering, patching, tracing'],
- ['science','Scientist or data analyst','Experiments, controls, measurement'],
- ['hardware','Hardware or electronics engineer','Scopes, signals, schematics']
-];
-let state={solved:{},last:1},storageOK=true;
-try{
-  const data=JSON.parse(localStorage.getItem(key));
-  if(data&&data.solved&&Number.isInteger(data.last)&&data.last>=1&&data.last<=18)state=data;
-  if(state.background&&!backgrounds.some(b=>b[0]===state.background))delete state.background;
-  localStorage.setItem(key,JSON.stringify(state));
-}catch(e){storageOK=false}
-function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){storageOK=false}}
 // Each part of the course has its own colour (styles.css, data-group 1–5).
 const groupOf=n=>Object.keys(groups).filter(k=>+k<=n).length;
 function lessonCount(n){return [0,1,2,3].filter(i=>state.solved[n+'-'+i]).length}
@@ -66,46 +47,6 @@ function reading(item,open=false){
   let [title,author,url,focus,activity]=item;
   return '<details class="reading" '+(open?'open':'')+'><summary>'+esc(title)+'</summary><p class="small">'+esc(author)+'</p><p>'+esc(focus)+'</p><p><strong>Try it.</strong> '+esc(activity)+'</p><p><a target="_blank" rel="noopener" href="'+esc(url)+'">Open reading ↗</a></p></details>';
 }
-function drawDemo(name,target){
-  const [label,prompt,fields,render,opts={}]=demos[name];
-  const controls=fields.map(([text,a,b,step,init],i)=>{
-    let id=target+'-i'+i;
-    if(Array.isArray(a))return '<label>'+text+'<select id="'+id+'">'+a.map((s,j)=>'<option value="'+j+'" '+(j===b?'selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label>';
-    return '<label for="'+id+'">'+text+'<output id="'+id+'-o" for="'+id+'"></output><input id="'+id+'" type="range" min="'+a+'" max="'+b+'" step="'+step+'" value="'+init+'"></label>';
-  }).join('');
-  el(target).innerHTML='<div class="spread"><span class="num">Try it</span><span class="row">'+(opts.play===undefined?'':'<button class="small primary" id="'+target+'-play">▶ Play</button>')+'<button class="small" id="'+target+'-reset">Reset</button></span></div><h3>'+label+'</h3><p>'+prompt+'</p><div class="controls">'+controls+'</div><div class="live" aria-live="polite" id="'+target+'-out"></div>';
-  const inputs=fields.map((_,i)=>el(target+'-i'+i));
-  const out=el(target+'-out');
-  if(plots[name]){
-    out.classList.add('draggable');
-    if(out.insertAdjacentHTML)out.insertAdjacentHTML('beforebegin','<p class="small">Drag the ring or tap the grid. Use the sliders for keyboard control. Values snap to the slider steps and limits.</p>');
-    connectPlot(name,fields,inputs,out,update);
-  }
-  function update(){
-    inputs.forEach(inp=>{if(inp.type==='range')el(inp.id+'-o').textContent=inp.value});
-    const values=inputs.map(inp=>Number(inp.value));
-    out.innerHTML=withHandle(name,values,render(...values));
-  }
-  // Play walks one slider from its first to its last step. Touching that slider stops it.
-  let timer=null;
-  const playButton=opts.play===undefined?null:el(target+'-play');
-  const stop=()=>{if(timer===null)return;clearInterval(timer);timer=null;playButton.textContent='▶ Play'};
-  if(playButton)playButton.onclick=()=>{
-    const step=inputs[opts.play];
-    if(timer!==null)return stop();
-    if(+step.value>=+step.max)step.value=step.min;
-    update();
-    playButton.textContent='❚❚ Pause';
-    timer=setInterval(()=>{
-      if(!step.isConnected||+step.value>=+step.max)return stop();
-      step.value=+step.value+1;update();
-      if(+step.value>=+step.max)stop();
-    },3200);
-  };
-  inputs.forEach((inp,i)=>inp.addEventListener('input',()=>{if(i===opts.play)stop();update()}));
-  el(target+'-reset').onclick=()=>{stop();inputs.forEach((inp,i)=>inp.value=Array.isArray(fields[i][1])?fields[i][2]:fields[i][4]);update()};
-  update();
-}
 // A new learner has opened no lesson and solved nothing yet.
 const fresh=()=>state.last===1&&!Object.keys(state.solved).length;
 function home(){
@@ -125,7 +66,7 @@ function home(){
     '<table><thead><tr><th>Week</th><th>Lessons</th><th>Check without notes</th></tr></thead><tbody>'+
     ['Decode a weighted sum and its notation.','Explain why high cosine can hide a large change.','Multiply two matrices and verify the shape.','Change basis and remove one direction.','Compare an eigenvalue with a singular value.','Estimate one slope and make a loss smaller.','Trace a gradient and average paired effects.','Compare two output distributions.','Evaluate an ablation and limit the claim.'].map((s,i)=>'<tr><td>'+(i+1)+'</td><td><a href="#lesson-'+(2*i+1)+'">'+pad(2*i+1)+'</a> · <a href="#lesson-'+(2*i+2)+'">'+pad(2*i+2)+'</a></td><td>'+s+'</td></tr>').join('')+'</tbody></table>'+
     '<h2>How to study</h2><p>Try each calculation before opening the hint. Aim to solve at least three of four without help and explain the last question. Revisit missed questions two days later. The reading links are optional. Start with the <a href="#readings">visual circuits article</a> alongside lesson 1. When you finish, <a href="#further">go further</a> with books, videos, tools and current research.</p>'+
-    '<div class="box"><h3>Course files</h3><p><a href="math/Workbook.html">Workbook</a> · <a href="math/Solutions.html">Worked solutions</a> · <a href="first-experiment/README.html">Four-week research plan</a> · <a href="case-study/README.html">Qwen case study</a></p><p class="small">The course and the workshop work offline. Online readings are optional. '+(storageOK?'Progress is saved in this browser when local file storage is available. Moving this file or clearing site data may reset it.':'Browser storage is unavailable. Progress lasts for this open page.')+'</p></div>';
+    '<div class="box"><h3>Course files</h3><p><a href="math/Workbook.html">Workbook</a> · <a href="math/Solutions.html">Worked solutions</a> · <a href="first-experiment/README.html">Four-week research plan</a> · <a href="case-study/README.html">Qwen case study</a> · <a href="speculative/index.html">Side tutorial: speculative decoding</a></p><p class="small">The course and the workshop work offline. Online readings are optional. '+(storageOK?'Progress is saved in this browser when local file storage is available. Moving this file or clearing site data may reset it.':'Browser storage is unavailable. Progress lasts for this open page.')+'</p></div>';
   backgrounds.forEach(([id])=>el('bg-'+id).onclick=()=>{state.background=id;save();navigation(0);home()});
   drawDemo('matrix','demo');
 }
@@ -164,25 +105,11 @@ function checkAnswer(input,expected){
   }))return '';
   return 'Try again. Check the signs and keep extra digits until the final step.';
 }
-function analogy(key){
-  const i=Math.max(0,backgrounds.findIndex(b=>b[0]===state.background)),[gloss,...texts]=analogies[key];
-  // With no choice made, everyday examples are the quiet default: no prompt to choose.
-  return '<div class="tip analogy"><div class="num">'+(state.background?'In your terms · '+esc(backgrounds[i][1]):'In everyday terms')+'</div><p><strong>'+esc(gloss)+'</strong></p><p>'+esc(texts[i])+'</p></div>';
-}
-function bodyHTML(lines){
-  return lines.map(s=>{
-    if(s.startsWith('## '))return '<h2>'+esc(s.slice(3))+'</h2>';
-    if(s.startsWith('= '))return '<div class="formula">'+esc(s.slice(2))+'</div>';
-    if(s.startsWith('> '))return '<div class="tip">'+esc(s.slice(2))+'</div>';
-    if(s.startsWith('@ '))return '<section class="interactive" id="demo"></section>';
-    if(s.startsWith('% '))return analogy(s.slice(2));
-    return '<p>'+esc(s)+'</p>';
-  }).join('');
-}
 // Lesson 00 has no checked problems; it explains what the course is for.
 function intro(){
   el('page').setAttribute('data-group',0);
   el('page').innerHTML='<div class="num">Before you start · 00</div><h1>'+esc(introLesson.title)+'</h1><p class="lead">'+esc(introLesson.goal)+'</p>'+bodyHTML(introLesson.body)+
+    '<p class="small">Side trip: <a href="speculative/index.html">how models write faster without changing the answer (speculative decoding)</a>.</p>'+
     '<div class="end"><a href="#start">← Start here</a><a class="btn primary" href="#lesson-1">Lesson 01 →</a></div>';
   drawDemo(introLesson.body.find(s=>s.startsWith('@ ')).slice(2),'demo');
 }

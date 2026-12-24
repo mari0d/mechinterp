@@ -109,6 +109,7 @@ for name, value in [('CHAPTERS', json.dumps(chapters, ensure_ascii=False)),
                     ('MODELS', json.dumps(models)), ('FURTHER', json.dumps(further, ensure_ascii=False)), ('INTRO', json.dumps(intro, ensure_ascii=False)), ('ANALOGIES', json.dumps(analogies, ensure_ascii=False)), ('STYLES', (BASE/'styles.css').read_text(encoding='utf-8')),
                     ('GEOMETRY', (BASE/'geometry.js').read_text(encoding='utf-8')),
                     ('WIRING', (ROOT/'first-experiment/wiring.js').read_text(encoding='utf-8')),
+                    ('FRAME', (BASE/'frame.js').read_text(encoding='utf-8')),
                     ('WIDGETS', (BASE/'widgets.js').read_text(encoding='utf-8')), ('READER', (BASE/'reader.js').read_text(encoding='utf-8'))]:
     tag = '{{' + name + '}}'
     assert page.count(tag) == 1

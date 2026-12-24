@@ -1,17 +1,4 @@
 // Each activity consists of labelled controls and a pure display function.
-const f=(x,n=3)=>String(Number(x.toFixed(n))).replace('-','−');
-const pair=(x,y)=>'['+f(x)+', '+f(y)+']';
-const pct=x=>f(100*x,2)+'%';
-const read=(...lines)=>'<div class="readout">'+lines.map(line=>'<span>'+line+'</span>').join('')+'</div>';
-const note=s=>'<p>'+s+'</p>';
-const teal='#006a55', rust='#b8471a', blue='#425aa2';
-function bars(rows){
-  return rows.map(([name,v,color=teal])=>'<div class="barrow"><span>'+name+'</span><div class="track"><div class="fill" style="background:'+color+';width:'+pct(v)+'"></div></div><span>'+pct(v)+'</span></div>').join('');
-}
-const plum='#84477c', ink='#172d32', grey='#95a9a5';
-const svg=(w,h,label,body)=>'<svg class="graph" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+label+'" font-size="13" font-family="ui-monospace,Consolas,monospace">'+body+'</svg>';
-const tip=(x,y,angle,color)=>'<path d="M0 0L-9 -4L-9 4Z" fill="'+color+'" transform="translate('+x+' '+y+') rotate('+angle+')"/>';
-const label=(x,y,t,extra='')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" '+extra+'>'+t+'</text>';
 function vectorPlot(lines,legend,r=7,extra=''){
   const X=x=>gridCenter[0]+x*halfGrid/r,Y=y=>gridCenter[1]-y*halfGrid/r;
   let body='';
@@ -45,8 +32,6 @@ function signTail(n,k){
   }
   return tail/(2**n);
 }
-const sig=s=>1/(1+Math.exp(-s));
-const dot=(a,b)=>a.reduce((total,x,i)=>total+x*b[i],0);
 function actualModel(seed,layout,choice){
   const m=models[seed], [scores,values,out]=m.weights;
   const a=scores.map(head=>sig(head[0][0]-head[0][1]));
