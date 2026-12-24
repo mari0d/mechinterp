@@ -105,6 +105,7 @@ li{margin:6px 0}
 </div>
 <aside>The exercise runs entirely in your browser. The two reading links open external resources. The accompanying train.py contains the model and its training loop.</aside>
 </main>
+<footer class="site" style="text-align:center;font-size:13px;color:#486065;padding:0 0 40px">© 2026 mari0d · Course content <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Code <a href="https://github.com/mari0d/mechinterp/blob/main/LICENSE">MIT</a> · <a href="https://github.com/mari0d/mechinterp">Source</a></footer>
 <script>
 'use strict';
 const models=WEIGHTS_HERE;

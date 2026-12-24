@@ -48,3 +48,12 @@ SKIP_BROWSER=1 ./check.sh   # without Chrome
 ```
 
 The build checks for signed answers in the worked solutions. The tests also check the drawings and the recorded training trajectory, and `math/test_browser.js` drags every plot with a real pointer in headless Chrome. [CHANGES.md](CHANGES.md) records the review and improvements.
+
+## License
+
+© 2026 mari0d. The repository holds two kinds of material under two licenses:
+
+- **Course content** (lessons, explanations, analogies, widget text, the case-study write-up, and the HTML pages built from them) is licensed under [Creative Commons Attribution 4.0](LICENSE-CONTENT) (CC BY 4.0). You may share and adapt it, including commercially, as long as you give credit and link to the license.
+- **Code** (build scripts, JavaScript, `train.py`, tests and `check.sh`) is licensed under the [MIT License](LICENSE).
+
+Linked papers, videos and tools belong to their authors and keep their own licenses.

@@ -14,6 +14,7 @@
 <div class="top"><a href="../START-HERE.html">← Math studio</a><a href="../START-HERE.html#further">Go further</a></div>
 </header>
 <main id="page" class="solo" data-group="0"></main>
+<footer class="site">© 2026 mari0d · Course content <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Code <a href="https://github.com/mari0d/mechinterp/blob/main/LICENSE">MIT</a> · <a href="https://github.com/mari0d/mechinterp">Source</a></footer>
 <noscript>This page needs JavaScript for its widgets. The text is in speculative/lesson.txt.</noscript>
 <script>
 'use strict';

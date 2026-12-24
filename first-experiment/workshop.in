@@ -69,6 +69,7 @@ button:disabled{opacity:.5;cursor:default}
 <div class="box" id="reflection"></div>
 <div class="end"><a href="../START-HERE.html#lesson-12">Review gradients</a><a class="btn primary" id="continue"></a></div>
 </main>
+<footer class="site">© 2026 mari0d · Course content <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Code <a href="https://github.com/mari0d/mechinterp/blob/main/LICENSE">MIT</a> · <a href="https://github.com/mari0d/mechinterp">Source</a></footer>
 <script>
 'use strict';
 const trace=TRACE_HERE;

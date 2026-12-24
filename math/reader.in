@@ -15,6 +15,7 @@
 <aside id="outline"><div class="progress"><div class="num" id="meter"></div><progress max="72" value="0" id="bar" aria-label="Problems solved"></progress><a class="bgnote" id="bgnote" href="#start"></a></div><nav id="nav" aria-label="Course contents"></nav></aside>
 <main id="page" tabindex="-1"></main>
 </div>
+<footer class="site">© 2026 mari0d · Course content <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Code <a href="https://github.com/mari0d/mechinterp/blob/main/LICENSE">MIT</a> · <a href="https://github.com/mari0d/mechinterp">Source</a></footer>
 <noscript>Open math/Workbook.md to use the entire course without JavaScript.</noscript>
 <script>
 'use strict';

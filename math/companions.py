@@ -21,6 +21,7 @@ main{{overflow-wrap:anywhere}} img{{width:100%}} pre{{overflow:auto}}
 h2{{scroll-margin-top:75px}} blockquote{{margin:1em 0;padding:1em;border-left:3px solid var(--brand);background:var(--mint)}}
 </style>
 <header><a href="../START-HERE.html">← Math studio</a><a href="../START-HERE.html#readings">Reading guide</a></header>
-<main>{content}</main></html>
+<main>{content}</main>
+<footer class="site">© 2026 mari0d · Course content <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Code <a href="https://github.com/mari0d/mechinterp/blob/main/LICENSE">MIT</a> · <a href="https://github.com/mari0d/mechinterp">Source</a></footer></html>
 """
     source.with_suffix('.html').write_text(page, encoding='utf-8')

@@ -161,6 +161,8 @@ button:active,.btn:active{transform:translateY(1px)}
 .bgnote{display:block;margin-top:10px;font-size:12px;color:var(--sub);text-decoration:none}
 .bgnote:hover{color:var(--brand)}
 .choices{grid-template-columns:repeat(auto-fit,minmax(min(138px,100%),1fr))}.choice{padding:11px 12px}
+footer.site{text-align:center;font-size:13px;color:var(--sub);padding:22px 16px 40px;border-top:1px solid var(--line);max-width:1400px;margin:0 auto}
+@media print{footer.site{border:none;padding:10px 0}}
 
 main{overflow-wrap:anywhere} img{width:100%} pre{overflow:auto}
 h2{scroll-margin-top:75px} blockquote{margin:1em 0;padding:1em;border-left:3px solid var(--brand);background:var(--mint)}
@@ -257,4 +259,5 @@ h2{scroll-margin-top:75px} blockquote{margin:1em 0;padding:1em;border-left:3px s
 <li><a href="data/compare_layers.py">compare_layers.py</a> produced <a href="layers.csv">layers.csv</a> from the traced arrays. The arrays themselves were temporary and are not kept.</li>
 </ul>
 <p><strong>Checked on 22 December 2026.</strong> <code>layers.csv</code> and <code>layers.svg</code> here are byte-identical to the originals in the probe folder. The six table values match the JSON files. In the agent transcript, each table value appears in the probe's own output before the agent saved a reformatted copy of that output to a file, and <code>layers.csv</code> is the direct output of the comparison script. The probe folder's offline tests pass (6 of 6). The measurements were not re-run for this check, and the 35 GB of weights were not re-hashed.</p>
-</main></html>
+</main>
+<footer class="site">© 2026 mari0d · Course content <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Code <a href="https://github.com/mari0d/mechinterp/blob/main/LICENSE">MIT</a> · <a href="https://github.com/mari0d/mechinterp">Source</a></footer></html>
