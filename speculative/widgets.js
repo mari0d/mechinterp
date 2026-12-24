@@ -115,11 +115,11 @@ specProof:['See why nothing changes','The big model wants A 50%, B 30%, C 20%. M
     '<path d="M30 32h12" stroke="'+rust+'" stroke-width="2.5"/><text x="46" y="36" font-size="11">target p</text>'+
     '<circle cx="236" cy="32" r="4" fill="#fff" stroke="'+ink+'"/><text x="246" y="36" font-size="11">4,000 simulated runs</text>';
   return svg(560,200,'Output of speculative sampling: kept and leftover parts stack up to the target probability.',legend+body)+
-    read('Draft q = '+q.map(v=>pct(v)).join(' · '),'Acceptance rate α = Σ min(p, q) = '+pct(alpha),'Output = '+kept.map((v,i)=>pct(v+extra[i])).join(' · ')+'  (target 50% · 30% · 20%)','Simulated = '+sim.map(v=>pct(v)).join(' · '))+
+    read('Draft q = '+q.map(v=>pct(v)).join(' · ')+(qa+qb>1?'  (sliders add up to more than 1, so q is rescaled to sum to 1)':''),'Acceptance rate α = Σ min(p, q) = '+pct(alpha),'Output = '+kept.map((v,i)=>pct(v+extra[i])).join(' · ')+'  (target 50% · 30% · 20%)','Simulated = '+sim.map(v=>pct(v)).join(' · '))+
     note('However wrong the draft is, teal plus plum always reaches the orange target line. A worse draft only means more plum: more rejections, so less speedup, but the same output.');
  }],
 specTimeline:['Race plain decoding against speculation','Both rows produce 24 tokens. Grey slivers are draft passes, teal blocks are big-model passes, and the number on each is how many tokens that pass committed.',
- [['Draft length k',1,8,1,4],['Acceptance rate α',.5,.95,.05,.8],['Draft cost c (share of a big pass)',.02,.3,.02,.06]],(k,a,c)=>{
+ [['Draft length k',1,8,1,4],['Acceptance rate α',.5,.95,.05,.8],['Draft cost c (share of a big pass)',.01,.3,.01,.05]],(k,a,c)=>{
   const r=rng(11),rounds=[];let made=0,time=0;
   while(made<24){let n=0;while(n<k&&r()<a)n++;n=Math.min(n+1,24-made);rounds.push(n);made+=n;time+=k*c+1}
   const total=Math.max(24,time),scale=500/total,y1=40,y2=104;
