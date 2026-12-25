@@ -15,7 +15,7 @@ ReLU keeps positive numbers and turns negative ones into zero. The first term as
 λ trades two goals against each other. Raise it, and fewer features fire, so each one is easier to read, but the rebuild gets worse. Lower it, and the rebuild improves, but many features fire at once and lose their meaning. Whatever the SAE cannot rebuild is sometimes called dark matter: things the model represents that this dictionary missed.
 The L1 penalty also shrinks the activations that do fire, so an SAE tends to underestimate how strongly a feature is present. Newer designs avoid this. TopK SAEs keep only the k largest activations and drop the rest (OpenAI, 2024). JumpReLU SAEs learn a threshold for each feature and pass values above it through unchanged (Google DeepMind, 2024). The widget above lets you compare the two.
 ## Naming a feature
-A trained SAE has thousands to millions of features, and none comes with a name. The usual first step is to look at the inputs where a feature fires most strongly and guess what they have in common. That is a probe, and like any probe it only shows correlation. A name is trusted only after an intervention: turn the feature up or down inside the model, and check that its behaviour changes the way the name predicts.
+A trained SAE has thousands to millions of features, and none comes with a name. The usual first step is to look at the inputs where a feature fires most strongly and guess what they have in common. Like a probe, this only reads the feature, so it shows correlation. A name is trusted only after an intervention: turn the feature up or down inside the model, and check that its behaviour changes the way the name predicts.
 % probe
 @ saeName
 ## What has been found

@@ -196,9 +196,11 @@ llm:['Follow one prediction','Press Play to watch one guess being made, or drag 
     panel=p.tokens.map((t,i)=>box(i,y,i===last?'#e1f2ec':'#fff')).join('')+
       p.attention.map((a,i)=>i===last||a<.005?'':'<path d="M'+cx(last)+' '+y+'Q'+((cx(last)+cx(i))/2)+' '+(y-24-150*Math.abs(last-i)/n)+' '+cx(i)+' '+y+'" fill="none" stroke="'+plum+'" stroke-width="'+(1+14*a).toFixed(1)+'" opacity=".75"/>'+
         (a>=.15?label(cx(i),y-8,Math.round(100*a)+'%','font-size="11" fill="'+plum+'" font-weight="650"'):'')).join('')+'';
-    hint='Line thickness is attention: how much the last token mixes in from each earlier one. This repeats in every layer.';
+    hint='Line thickness is attention: how much the last token mixes in from each earlier one (it also attends a little to itself). This happens in every layer, with different weights each time.';
   }else{
-    const shown=p.next,scores=shown.map(([,q])=>Math.log(q)+4),top=shown[0][0];
+    // A group of words has no single score, so the "other words" row appears only as a probability.
+    const shown=stage===4?p.next.filter(([w])=>w!=='other words'):p.next,scores=shown.map(([,q])=>Math.log(q)+4),top=shown[0][0];
+    if(stage===4)hint='A real model scores every word in its vocabulary. The leftover group has no single score, so it is shown only in the next step.';
     h=40+28*shown.length;
     panel=shown.map(([word,q],i)=>{
       const y=22+28*i,v=stage===4?scores[i]:q,x0=stage===4?300:170,scale=stage===4?46:330;
@@ -212,7 +214,7 @@ llm:['Follow one prediction','Press Play to watch one guess being made, or drag 
     'Text. You type some text and the model must guess what comes next. It cannot read letters, so everything that follows turns text into numbers and does arithmetic on them.',
     'Tokens. The text is cut into tokens: words or pieces of words. Each one is looked up in a fixed list and replaced by its ID number. A lookup is a function: one input, one output (lessons 1–2).',
     'Vectors. Each ID picks a row from a large table of learned numbers. The row is a vector, an arrow in many dimensions. Words used in similar ways get arrows pointing in similar directions. Comparing directions needs dot products and cosine (lessons 3–4) and changing the axes you read them along (lesson 7).',
-    'Layers. In each layer, attention lets every token weigh the earlier tokens and mix in a weighted average of their vectors. Here the last token puts most weight on '+p.focus+'. The weights come from a softmax (lesson 15). The mixing and transforming are matrix multiplications (lessons 5–6), and each layer adds its result onto the running vector (lesson 3). Finding meaningful directions inside takes projections, eigenvectors and SVD (lessons 8–10).',
+    'Layers. In each layer, attention lets every token weigh the earlier tokens and mix in a weighted average of their vectors. Here the last token puts most weight on '+p.focus+'. The weights come from a softmax (lesson 15). The mixing and transforming are mostly matrix multiplications (lessons 5–6), with simple non-linear steps between them, and each layer adds its result onto the running vector (lesson 3). Finding meaningful directions inside takes projections, eigenvectors and SVD (lessons 8–10).',
     'Scores. The final vector for the last token is dotted with one learned row per word in the vocabulary, giving one score per word (lessons 4–5). Only the differences between scores matter: adding the same number to every score changes nothing in the next step.',
     'Probabilities. Softmax turns scores into probabilities that add to 100% (lessons 2 and 15). The model picks a word, usually a likely one: "'+p.text+' '+p.next[0][0]+'". Then it starts again from step 1 with the longer text. Interpretability asks which internal numbers in step 4 made "'+p.next[0][0]+'" win. Lesson 18 tests that by changing one of them.'
   ];

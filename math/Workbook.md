@@ -42,9 +42,9 @@ Mostly, but not always, and the difference matters for experiments. The calculat
 
 `sampling: "France" about 92 times in 100 runs      greedy: "France" every time`
 
-Even greedy runs can differ in practice. Computers round every arithmetic result, so adding the same numbers in a different order can change the last digits. Graphics chips reorder additions depending on how work is split up, for example how many requests are processed together. Usually nothing visible changes. But when two words have nearly equal scores, a tiny difference can flip which one wins, and everything written after it then diverges. The Qwen case study in this course is a real example: with a mismatched GPU shader library, processing the same final nine tokens together instead of one at a time moved the correct answer's probability from about 99.99% to under 0.001%. The input never changed.
+Even greedy runs can differ in practice. Computers round every arithmetic result, so adding the same numbers in a different order can change the last digits. Graphics chips reorder additions depending on how work is split up, for example how many requests are processed together. Usually nothing visible changes. But when two words have nearly equal scores, a tiny difference can flip which one wins, and everything written after it then diverges. The Qwen case study in this course shows both sizes of effect. With the correct GPU library, processing the final nine tokens together instead of one at a time moved the correct answer's probability from 99.9904% to 99.9857%: that is rounding. With a mismatched shader library, the same regrouping dropped it to under 0.001%: that is a runtime fault, not rounding. The input never changed in either case.
 
-For an interpretability experiment this means: compare scores and probabilities rather than sampled text, use greedy decoding when you need text, and run the unchanged input more than once first to see how much things move on their own. Only a change larger than that noise floor tells you anything.
+For an interpretability experiment this means: compare scores and probabilities rather than sampled text, use greedy decoding when you need text, and run the unchanged input more than once first, including under any change of batching or grouping your experiment will introduce, to see how much things move on their own. Only a change larger than that noise floor tells you anything.
 
 > **Noise floor: how much results move when nothing was changed. An effect only counts if it is bigger than this.** In everyday terms: Like weighing yourself twice in a row: if the scale moves half a kilo on its own, a 200-gram change means nothing.
 
@@ -56,19 +56,19 @@ Looking is not enough, because many internal numbers move together. The real tes
 
 ### What is the field of mechanistic interpretability?
 
-It is a young research field, mostly from the last five years, that tries to reverse-engineer trained neural networks into steps a person can follow. It is like taking apart a compiled program to recover its source code. "Mechanistic" means it explains how the network computes an answer, not only which parts of the input mattered.
+It is a young research field, mostly since 2020, that tries to reverse-engineer trained neural networks into steps a person can follow. It is like taking apart a compiled program to recover its source code. "Mechanistic" means it explains how the network computes an answer, not only which parts of the input mattered.
 
-Its main ideas are features, circuits and superposition. A feature is something the network represents, such as "this text is French" or "this number is a seat count". A feature is usually a direction in a vector of internal numbers, which is why vectors and projections come first in this course. A circuit is a group of components working together on a task, such as heads that copy a name from earlier in the text. Superposition means a network can pack more features than it has dimensions, so a single internal number often means several things at once.
+Its main ideas are features, circuits and superposition. A feature is something the network represents, such as "this text is French" or "this number is a seat count". A feature is usually treated as a direction in a vector of internal numbers, which is why vectors and projections come first in this course. A circuit is a group of components working together on a task, such as attention heads (the parts of a layer that do the weighing in step 4 of the widget) that copy a name from earlier in the text. Superposition means a network can pack more features than it has dimensions, so a single internal number carries a mix of several features at once.
 
-> **Superposition: a set of internal numbers encodes more features than it has dimensions, so each number can mean several things depending on context.** In everyday terms: Like a word with several meanings, such as "bank" for a river or for money. Context tells you which one is meant.
+> **Superposition: a set of internal numbers encodes more features than it has dimensions, so each number carries a mix of several features, and features have to be read as directions across many numbers.** In everyday terms: Like a word with several meanings, such as "bank" for a river or for money. Context tells you which one is meant.
 
-Its main methods are probes, which read a feature out of the internal numbers; patching and ablation, which replace or remove one internal value and measure the effect; sparse autoencoders, which split internal vectors into many simpler features; and attribution graphs, which trace a path from input to answer. Lessons 13 and 16–18 introduce these. The Go further page lists the key papers.
+Its main methods are probes, which read a feature out of the internal numbers; patching and ablation, which replace or remove one internal value and measure the effect; sparse autoencoders, which split internal vectors into many simpler features; and attribution graphs, which trace a path from input to answer. Lesson 8 introduces probes and ablation, lesson 13 attribution, and lessons 16 and 18 measure an ablation and a patch. Sparse autoencoders have their own side tutorial. The Go further page lists the key papers.
 
-> **Patching: copy one internal value from a different run into this one, keep everything else fixed, and see whether the answer changes.** In everyday terms: Like baking two loaves that differ in one ingredient, then swapping just one step of the process from one loaf into the other to see if that step explains the difference.
+> **Patching: copy one internal value from a different run into this one, keep everything else fixed, and see whether the answer changes.** In everyday terms: Like two batches of dough that turned out differently: take one ingredient from the good batch, put it into the bad one, keep everything else the same, and see whether that alone fixes the bread.
 
 People work on it because these models are now used for real decisions. Knowing how a model reaches an answer helps detect unsafe or deceptive behaviour, fix errors and decide when to trust it. It is also simply good science: a working network is a new kind of object to understand. Research groups at Anthropic, Google DeepMind and OpenAI work on it, along with universities and many independent researchers. Some of them started exactly where this course starts.
 
-> **Studying a system nobody can explain from the inside** In everyday terms: Think of a dish you can only taste. Tasting tells you what it is like. Cooking it again while leaving out or swapping one ingredient at a time tells you what each one does. A trained model is like that dish, except its ingredients are millions of numbers.
+> **Studying a system nobody can explain from the inside** In everyday terms: Think of a dish you can only taste. Tasting tells you what it is like. Cooking it again while leaving out or swapping one ingredient at a time tells you what each one does. A trained model is like that dish, except its ingredients are billions of numbers.
 
 > Lessons 1–17 teach you to read the numbers. Lesson 18 is your first experiment.
 
@@ -694,7 +694,7 @@ For an activation h, replacing it by h′ gives an estimated score change of (ds
 
 For a linear readout s = 3h + 1, that estimate is exact. For a nonlinear score, compare it with a measured patch. One improvement is to average gradients along a path between the two values. For h² from 4 to 0 the slope falls linearly from 8 to 0. Its average is 4 and 4 × (−4) gives the exact change.
 
-> **Attribution: trace how much each earlier part contributed to the final answer.** In everyday terms: Like working out how much of a dish's saltiness came from each ingredient by following each one through the recipe.
+> **Attribution: estimate how much each earlier part contributed to the final answer, then confirm the top candidates with an intervention.** In everyday terms: Like working out how much of a dish's saltiness came from each ingredient by following each one through the recipe.
 
 > In a gradient-based attribution experiment, rank candidate components by their estimated effects. Test a few high-ranked and low-ranked candidates with actual interventions. A large gradient alone does not say how far an activation moved.
 
@@ -957,7 +957,7 @@ The score gradient with respect to h is exactly w. This linear final layer makes
 
 Change Blue’s theatre capacity to 40 in a separate run. Head 1 now outputs about −2.443803. Patching that number into the original state gives a new score of about 8.24735. This intervention tests whether the donor’s internal signal can change the original answer. Zeroing the head instead tests what happens when the signal is absent.
 
-> **Patching: copy one internal value from a different run into this one, keep everything else fixed, and see whether the answer changes.** In everyday terms: Like baking two loaves that differ in one ingredient, then swapping just one step of the process from one loaf into the other to see if that step explains the difference.
+> **Patching: copy one internal value from a different run into this one, keep everything else fixed, and see whether the answer changes.** In everyday terms: Like two batches of dough that turned out differently: take one ingredient from the good batch, put it into the bad one, keep everything else the same, and see whether that alone fixes the bread.
 
 > Head 2 pays a little more attention to Blue. Head 1 carries more influence over this particular theatre decision. Try the classroom layout before claiming either head is generally more important.
 
