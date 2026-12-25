@@ -1,0 +1,32 @@
+The KV cache
+Why the first token takes longest, why long chats slow down, and why reusing a prompt saves so much.
+after: lesson 00
+## What attention needs
+Each new token looks back at every earlier token (lesson 00, step 4). In every layer, each token produces three vectors by matrix multiplication (lessons 5–6): a query, meaning what it is looking for; a key, meaning what it offers to be found by; and a value, meaning what it passes on. The new token's query is dotted with every earlier key (lesson 4), softmax turns those scores into weights (lesson 15), and the weights mix the earlier values.
+= score for earlier token j = query · keyⱼ / √(head size)      weights = softmax(scores)      output = Σ weightⱼ × valueⱼ
+## Keep what never changes
+A model that writes left to right only lets a token look at earlier tokens. So once a token's key and value are computed, nothing later can change them. Recomputing them at every step would be pure waste: step n would redo all n tokens, and writing N tokens would cost about N²/2 token computations instead of N.
+The KV cache stores every key and value from earlier steps. Each new step runs the layers for the one new token, appends its key and value to the cache, and reuses everything else.
+% cache
+@ kvSteps
+## Two phases: prefill and decode
+Reading the prompt and writing the answer are different jobs. Prefill runs the whole prompt in one pass and fills the cache. Every position can be computed in parallel, so the chip is busy doing arithmetic. This is the wait before the first token appears. Decode then adds one token per step. Each step reads every weight and the whole cache from memory for very little arithmetic. The speculative decoding tutorial is about speeding up this phase.
+= time to first token ≈ prefill: grows with prompt length      time per token after that ≈ one decode step: grows slowly with context
+Attention over the cache still grows with its length, because each new token compares its query with every cached key. That is why a very long chat gets gradually slower per token, even with a cache.
+## How big is the cache?
+Every layer stores a key and a value for every token, for every key-value head.
+= size = 2 (key and value) × layers × key-value heads × head size × bytes per number × tokens
+= Llama 3 8B: 2 × 32 layers × 8 heads × 128 × 2 bytes = 131,072 bytes = 128 KiB per token      128K tokens = 16 GiB
+That is about as large as the model's own 16-bit weights, roughly 15 GiB for 8 billion parameters. A long context costs as much memory as a second copy of the model.
+Models shrink the cache in several ways. With multi-query and grouped-query attention, many query heads share fewer key-value heads: Llama 3 8B has 32 query heads but only 8 key-value heads, a fourfold saving. The cache can be stored in 8 or 4 bits instead of 16. Some layers attend only to a sliding window of recent tokens. DeepSeek-V2 compresses keys and values into one smaller shared vector per token. Serving systems such as vLLM store the cache in fixed-size pages, like virtual memory, so many requests can share memory without fragmenting it.
+@ kvSize
+## Reusing a prompt
+If a new request starts with exactly the same tokens as an earlier one, those tokens' keys and values are already known, and prefill can skip them. Coding agents and chat apps send the same system prompt, tool definitions and conversation history on every turn, so this skips most of the work.
+The match must be an exact prefix. Through the layers, each token's key and value depend on every token before it. Change one early token and every cached entry after it is wrong and must be recomputed, even if the rest of the text is identical. Put stable text first and changing text last.
+@ kvReuse
+## In practice: Tern
+Tern, the author's local server for one Qwen 4 model (github.com/mari0d/tern), started from this problem. In the author's Ollama usage logs, requests with at most 20% of the input already cached waited a median of 228 seconds for the first token, against 1.6 seconds with at least 95% cached. Tern makes reuse explicit. A client names a cache session, and each response reports whether it hit that session's private checkpoint, a shared prefix of system prompt and tools, or nothing, and how many tokens it reused.
+Caching is also where determinism gets tested. With a fixed seed, Tern gives the same tokens for the same request and cache history, and its checks compare cold runs with cached ones. The course's Qwen case study shows the risk from the other side: its 446-token prompt was prefilled in groups of eight, and with mismatched GPU kernels, how the final tokens were grouped changed the answer.
+## A side channel
+A cache hit is fast and a miss is slow. If one cache is shared between users, timing shows whether a prompt prefix was already there, which means someone else sent it. In 2025, Gu and colleagues audited commercial APIs and detected caches shared globally across users at seven providers, including OpenAI. From timing alone they also found evidence that OpenAI's embedding model is a decoder-only transformer, which had not been public. A 2024 paper, "The Early Bird Catches the Leak", detected KV-cache hits by timing and recovered system prompts and other users' prompts token by token.
+> The fix is the usual one for shared caches: scope the cache to one user or one organisation, or accept that whatever sits in it can be probed.

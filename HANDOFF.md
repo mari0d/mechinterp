@@ -31,7 +31,7 @@ The owner is the learner: visual and mechanical, and they prefer pictures and th
 | `math/frame.js` | Shared by the course and side tutorials: drawing helpers, saved state (progress and background), analogies, body markup, widget player with Play. |
 | `math/widgets.js`, `geometry.js`, `reader.js`, `reader.in`, `styles.css` | Course reader. |
 | `first-experiment/train.py`, `lesson.in`, `workshop.in`, `workshop.js`, `wiring.js` | Toy model, experiment and workshop. `wiring()` takes an optional `story` for lesson 18's steps. |
-| `speculative/` | Side tutorial: `lesson.txt`, `reads.txt`, `widgets.js`, `page.in`, `build.py`, `test.js`. Builds `index.html`. |
+| `speculative/`, `kv-cache/`, `sae/` | Side tutorials. Each has `lesson.txt` (title, goal, optional `after:` line, then the body), `reads.txt` (checked references), `widgets.js` and `test.js`. `math/side.py` builds every `index.html` from the shared template `math/side.in`; `math/sidetest.js` is the shared Node harness (`sweep()` tries every control). To add one, create the folder and add its name to `TUTORIALS` in `side.py`, the loop in `check.sh` and the list in `math/test_browser.js`. |
 | `START-HERE.html`, `READING-GUIDE.md`, `math/Workbook.md`, `math/Solutions.md`, every other `.html` | Generated and tracked. Never edit by hand. |
 | `index.html`, `.nojekyll` | Hand-written Pages entry. |
 | `check.sh`, `.github/workflows/check.yml` | Build and test everything; CI. |

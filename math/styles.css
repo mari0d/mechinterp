@@ -161,3 +161,5 @@ button:active,.btn:active{transform:translateY(1px)}
 .choices{grid-template-columns:repeat(auto-fit,minmax(min(138px,100%),1fr))}.choice{padding:11px 12px}
 footer.site{text-align:center;font-size:13px;color:var(--sub);padding:22px 16px 40px;border-top:1px solid var(--line);max-width:1400px;margin:0 auto}
 @media print{footer.site{border:none;padding:10px 0}}
+.snippet{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:6px 10px;border-bottom:1px solid var(--line);font-size:13px}
+.snippet code{overflow-wrap:anywhere}.snippet mark{border-radius:3px;padding:0 2px;color:inherit}.snippet span{font:12px var(--mono);color:var(--sub)}

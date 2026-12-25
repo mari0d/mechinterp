@@ -1,0 +1,26 @@
+Sparse autoencoders
+How researchers split a model's internal vectors into features a person can name.
+after: lessons 4, 8 and 16
+## The problem: superposition
+Lesson 00 introduced features: things a model represents, usually as directions in its internal vectors. If every feature had its own neuron, you could read a model one number at a time. They don't. A model packs in more features than it has dimensions, as directions that are nearly perpendicular (lesson 4), and gets away with it because only a few features are active at once. So a single neuron often responds to several unrelated things.
+% superposition
+@ saePack
+## Undo the packing with a bigger, sparse dictionary
+A sparse autoencoder (SAE) is a small network trained to undo this packing. It takes an internal vector x of d numbers and rewrites it as m feature activations, where m is much larger than d and most activations are zero. Then it rebuilds x from the few active ones.
+= encode: f = ReLU(W_enc · x + b)      decode: x̂ = W_dec · f      train so that ‖x − x̂‖² + λ × Σ fᵢ is small
+ReLU keeps positive numbers and turns negative ones into zero. The first term asks for a faithful rebuild. The second, an L1 penalty, charges a price for every active feature, which pushes most of them to exactly zero; λ sets the price. Each column of W_dec is one feature's direction. The encoder is a projection onto those directions (lesson 8) followed by a threshold, and training is gradient descent (lessons 11–13).
+% dictionary
+@ saeCode
+## The price of sparsity
+λ trades two goals against each other. Raise it, and fewer features fire, so each one is easier to read, but the rebuild gets worse. Lower it, and the rebuild improves, but many features fire at once and lose their meaning. Whatever the SAE cannot rebuild is sometimes called dark matter: things the model represents that this dictionary missed.
+The L1 penalty also shrinks the activations that do fire, so an SAE tends to underestimate how strongly a feature is present. Newer designs avoid this. TopK SAEs keep only the k largest activations and drop the rest (OpenAI, 2024). JumpReLU SAEs learn a threshold for each feature and pass values above it through unchanged (Google DeepMind, 2024). The widget above lets you compare the two.
+## Naming a feature
+A trained SAE has thousands to millions of features, and none comes with a name. The usual first step is to look at the inputs where a feature fires most strongly and guess what they have in common. That is a probe, and like any probe it only shows correlation. A name is trusted only after an intervention: turn the feature up or down inside the model, and check that its behaviour changes the way the name predicts.
+% probe
+@ saeName
+## What has been found
+In 2023, Anthropic trained SAEs on a one-layer model (Towards Monosemanticity, the lesson 16 reading). In 2024 they scaled the method to a production model, Claude 3 Sonnet. Among millions of features they reported several about security: an unsafe-code feature that fired on security vulnerabilities, a code-error feature that fired on bugs and exceptions, and a backdoor feature that fired on discussions of backdoors. The unsafe-code feature even fired on images of people bypassing security measures. Turning features up changed the model's behaviour to match.
+Google DeepMind released Gemma Scope, an open set of JumpReLU SAEs for all layers of Gemma 2 2B and 9B. Neuronpedia lets you browse features from many SAEs in your browser.
+## Cautions
+Features depend on the dictionary. Train a bigger SAE and one feature can split into several narrower ones. A general feature can also be absorbed by more specific ones and stop firing where you expect it to (A is for Absorption, a lesson 16 reading). The rebuild is never perfect, so an SAE explanation covers only part of what the model does. And a name read off top examples is a hypothesis until an intervention confirms it.
+> For security work this cuts both ways. A feature that seems to detect backdoors could be a useful monitor, but a monitor built on a misnamed feature fails silently.

@@ -1,5 +1,6 @@
 Speculative decoding
 Make a big model write faster without changing what it writes.
+after: lesson 00
 ## Why writing is slow
 A language model writes one token at a time (see lesson 00 of the course). Each new token needs a full pass through the model, and each pass has to read every weight from memory. For a large model that is tens of gigabytes per token. The chip can do arithmetic far faster than it can fetch those weights, so most of its arithmetic units sit idle, waiting on memory.
 Here is the useful fact. Checking several tokens in one pass costs about the same as producing one, because the weights are read once and reused for every position. This is how a model reads your whole prompt in one go. One caveat: in a mixture-of-experts model, each token uses only some of the weights, so several positions can need more weights than one, and the saving is smaller.

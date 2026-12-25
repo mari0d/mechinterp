@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sparse autoencoders · Mechinterp</title>
+<style>:root{--ink:#183337;--sub:#496568;--brand:#006a55;--warm:#a7401c;--line:#d3ded7;--paper:#faf9f4;--mint:#e6f3ed;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.62 system-ui,sans-serif}
+a{color:var(--brand);text-underline-offset:3px}
+a:hover{color:var(--warm)}
+button,input,select{font:inherit}
+button,.btn,select{cursor:pointer;background:white;border:1px solid #a1b2ae;border-radius:7px;color:var(--ink);padding:8px 13px;font-weight:620;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{background:#f0f7f2;color:#064c3e;border-color:var(--brand)}
+.primary{background:var(--brand);color:white;border-color:var(--brand)}
+.primary:hover{background:#004837;color:white}
+:focus-visible{outline:3px solid #d97833;outline-offset:4px}
+header,.top,.logo,.row,.end,.spread{display:flex;align-items:center;gap:14px}
+header{min-height:64px;position:sticky;top:0;background:#133c39;color:white;justify-content:space-between;padding:10px clamp(16px,3vw,52px);z-index:3}
+header a{color:#fff;text-decoration:none;font-weight:600}
+header a:hover{color:#f2c8a9}
+.logo{font-size:19px;gap:9px}
+.logo span{color:#b2d3c9;font-weight:450;font-size:15px}
+.top{font-size:14px;gap:25px}
+#menu{display:none}
+.shell{display:grid;grid-template-columns:276px minmax(0,1fr);max-width:1400px;margin:auto}
+aside{position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:22px 16px 36px;border-right:1px solid var(--line);scrollbar-width:thin}
+.progress{padding:5px 10px}
+progress{display:block;appearance:none;width:100%;height:6px;margin-top:10px;accent-color:var(--brand);background:#dce5df;border:none;border-radius:5px;overflow:hidden}
+progress::-webkit-progress-bar{background:#dce5df}
+progress::-webkit-progress-value{background:var(--brand)}
+nav a{display:flex;gap:10px;line-height:1.34;padding:8px 10px;text-decoration:none;border-radius:6px;color:#325253;font-size:14px}
+nav a span{font:12px/1.6 var(--mono);color:var(--sub)}
+nav a:hover{background:#f1efe5}
+nav a[aria-current]{background:#d8ebe3;color:#00523e;font-weight:650}
+nav .num{padding:21px 10px 5px;font-size:11px}
+.num{font:650 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--brand)}
+main{max-width:920px;width:100%;margin:0 auto;padding:46px clamp(22px,5vw,74px) 82px;min-width:0;outline:none}
+h1,h2,h3,p{margin:0 0 14px}
+h1{font:normal clamp(37px,4.7vw,57px)/1.07 Georgia,serif;letter-spacing:-.035em;margin:12px 0 18px;text-wrap:balance}
+h2{font-size:23px;line-height:1.25;letter-spacing:-.03em;margin-top:34px}
+h3{font-size:17px;line-height:1.35}
+.lead{font-size:19px;color:var(--sub);line-height:1.5;max-width:64ch}
+.small,small{font-size:14px;color:var(--sub)}
+.formula{padding:10px 16px;margin:0;background:#edf1ee;border-left:3px solid #427c70;font:15px/1.6 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
+.formula+p{margin-top:15px}
+.tip{border-left:3px solid #c66b39;padding:12px 18px;margin:21px 0;background:#f7efe3}
+.interactive,.box,.problem,details.reading{border:1px solid var(--line);border-radius:12px;background:white;padding:20px;margin:15px 0}
+.interactive{border-top:3px solid var(--brand);margin:26px 0}
+.interactive h3{margin:7px 0}
+.interactive .spread{margin-bottom:12px}
+.spread,.end{justify-content:space-between}
+.row,.end,.spread{flex-wrap:wrap}
+.end{margin-top:35px;border-top:1px solid var(--line);padding-top:20px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cols .box{margin:0}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:16px;margin:13px 0}
+.controls label{display:block;font-size:14px;font-weight:580;min-width:0}
+.controls output{float:right;font-family:var(--mono);color:var(--brand)}
+input[type=range]{display:block;width:100%;margin:10px 0 5px;accent-color:var(--brand);cursor:pointer}
+.controls select{display:block;width:100%;font-size:15px;margin-top:4px}
+.readout{background:var(--mint);border-radius:8px;padding:14px 16px;font:15px/1.7 var(--mono);overflow-wrap:anywhere}
+.readout span{display:block}
+.live p{font-size:14px;margin:10px 0 0;color:var(--sub)}
+svg.graph{display:block;width:100%;max-width:530px;height:auto;margin:6px auto}
+.track{height:13px;background:#e2e9e6;border-radius:4px;overflow:hidden}
+.fill{height:100%;background:var(--brand)}
+.barrow{display:grid;grid-template-columns:83px minmax(25px,1fr) 79px;gap:9px;align-items:center;font:14px var(--mono);margin:10px 0}
+.barrow span:last-child{text-align:right}
+details{margin:11px 0 0}
+summary{cursor:pointer;color:var(--brand);font-weight:620}
+details p{margin:10px 0 0}
+.problem label{display:block;margin-bottom:12px;font-weight:580}
+.problem .num{display:block;margin-bottom:7px}
+.problem.done{border-left:4px solid var(--brand)}
+.problem input{border:1px solid #819a95;background:#fff;padding:9px 10px;max-width:100%;min-width:0;flex:1 1 160px;border-radius:6px;font:15px/1.6 var(--mono)}
+.feedback{color:var(--warm);font-weight:600;margin:6px 0 0;font-size:14px}
+.feedback.ok{color:var(--brand)}
+.problem details{font-size:15px}
+#resultList,.box ul{padding-left:20px}
+li{margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:10px 8px}
+th{color:var(--sub)}
+.reading summary{font-weight:600}
+.cover{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(130px,1fr);align-items:center;gap:18px}
+.cover svg{width:100%;height:auto}
+.cover h1{font-size:clamp(42px,4.55vw,58px)}
+code{font-family:var(--mono);font-size:.92em}
+@media(max-width:910px){
+.shell{display:block}aside{display:none;position:fixed;top:64px;background:var(--paper);width:min(96vw,340px);z-index:2;box-shadow:8px 13px 30px #122e3330}
+aside.open{display:block}#menu{display:inline-block;padding:5px 9px}.top{gap:12px}.logo span{display:none}
+main{padding-top:29px}
+}
+@media(max-width:610px){header{gap:9px}.logo{font-size:16px}.top{font-size:13px}#lablink{display:none}.cols,.cover{grid-template-columns:1fr}.cover svg{display:none}main{padding:25px 16px 65px}.box,.interactive,.problem,details.reading{padding:15px}.num{font-size:11px}.lead{font-size:17px}.formula{font-size:14px}.controls{grid-template-columns:1fr}.row{gap:9px}table{font-size:14px}td,th{padding:9px 4px}}
+@media print{header,aside,button,.controls,.end,.problem input,.feedback,.row,.cover svg{display:none!important}.shell{display:block}main{padding:0;max-width:none}body{font-size:11pt;background:white}.box,.interactive,.problem,.formula{break-inside:avoid}h1{font-size:26pt}h2{break-after:avoid}details:not([open]){display:none}}
+.draggable svg.graph{touch-action:none;cursor:crosshair;user-select:none}
+.handle{cursor:grab}
+.draggable:active .handle{cursor:grabbing}
+@media(max-width:610px){.draggable svg.graph{max-width:none;width:125%;margin-left:-12.5%;clip-path:inset(0 10%)}.draggable{overflow:hidden}}
+.live .step{background:#f7efe3;border-left:3px solid #c66b39;border-radius:0 8px 8px 0;padding:11px 15px;margin:12px 0;font-size:15px;color:var(--ink);line-height:1.55;min-height:5.4em}
+.wiring .later{opacity:.18}
+.wiring .now{animation:reveal .7s ease both}
+.wiring .now .flow{stroke-dasharray:1 1;stroke-dashoffset:1;animation:draw 1.1s ease .15s forwards}
+.wiring .dot{opacity:.9}
+@keyframes reveal{from{opacity:0}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.wiring .now,.wiring .now .flow{animation:none;stroke-dasharray:none}.wiring .dot{display:none}}
+/* Colour by part of the course. reader.js sets data-group on the page, the sidebar and the journey strip. */
+:root{--accent:var(--brand);--tint:#d8ebe3}
+[data-group="1"]{--accent:#ad4a1f;--tint:#f8e7dc}
+[data-group="2"]{--accent:#006a55;--tint:#d8ebe3}
+[data-group="3"]{--accent:#84477c;--tint:#f2e4f0}
+[data-group="4"]{--accent:#3d57a0;--tint:#e1e8f7}
+[data-group="5"]{--accent:#8a5a00;--tint:#f6ead1}
+body{background:var(--paper) radial-gradient(#e4e2d5 1px,transparent 1.2px) 0 0/22px 22px}
+header{background:linear-gradient(100deg,#133c39 0%,#164a45 60%,#1b544c 100%);box-shadow:0 1px 0 #0d2b29,0 6px 18px -10px #0d2b2999}
+main .num,nav .num{color:var(--accent)}
+nav a{align-items:baseline;transition:background .15s,color .15s}
+nav a[aria-current]{background:var(--tint);color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.dots{margin-left:auto;display:flex;gap:3px;align-self:center;padding-left:6px}
+.dots b{width:6px;height:6px;border-radius:50%;background:#d3ddd8;transition:background .3s,transform .3s}
+.dots b.on{background:var(--accent)}
+.journey{display:flex;gap:4px;margin:0 0 26px}
+.journey a{flex:1;height:9px;border-radius:5px;position:relative;background:color-mix(in srgb,var(--accent) 16%,#fff);transition:transform .15s,background .2s}
+.journey a::before{content:"";position:absolute;inset:-8px 0}
+.journey a.some{background:color-mix(in srgb,var(--accent) 50%,#fff)}
+.journey a.done{background:var(--accent)}
+.journey a.here{background:var(--accent);outline:2px solid var(--ink);outline-offset:2px}
+.journey a:hover{transform:scaleY(1.7)}
+.journey span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+main h2::before{content:"";display:inline-block;width:.42em;height:.42em;border-radius:2px;background:var(--accent);margin-right:.5em;vertical-align:.14em;transform:rotate(45deg)}
+.formula{border-left-color:var(--accent)}
+.interactive{border-top-color:var(--accent);box-shadow:0 1px 2px #1233370a,0 14px 34px -18px #12333740}
+.interactive .num{display:inline-flex;align-items:center;gap:7px}
+.interactive .spread>.num::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--tint);animation:pulse 2.4s ease-in-out infinite}
+.box,.problem,details.reading{box-shadow:0 1px 2px #1233370a}
+.problem.done{border-left-color:var(--accent);background:linear-gradient(90deg,var(--tint),#fff 40%)}
+.readout{background:var(--tint)}
+.cover svg path{stroke-dasharray:420;stroke-dashoffset:420;animation:draw 1.4s ease forwards}
+.cover svg path:nth-of-type(3){animation-delay:.35s}.cover svg path:nth-of-type(4){animation-delay:.8s}.cover svg path:nth-of-type(5){animation-delay:1.2s}
+.cover svg path[fill]:not([fill=none]){stroke-dasharray:none;animation:reveal 1.2s ease .9s both}
+button,.btn{transition:background .15s,border-color .15s,transform .1s}
+button:active,.btn:active{transform:translateY(1px)}
+@keyframes pulse{50%{box-shadow:0 0 0 7px transparent}}
+@media (prefers-reduced-motion:reduce){.cover svg path{animation:none;stroke-dasharray:none}.interactive .spread>.num::before{animation:none}}
+@media print{.journey,.dots{display:none}body{background:white}}
+.cover svg pattern path{animation:none;stroke-dasharray:none}
+.shell{grid-template-columns:292px minmax(0,1fr)}
+.dots{gap:2px}.dots b{width:5px;height:5px}
+.cover svg path[stroke-dasharray]{stroke-dasharray:5 6;stroke-dashoffset:0;animation:reveal .6s ease 1.2s both}
+.primary.small{color:#fff}
+.further{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px;margin:12px 0 8px}
+.pick{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 1px 2px #1233370a;transition:transform .15s,box-shadow .15s}
+.pick:hover{transform:translateY(-2px);box-shadow:0 12px 28px -16px #12333755}
+.pick h3{margin:8px 0 2px}.pick h3 a{text-decoration:none}.pick p{font-size:15px;margin:8px 0 0}
+.kind{display:inline-block;font:650 11px/1.6 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);background:var(--tint);border-radius:5px;padding:1px 7px}
+.picker{margin:30px 0 8px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px;margin:14px 0}
+.choice{text-align:left;display:flex;flex-direction:column;gap:3px;padding:12px 14px;font-weight:400;border-radius:10px;background:#fff}
+.choice strong{font-weight:650}.choice span{font-size:13px;color:var(--sub)}
+.choice[aria-pressed=true]{border-color:var(--accent);background:var(--tint);box-shadow:inset 0 0 0 1px var(--accent)}
+.tip.analogy{border-left-color:var(--accent);background:linear-gradient(90deg,var(--tint),#fff 70%)}
+.tip.analogy .num{margin-bottom:6px}.tip.analogy p{margin:6px 0 0}
+.bgnote{display:block;margin-top:10px;font-size:12px;color:var(--sub);text-decoration:none}
+.bgnote:hover{color:var(--brand)}
+.choices{grid-template-columns:repeat(auto-fit,minmax(min(138px,100%),1fr))}.choice{padding:11px 12px}
+footer.site{text-align:center;font-size:13px;color:var(--sub);padding:22px 16px 40px;border-top:1px solid var(--line);max-width:1400px;margin:0 auto}
+@media print{footer.site{border:none;padding:10px 0}}
+.snippet{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:6px 10px;border-bottom:1px solid var(--line);font-size:13px}
+.snippet code{overflow-wrap:anywhere}.snippet mark{border-radius:3px;padding:0 2px;color:inherit}.snippet span{font:12px var(--mono);color:var(--sub)}
+
+.solo{max-width:920px}
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="../START-HERE.html" aria-label="Course home"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 27H29M5 29V3M5 27L23 6M17 6H23V12" stroke="currentColor" stroke-width="2.5" fill="none"/><circle cx="22" cy="21" r="4" fill="#eb9769"/></svg> Mechinterp <span> / &nbsp; Side tutorial</span></a>
+<div class="top"><a href="../START-HERE.html">← Math studio</a><a href="../START-HERE.html#further">Go further</a></div>
+</header>
+<main id="page" class="solo" data-group="0"></main>
+<footer class="site">© 2026 mari0d · Course content <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Code <a href="https://github.com/mari0d/mechinterp/blob/main/LICENSE">MIT</a> · <a href="https://github.com/mari0d/mechinterp">Source</a></footer>
+<noscript>This page needs JavaScript for its widgets. The text is in lesson.txt in this folder.</noscript>
+<script>
+'use strict';
+const lessonData={"title": "Sparse autoencoders", "goal": "How researchers split a model's internal vectors into features a person can name.", "after": "lessons 4, 8 and 16", "body": ["## The problem: superposition", "Lesson 00 introduced features: things a model represents, usually as directions in its internal vectors. If every feature had its own neuron, you could read a model one number at a time. They don't. A model packs in more features than it has dimensions, as directions that are nearly perpendicular (lesson 4), and gets away with it because only a few features are active at once. So a single neuron often responds to several unrelated things.", "% superposition", "@ saePack", "## Undo the packing with a bigger, sparse dictionary", "A sparse autoencoder (SAE) is a small network trained to undo this packing. It takes an internal vector x of d numbers and rewrites it as m feature activations, where m is much larger than d and most activations are zero. Then it rebuilds x from the few active ones.", "= encode: f = ReLU(W_enc · x + b)      decode: x̂ = W_dec · f      train so that ‖x − x̂‖² + λ × Σ fᵢ is small", "ReLU keeps positive numbers and turns negative ones into zero. The first term asks for a faithful rebuild. The second, an L1 penalty, charges a price for every active feature, which pushes most of them to exactly zero; λ sets the price. Each column of W_dec is one feature's direction. The encoder is a projection onto those directions (lesson 8) followed by a threshold, and training is gradient descent (lessons 11–13).", "% dictionary", "@ saeCode", "## The price of sparsity", "λ trades two goals against each other. Raise it, and fewer features fire, so each one is easier to read, but the rebuild gets worse. Lower it, and the rebuild improves, but many features fire at once and lose their meaning. Whatever the SAE cannot rebuild is sometimes called dark matter: things the model represents that this dictionary missed.", "The L1 penalty also shrinks the activations that do fire, so an SAE tends to underestimate how strongly a feature is present. Newer designs avoid this. TopK SAEs keep only the k largest activations and drop the rest (OpenAI, 2024). JumpReLU SAEs learn a threshold for each feature and pass values above it through unchanged (Google DeepMind, 2024). The widget above lets you compare the two.", "## Naming a feature", "A trained SAE has thousands to millions of features, and none comes with a name. The usual first step is to look at the inputs where a feature fires most strongly and guess what they have in common. That is a probe, and like any probe it only shows correlation. A name is trusted only after an intervention: turn the feature up or down inside the model, and check that its behaviour changes the way the name predicts.", "% probe", "@ saeName", "## What has been found", "In 2023, Anthropic trained SAEs on a one-layer model (Towards Monosemanticity, the lesson 16 reading). In 2024 they scaled the method to a production model, Claude 3 Sonnet. Among millions of features they reported several about security: an unsafe-code feature that fired on security vulnerabilities, a code-error feature that fired on bugs and exceptions, and a backdoor feature that fired on discussions of backdoors. The unsafe-code feature even fired on images of people bypassing security measures. Turning features up changed the model's behaviour to match.", "Google DeepMind released Gemma Scope, an open set of JumpReLU SAEs for all layers of Gemma 2 2B and 9B. Neuronpedia lets you browse features from many SAEs in your browser.", "## Cautions", "Features depend on the dictionary. Train a bigger SAE and one feature can split into several narrower ones. A general feature can also be absorbed by more specific ones and stop firing where you expect it to (A is for Absorption, a lesson 16 reading). The rebuild is never perfect, so an SAE explanation covers only part of what the model does. And a name read off top examples is a hypothesis until an intervention confirms it.", "> For security work this cuts both ways. A feature that seems to detect backdoors could be a useful monitor, but a monitor built on a misnamed feature fails silently."]};
+const reads=[["Read", "Toy Models of Superposition", "Nelson Elhage and colleagues · Anthropic, 2022", "https://transformer-circuits.pub/2022/toy_model/index.html", "Why and when models pack more features than dimensions, with small models you can reason about completely."], ["Read", "Towards Monosemanticity: Decomposing Language Models With Dictionary Learning", "Trenton Bricken and colleagues · Anthropic, 2023", "https://transformer-circuits.pub/2023/monosemantic-features/index.html", "The first large SAE study, on a one-layer model, with an interactive feature browser."], ["Read", "Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet", "Adly Templeton and colleagues · Anthropic, 2024", "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html", "SAEs on a production model, including the unsafe-code and backdoor features, and steering with features."], ["Read", "Scaling and evaluating sparse autoencoders", "Leo Gao and colleagues · OpenAI, 2024", "https://arxiv.org/abs/2406.04093", "TopK SAEs and how to measure an SAE's quality as it grows."], ["Read", "Jumping Ahead: Improving Reconstruction Fidelity with JumpReLU Sparse Autoencoders", "Senthooran Rajamanoharan and colleagues · Google DeepMind, 2024", "https://arxiv.org/abs/2407.14435", "A per-feature threshold that fixes shrinkage and improves the sparsity–fidelity trade-off."], ["Read", "Gemma Scope: Open Sparse Autoencoders Everywhere All At Once on Gemma 2", "Tom Lieberum and colleagues · Google DeepMind, 2024", "https://arxiv.org/abs/2408.05147", "Open SAEs for every layer of Gemma 2 2B and 9B, for your own experiments."], ["Explore", "Neuronpedia", "Neuronpedia", "https://www.neuronpedia.org/", "Browse and search SAE features from many models, with top examples and steering."], ["Read", "A is for Absorption: Studying Feature Splitting and Absorption in Sparse Autoencoders", "David Chanin and colleagues · 2024", "https://arxiv.org/abs/2409.14507", "Why a feature can stop firing where its name says it should."]];
+const analogies={"blackbox": ["Studying a system nobody can explain from the inside", "Think of a dish you can only taste. Tasting tells you what it is like. Cooking it again while leaving out or swapping one ingredient at a time tells you what each one does. A trained model is like that dish, except its ingredients are millions of numbers.", "Think of a library you only have as a minified bundle with no source or docs. Calling it tells you what it does. Stepping through it in a debugger and changing one value at a time tells you how. A trained model is like that bundle, except its logic is millions of numbers.", "Think of a program you only have as a compiled binary. Running it tells you what it does. Disassembling it and patching one instruction at a time tells you how. A trained model is like that binary, except that its instructions are millions of numbers.", "Think of a cell or an organism. Observing it tells you what it does. Knocking out or swapping one component at a time and measuring the effect tells you how. Interpretability borrows this language directly: knockouts, lesions, ablations. A trained model is the organism, and its parts are millions of numbers.", "Think of a circuit board with no schematic. Powering it up tells you what it does. Probing one trace at a time and driving one line to a known value tells you how. A trained model is that board, except its components are millions of numbers."], "patching": ["Patching: copy one internal value from a different run into this one, keep everything else fixed, and see whether the answer changes.", "Like baking two loaves that differ in one ingredient, then swapping just one step of the process from one loaf into the other to see if that step explains the difference.", "Like pausing at a breakpoint, overwriting one variable with the value it had in a different run, and continuing to see whether the output changes.", "Like patching one instruction or flipping one branch condition in a binary, then rerunning it to see whether the behaviour changes.", "Like a transplant experiment: move one component from a donor into a host, hold everything else fixed and measure the change.", "Like capturing the signal on one line in a different board state and injecting it back onto that line, then watching whether the output changes."], "ablation": ["Ablation: remove one part, often by setting its output to zero, and see what stops working.", "Like leaving one ingredient out entirely and seeing whether the dish still works.", "Like commenting out one function call, or making it return zero, and rerunning the tests.", "Like NOPing out a call and seeing which behaviour disappears.", "Like a gene knockout or a lesion study: remove the part and see what the organism can no longer do.", "Like holding one line low, or lifting a component, and seeing which function stops working."], "probe": ["Probe: read what one part holds, along one direction, without changing anything. Reading is correlation; only an intervention shows the part is actually used.", "Like reading a thermometer at one spot in an oven: it tells you the temperature there, not whether that spot affects the bread.", "Like a watch expression in a debugger: it shows a value at a chosen point, not whether later code depends on it.", "Like setting a breakpoint and inspecting a register: you see what is stored there, not whether the program actually uses it.", "Like a recording electrode: it measures a signal, which is correlation. Showing cause needs an intervention.", "Like a scope probe on a trace: you see the signal there, not whether the rest of the circuit depends on it."], "attribution": ["Attribution: trace how much each earlier part contributed to the final answer.", "Like working out how much of a dish's saltiness came from each ingredient by following each one through the recipe.", "Like a profiler's call graph or a data-flow trace: which inputs and functions contributed to this output, and by how much.", "Like taint tracking: mark the inputs and follow which ones flow into the output, and through which code.", "Like tracing a labelled isotope through a metabolic pathway to see where it ends up and in what amount.", "Like following a signal path through the schematic from the input pin to the output, noting the gain at each stage."], "superposition": ["Superposition: a set of internal numbers encodes more features than it has dimensions, so each number can mean several things depending on context.", "Like a word with several meanings, such as \"bank\" for a river or for money. Context tells you which one is meant.", "Like packing several flags into one integer, or a union type whose meaning depends on another field.", "Like an overloaded field in a packed protocol structure: the same bytes mean different things depending on other fields.", "Like a single neuron that responds to several unrelated stimuli, or overlapping voices in one recording that have to be unmixed.", "Like a multiplexed bus: the same wires carry different signals depending on the address or time slot."], "noise": ["Noise floor: how much results move when nothing was changed. An effect only counts if it is bigger than this.", "Like weighing yourself twice in a row: if the scale moves half a kilo on its own, a 200-gram change means nothing.", "Like a flaky test: rerun it and measure how often it fails on its own before believing a fix worked.", "Like a flaky crash: confirm it reproduces reliably, and rule out your own instrumentation, before trusting a patch that seems to fix it.", "Like measuring instrument noise and running an untreated control before reporting an effect.", "Like measuring the noise floor on the scope before deciding a small blip is real."], "speculation": ["Speculation: do cheap work ahead on a guess, check it all at once, and throw away whatever turned out wrong.", "Like an assistant who drafts the next few sentences of a letter in the boss's style. The boss reads them all at once, keeps everything up to the first sentence they would have written differently, and writes that one themselves.", "Like optimistic concurrency or speculative prefetching: proceed on the likely outcome, validate in one batch, and roll back on a conflict.", "Like speculative execution in a CPU: the branch predictor guesses, the core runs ahead, and mispredicted work is discarded. As with Spectre, discarded work can still leak through timing.", "Like a fast screening test followed by one confirmatory assay that checks a whole batch of candidates at once and keeps only those that pass.", "Like branch prediction in a pipelined processor: fetch and execute ahead on the predicted path, and flush the pipeline on a mispredict."], "cache": ["Caching: keep results that will not change, so they are never computed twice.", "Like keeping notes on every page of a book as you read, so each new page only needs new notes instead of a re-read from the start.", "Like memoisation: store each result keyed by its input, and look it up instead of recomputing it.", "Like any shared cache, it speeds things up and leaks timing: a hit is faster than a miss, so an observer can tell what was already there, as in Flush+Reload.", "Like keeping the intermediate results of a long analysis pipeline, so a rerun only recomputes the stages whose inputs changed.", "Like a CPU cache: keep recently used data near the core so it need not be fetched from slow memory again."], "dictionary": ["Sparse dictionary: describe each vector as a few active entries from a large catalogue of directions.", "Like describing a dish by the handful of ingredients it actually contains, chosen from a pantry of thousands, instead of by a list of chemical measurements.", "Like turning a packed bit field back into named flags: most flags are off, and each one that is on means something you can name.", "Like recovering symbols for a stripped binary: anonymous addresses become a large table of named functions, and any one trace calls only a few of them.", "Like spectral unmixing: express a measured signal as a few active components from a large library of reference spectra.", "Like decoding a multiplexed bus back into separate named signals, only a few of which are active at once."]};
+// One coordinate system for the SVG grid, the handles and pointer inversion.
+const gridCenter=[225,136], halfGrid=116;
+const plots={
+  vectors:{offset:[3,4]},cosine:{},matrix:{},projection:{},
+  basis:{basis:true},eigen:{radius:9},svd:{radius:13}
+};
+function gridPoint(name,x,y){
+  const {radius=7,offset=[0,0],basis}=plots[name];
+  if(basis)[x,y]=[x+y,x-y];
+  return [gridCenter[0]+(x+offset[0])*halfGrid/radius,gridCenter[1]-(y+offset[1])*halfGrid/radius];
+}
+function gridValues(name,sx,sy,fields){
+  const {radius=7,offset=[0,0],basis}=plots[name];
+  let x=(sx-gridCenter[0])*radius/halfGrid-offset[0],y=(gridCenter[1]-sy)*radius/halfGrid-offset[1];
+  if(basis)[x,y]=[(x+y)/2,(x-y)/2];
+  return [x,y].map((v,i)=>{
+    const [,lo,hi,step]=fields[i];
+    return Math.max(lo,Math.min(hi,lo+step*Math.round((v-lo)/step)));
+  });
+}
+function withHandle(name,values,markup){
+  if(!plots[name])return markup;
+  const [x,y]=gridPoint(name,...values);
+  return markup.replace('</svg>','<g class="handle" transform="translate('+x+' '+y+')">'+
+    '<circle r="15" fill="transparent"/><circle r="7" fill="#fff" stroke="#133c39" stroke-width="2.5"/>'+
+    '<circle r="3" fill="#006a55"/></g></svg>');
+}
+function connectPlot(name,fields,inputs,out,update){
+  if(!plots[name])return;
+  // The output container survives replacement of its SVG during a drag.
+  let active=null;
+  const move=e=>{
+    if(active!==e.pointerId)return;
+    const graph=out.querySelector('svg');
+    const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(graph.getScreenCTM().inverse());
+    gridValues(name,pt.x,pt.y,fields).forEach((v,i)=>inputs[i].value=v);
+    update();
+  };
+  out.onpointerdown=e=>{
+    if(e.button!==0||active!==null||!e.target.closest('svg'))return;
+    e.preventDefault();
+    active=e.pointerId;
+    out.setPointerCapture(active);
+    move(e);
+  };
+  out.onpointermove=move;
+  out.onpointerup=out.onpointercancel=out.onlostpointercapture=e=>{
+    if(active===e.pointerId)active=null;
+  };
+}
+function sweep(deg){
+  const angle=deg*Math.PI/180,x=2*Math.cos(angle),y=2*Math.sin(angle);
+  const a=3*x+y,b=x+3*y;
+  const aligned=Math.abs(x*b-y*a)<1e-10;
+  const stretch=Math.hypot(a,b)/2;
+  const k=halfGrid/9;
+  let guides='<circle cx="225" cy="136" r="'+2*k+'" stroke="'+grey+'" fill="none"/>';
+  for(const sign of [-1,1]){
+    const d=8*k/Math.SQRT2;
+    guides+='<path d="M'+(225-d)+' '+(136+sign*d)+'L'+(225+d)+' '+(136-sign*d)+'" stroke="'+teal+'" stroke-dasharray="4 5"/>';
+    for(const dir of [-1,1])guides+='<circle cx="'+(225+dir*d/4)+'" cy="'+(136+dir*sign*d/4)+'" r="4" fill="'+teal+'"/>';
+  }
+  return vectorPlot([[a,b,rust],[x,y,blue]],'Blue travels around the circle. Orange is Ax. Green dots mark the four alignments on two lines.',9,guides)+
+    read(deg+'°   ·   x = '+pair(x,y)+'   ·   Ax = '+pair(a,b),
+      aligned?'Aligned · eigenvalue '+f(stretch):'Direction changed · length multiplied by '+f(stretch));
+}
+function setupSweep(){
+  const slider=el('angle'),redraw=()=>el('rotation').innerHTML=sweep(Number(slider.value));
+  slider.oninput=redraw;
+  el('align').onclick=()=>{
+    slider.value=[45,135,225,315].find(d=>d>Number(slider.value))??45;
+    redraw();
+  };
+  redraw();
+}
+
+// Shared page frame for the course and the side tutorials: drawing helpers, saved
+// settings (progress and background), analogies, lesson body markup and the widget player.
+const f=(x,n=3)=>String(Number(x.toFixed(n))).replace('-','−');
+const pair=(x,y)=>'['+f(x)+', '+f(y)+']';
+const pct=x=>f(100*x,2)+'%';
+const read=(...lines)=>'<div class="readout">'+lines.map(line=>'<span>'+line+'</span>').join('')+'</div>';
+const note=s=>'<p>'+s+'</p>';
+const teal='#006a55', rust='#b8471a', blue='#425aa2';
+function bars(rows){
+  return rows.map(([name,v,color=teal])=>'<div class="barrow"><span>'+name+'</span><div class="track"><div class="fill" style="background:'+color+';width:'+pct(v)+'"></div></div><span>'+pct(v)+'</span></div>').join('');
+}
+const plum='#84477c', ink='#172d32', grey='#95a9a5';
+const svg=(w,h,label,body)=>'<svg class="graph" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+label+'" font-size="13" font-family="ui-monospace,Consolas,monospace">'+body+'</svg>';
+const tip=(x,y,angle,color)=>'<path d="M0 0L-9 -4L-9 4Z" fill="'+color+'" transform="translate('+x+' '+y+') rotate('+angle+')"/>';
+const label=(x,y,t,extra='')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" '+extra+'>'+t+'</text>';
+const sig=s=>1/(1+Math.exp(-s));
+const dot=(a,b)=>a.reduce((total,x,i)=>total+x*b[i],0);
+const el=id=>document.getElementById(id);
+const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const key='mechinterp-math-v1';
+// Background picker: examples in the learner's own terms. Order matches analogies.txt columns.
+const backgrounds=[
+ ['curious','Curious newcomer','Everyday examples · the default'],
+ ['developer','Software developer','Debuggers, tests, profilers'],
+ ['security','Security researcher','Reverse engineering, patching, tracing'],
+ ['science','Scientist or data analyst','Experiments, controls, measurement'],
+ ['hardware','Hardware or electronics engineer','Scopes, signals, schematics']
+];
+let state={solved:{},last:1},storageOK=true;
+try{
+  const data=JSON.parse(localStorage.getItem(key));
+  if(data&&data.solved&&Number.isInteger(data.last)&&data.last>=1&&data.last<=18)state=data;
+  if(state.background&&!backgrounds.some(b=>b[0]===state.background))delete state.background;
+  localStorage.setItem(key,JSON.stringify(state));
+}catch(e){storageOK=false}
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){storageOK=false}}
+function drawDemo(name,target){
+  const [label,prompt,fields,render,opts={}]=demos[name];
+  const controls=fields.map(([text,a,b,step,init],i)=>{
+    let id=target+'-i'+i;
+    if(Array.isArray(a))return '<label>'+text+'<select id="'+id+'">'+a.map((s,j)=>'<option value="'+j+'" '+(j===b?'selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label>';
+    return '<label for="'+id+'">'+text+'<output id="'+id+'-o" for="'+id+'"></output><input id="'+id+'" type="range" min="'+a+'" max="'+b+'" step="'+step+'" value="'+init+'"></label>';
+  }).join('');
+  el(target).innerHTML='<div class="spread"><span class="num">Try it</span><span class="row">'+(opts.play===undefined?'':'<button class="small primary" id="'+target+'-play">▶ Play</button>')+'<button class="small" id="'+target+'-reset">Reset</button></span></div><h3>'+label+'</h3><p>'+prompt+'</p><div class="controls">'+controls+'</div><div class="live" aria-live="polite" id="'+target+'-out"></div>';
+  const inputs=fields.map((_,i)=>el(target+'-i'+i));
+  const out=el(target+'-out');
+  if(plots[name]){
+    out.classList.add('draggable');
+    if(out.insertAdjacentHTML)out.insertAdjacentHTML('beforebegin','<p class="small">Drag the ring or tap the grid. Use the sliders for keyboard control. Values snap to the slider steps and limits.</p>');
+    connectPlot(name,fields,inputs,out,update);
+  }
+  function update(){
+    inputs.forEach(inp=>{if(inp.type==='range')el(inp.id+'-o').textContent=inp.value});
+    const values=inputs.map(inp=>Number(inp.value));
+    out.innerHTML=withHandle(name,values,render(...values));
+  }
+  // Play walks one slider from its first to its last step. Touching that slider stops it.
+  let timer=null;
+  const playButton=opts.play===undefined?null:el(target+'-play');
+  const stop=()=>{if(timer===null)return;clearInterval(timer);timer=null;playButton.textContent='▶ Play'};
+  if(playButton)playButton.onclick=()=>{
+    const step=inputs[opts.play];
+    if(timer!==null)return stop();
+    if(+step.value>=+step.max)step.value=step.min;
+    update();
+    playButton.textContent='❚❚ Pause';
+    timer=setInterval(()=>{
+      if(!step.isConnected||+step.value>=+step.max)return stop();
+      step.value=+step.value+1;update();
+      if(+step.value>=+step.max)stop();
+    },3200);
+  };
+  inputs.forEach((inp,i)=>inp.addEventListener('input',()=>{if(i===opts.play)stop();update()}));
+  el(target+'-reset').onclick=()=>{stop();inputs.forEach((inp,i)=>inp.value=Array.isArray(fields[i][1])?fields[i][2]:fields[i][4]);update()};
+  update();
+}
+function analogy(key){
+  const i=Math.max(0,backgrounds.findIndex(b=>b[0]===state.background)),[gloss,...texts]=analogies[key];
+  // With no choice made, everyday examples are the quiet default: no prompt to choose.
+  return '<div class="tip analogy"><div class="num">'+(state.background?'In your terms · '+esc(backgrounds[i][1]):'In everyday terms')+'</div><p><strong>'+esc(gloss)+'</strong></p><p>'+esc(texts[i])+'</p></div>';
+}
+// separate=true gives each widget its own id, for pages with more than one widget.
+function bodyHTML(lines,separate=false){
+  return lines.map(s=>{
+    if(s.startsWith('## '))return '<h2>'+esc(s.slice(3))+'</h2>';
+    if(s.startsWith('= '))return '<div class="formula">'+esc(s.slice(2))+'</div>';
+    if(s.startsWith('> '))return '<div class="tip">'+esc(s.slice(2))+'</div>';
+    if(s.startsWith('@ '))return '<section class="interactive" id="'+(separate?'w-'+s.slice(2):'demo')+'"></section>';
+    if(s.startsWith('% '))return analogy(s.slice(2));
+    return '<p>'+esc(s)+'</p>';
+  }).join('');
+}
+
+// Widgets for the sparse autoencoder tutorial. Uses the shared helpers in math/frame.js.
+// The 2-D toys use real arithmetic; the named features and their examples are illustrative.
+const saeDir=(i,n)=>[Math.cos(Math.PI*i/n),Math.sin(Math.PI*i/n)];
+const saeDot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+const saeColors=[teal,rust,blue,plum,'#8a5a00','#2f7d8c','#a33d6b'];
+function saePlane(dirs,active,x,extra=''){
+  const C=[120,122],R=92,P=v=>[C[0]+R*v[0],C[1]-R*v[1]];
+  let s='<circle cx="'+C[0]+'" cy="'+C[1]+'" r="'+R+'" fill="none" stroke="#e2e9e6"/><path d="M'+(C[0]-R-8)+' '+C[1]+'H'+(C[0]+R+8)+'M'+C[0]+' '+(C[1]-R-8)+'V'+(C[1]+R+8)+'" stroke="#e2e9e6"/>';
+  dirs.forEach((d,i)=>{const [px,py]=P(d),on=active.includes(i);
+    s+='<path d="M'+C[0]+' '+C[1]+'L'+px+' '+py+'" stroke="'+saeColors[i]+'" stroke-width="'+(on?3.5:1.6)+'" opacity="'+(on?1:.55)+'"/>'+label(C[0]+(R+14)*d[0],C[1]-(R+14)*d[1]+4,i+1,'font-size="12" fill="'+saeColors[i]+'" font-weight="650"')});
+  if(x){const [px,py]=P(x.map(v=>v/1.8));s+='<path d="M'+C[0]+' '+C[1]+'L'+px+' '+py+'" stroke="'+ink+'" stroke-width="3" stroke-dasharray="6 3"/>'+'<circle cx="'+px+'" cy="'+py+'" r="4" fill="'+ink+'"/>'}
+  return s+extra;
+}
+function saeBars(values,x0,y0,max,threshold,labels){
+  let s='<path d="M'+x0+' '+y0+'V'+(y0+values.length*24)+'" stroke="'+ink+'"/>';
+  values.forEach((v,i)=>{const y=y0+i*24,w=Math.max(-1,Math.min(1,v/max))*110;
+    s+=label(x0-126,y+15,labels?labels[i]:i+1,'font-size="12" fill="'+saeColors[i]+'" font-weight="650"')+'<rect x="'+(w<0?x0+w:x0)+'" y="'+(y+4)+'" width="'+Math.abs(w).toFixed(1)+'" height="14" rx="2" fill="'+saeColors[i]+'" opacity=".85"/>'+
+      '<text x="'+(x0+(w<0?w-6:w+6))+'" y="'+(y+15)+'" text-anchor="'+(w<0?'end':'start')+'" font-size="11">'+f(v,2)+'</text>'});
+  if(threshold!==undefined)s+='<path d="M'+(x0+110*threshold/max)+' '+(y0-6)+'V'+(y0+values.length*24+4)+'" stroke="'+ink+'" stroke-dasharray="3 3"/>';
+  return s;
+}
+const saeInputs=[['Feature 2 alone',[[1,1]]],['Feature 5 alone, weaker',[[4,.6]]],['Features 1 and 4 together',[[0,1],[3,.8]]],['Features 2 and 3 together (close)',[[1,1],[2,.7]]]];
+// Encode with a hand-set dictionary (the true directions) and decode. kind 0: ReLU with a threshold; 1: JumpReLU.
+function saeRun(input,t,kind,n=5){
+  const dirs=Array.from({length:n},(_,i)=>saeDir(i,n)),x=[0,0];
+  for(const [i,s] of input){x[0]+=s*dirs[i][0];x[1]+=s*dirs[i][1]}
+  const z=dirs.map(d=>saeDot(d,x)),fz=z.map(v=>kind?(v>t?v:0):Math.max(0,v-t)),xh=[0,0];
+  fz.forEach((v,i)=>{xh[0]+=v*dirs[i][0];xh[1]+=v*dirs[i][1]});
+  const err=Math.hypot(x[0]-xh[0],x[1]-xh[1])/Math.hypot(...x);
+  return {dirs,x,z,f:fz,xh,err,l0:fz.filter(v=>v>0).length};
+}
+const saeFeatures=[
+  {name:'base64-encoded data',top:[['auth = "Basic dXNlcjpwYXNzd29yZA=="','dXNlcjpwYXNzd29yZA==',1],['payload: "aGVsbG8gd29ybGQ="','aGVsbG8gd29ybGQ=',.94],['-----BEGIN CERTIFICATE----- MIIDdzCCAl+gAwIBAgIE','MIIDdzCCAl+gAwIBAgIE',.9]],
+   random:[['<img src="data:image/png;base64,iVBORw0KGgo','iVBORw0KGgo',.72],['request id: 7f3a9c2e8b1d4f60','7f3a9c2e8b1d4f60',.18],['Encoded: TWFu','TWFu',.55]],
+   effect:'Turned up, the model starts decoding and quoting encoded strings when it summarises a config file. Turned down, it describes them only as "some data".',verdict:'The name holds up. The weak firing on a hex ID is worth noting but does not change the reading.'},
+  {name:'SQL built by joining strings',top:[['q = "SELECT * FROM users WHERE id=" + uid','SELECT * FROM users WHERE id=',1],['cur.execute(f"DELETE FROM logs WHERE ts < {cutoff}")','DELETE FROM logs WHERE ts < {cutoff}',.92],['sql += " AND name = \'" + name + "\'"',' AND name = \'',.88]],
+   random:[['cur.execute("SELECT * FROM users WHERE id = %s", (uid,))','SELECT * FROM users WHERE id = %s',.24],['-- SELECT is used to read rows','SELECT',.12],['query = base + " ORDER BY " + col','ORDER BY',.67]],
+   effect:'Turned up, the model warns about SQL injection more often when reviewing code. Turned down, it misses the warning on concatenated queries.',verdict:'Close, but broader than "injection". It fires weakly on safe parameterised queries too, so the honest name is "SQL inside strings, strongest when concatenated".'},
+  {name:'memory addresses?',top:[['segfault at 0x7ffd5e8c3a10','0x7ffd5e8c3a10',1],['ret = 0x00401136','0x00401136',.95],['rsp 0x7fffffffe3b0','0x7fffffffe3b0',.93]],
+   random:[['color: #ff8800;','ff8800',.81],['sha256: 9f86d081884c7d65','9f86d081884c7d65',.86],['MAC 3c:22:fb:91:0a:4e','3c:22:fb:91:0a:4e',.74]],
+   effect:'Turned up, the model writes more hex everywhere (colours, hashes, MAC addresses) but no more about memory or crashes.',verdict:'The top examples misled. It is a hexadecimal-digits feature, not a memory-address feature. Looking only at the strongest examples would have produced a wrong, overly specific name.'}
+];
+function saeSnippet([text,span,act]){
+  const i=text.indexOf(span),bg='rgba(184,71,26,'+(.12+.55*act).toFixed(2)+')';
+  return '<div class="snippet"><code>'+esc(text.slice(0,i))+'<mark style="background:'+bg+'">'+esc(span)+'</mark>'+esc(text.slice(i+span.length))+'</code><span>'+f(act,2)+'</span></div>';
+}
+const demos={
+saePack:['Pack features into two dimensions','Each arrow is a feature direction in a 2-D vector. Turn features on and read each one back with a dot product. Above the dashed line counts as on.',
+ [['Number of features',2,7,1,5],['First active feature',['1','2','3','4','5','6','7'],0],['Second active feature',['none','1','2','3','4','5','6','7'],0]],(n,a,b)=>{
+  const dirs=Array.from({length:n},(_,i)=>saeDir(i,n)),active=[a,b-1].filter((v,i)=>v>=0&&v<n&&(i===0||v!==a));
+  const x=[0,0];active.forEach(i=>{x[0]+=dirs[i][0];x[1]+=dirs[i][1]});
+  const r=dirs.map(d=>saeDot(d,x)),on=r.map(v=>v>.5),wrong=on.map((o,i)=>o&&!active.includes(i)).map((w,i)=>w?i+1:0).filter(Boolean);
+  const body=saePlane(dirs,active,x)+'<text x="400" y="20" text-anchor="middle" font-size="11" fill="#667876">dot product with each direction</text>'+saeBars(r,400,34,1.8,.5);
+  return svg(560,250,'Feature directions packed into two dimensions, and their readouts.',body)+
+    read('Active: '+(active.length?active.map(i=>i+1).join(' and '):'none'),'Read as on: '+(on.some(Boolean)?on.map((o,i)=>o?i+1:0).filter(Boolean).join(', '):'none'),wrong.length?'False alarms: '+wrong.join(', '):'No false alarms')+
+    note(n===2?'Two features fit perfectly: their directions are perpendicular, so reading one ignores the other.':
+      active.length<2?'One active feature reads back cleanly, but its neighbours pick up part of it. Packing works while features are rarely on together.':
+      'With two features on, the readouts interfere, and a feature between them can look active. This is superposition\'s cost, and why it only works when features are sparse.');
+ }],
+saeCode:['Encode and decode','A toy SAE with five features in a 2-D vector. Its dictionary is set by hand to the true directions, standing in for a trained one. Raise the threshold and watch sparsity trade against the rebuild.',
+ [['Input',saeInputs.map(s=>s[0]),0],['Threshold',0,.95,.05,.3],['Activation',['ReLU with a threshold (L1-style)','JumpReLU'],0]],(which,t,kind)=>{
+  const input=saeInputs[which][1],r=saeRun(input,t,kind),active=input.map(([i])=>i);
+  const extra=(()=>{const C=[120,122],R=92,p=r.xh.map(v=>v/1.8);return '<path d="M'+C[0]+' '+C[1]+'L'+(C[0]+R*p[0])+' '+(C[1]-R*p[1])+'" stroke="'+rust+'" stroke-width="3"/>'})();
+  let body=saePlane(r.dirs,active,r.x,extra)+'<text x="300" y="20" font-size="11" fill="#667876">feature activations f</text>'+saeBars(r.f,400,34,1.8,undefined);
+  // Sparsity against error for every threshold, for this input.
+  const ts=Array.from({length:20},(_,i)=>i*.05),runs=ts.map(tt=>saeRun(input,tt,kind)),X=tt=>300+tt*240,Y=e=>286-Math.min(1,e)*80;
+  body+='<path d="M300 286H540M300 206V286" stroke="#9fada9"/><path d="'+runs.map((q,i)=>(i?'L':'M')+X(ts[i])+' '+Y(q.err)).join('')+'" fill="none" stroke="'+rust+'" stroke-width="2"/>'+
+    '<path d="'+runs.map((q,i)=>(i?'L':'M')+X(ts[i])+' '+(286-q.l0*16)).join('')+'" fill="none" stroke="'+teal+'" stroke-width="2"/>'+
+    '<circle cx="'+X(t)+'" cy="'+Y(r.err)+'" r="4" fill="'+rust+'"/><circle cx="'+X(t)+'" cy="'+(286-r.l0*16)+'" r="4" fill="'+teal+'"/>'+
+    '<text x="540" y="300" text-anchor="end" font-size="10" fill="#667876">threshold →</text><text x="300" y="198" font-size="10"><tspan fill="'+teal+'">active count</tspan> · <tspan fill="'+rust+'">rebuild error</tspan></text>';
+  const ghost=r.f.map((v,i)=>v>0&&!active.includes(i)?i+1:0).filter(Boolean);
+  return svg(560,306,'Toy sparse autoencoder: activations, rebuild, and the sparsity–error curve.',body)+
+    read('Active features: '+r.l0+(ghost.length?' (including false alarms: '+ghost.join(', ')+')':''),'Rebuild error: '+pct(r.err)+' of the input length','Dashed = input x · orange = rebuild x̂')+
+    note(kind===0?'With ReLU and a threshold, every surviving activation is reduced by the threshold, so the rebuild shrinks as you raise it. That is the shrinkage JumpReLU fixes: switch to it and compare.':
+      'JumpReLU passes values above the threshold through unchanged. Once the threshold clears the false alarms, a single feature is rebuilt exactly.');
+ }],
+saeName:['Name a feature','Three features from an imagined SAE trained on code and logs. Study the evidence step by step before trusting a name. The examples are illustrative.',
+ [['Feature',['Feature 1','Feature 2','Feature 3'],2],['Step',1,3,1,1]],(which,step)=>{
+  const ft=saeFeatures[which];
+  const parts=[
+    '<p class="small">Strongest activations</p>'+ft.top.map(saeSnippet).join(''),
+    '<p class="small">A random sample of places where it fires</p>'+ft.random.map(saeSnippet).join(''),
+    '<p class="small">Intervention: turn the feature up and down inside the model</p><p>'+esc(ft.effect)+'</p>'
+  ];
+  const caption=['First guess from the top examples: "'+esc(ft.name)+'". Top examples are the easiest place to start and the easiest place to fool yourself.',
+    'Broaden the evidence. Weaker activations show what else the feature responds to.',
+    esc(ft.verdict)];
+  return parts.slice(0,step).join('')+'<p class="step"><strong>Step '+step+' of 3 · </strong>'+caption[step-1]+'</p>';
+ },{play:1}]
+};
+
+function page(){
+  const bg=backgrounds.find(b=>b[0]===state.background);
+  el('page').innerHTML='<div class="num">Side tutorial'+(lessonData.after?' · '+esc(lessonData.after):'')+'</div><h1>'+esc(lessonData.title)+'</h1><p class="lead">'+esc(lessonData.goal)+'</p>'+
+    '<p class="small">Examples: '+(bg?esc(bg[1]):'everyday')+' · <a href="../START-HERE.html#start">change on the course home page</a></p>'+
+    bodyHTML(lessonData.body,true)+
+    '<h2>Read more</h2><div class="further">'+reads.map(([kind,title,author,url,focus])=>'<article class="pick"><span class="kind">'+esc(kind)+'</span><h3><a target="_blank" rel="noopener" href="'+esc(url)+'">'+esc(title)+' ↗</a></h3><p class="small">'+esc(author)+'</p><p>'+esc(focus)+'</p></article>').join('')+'</div>'+
+    '<div class="end"><a href="../START-HERE.html#intro">← Lesson 00 · What is an LLM?</a><a class="btn primary" href="../START-HERE.html">Back to the course</a></div>';
+  lessonData.body.filter(s=>s.startsWith('@ ')).forEach(s=>drawDemo(s.slice(2),'w-'+s.slice(2)));
+}
+page();
+</script>
+</body>
+</html>

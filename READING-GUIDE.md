@@ -192,6 +192,22 @@ How a big model writes faster without changing what it writes: a small model dra
 
 **Try it.** Step through one round, then make the draft as wrong as you like and watch the output stay the same.
 
+### Explore · [The KV cache](kv-cache/index.html)
+
+This course · side tutorial
+
+Why the first token takes longest, why long chats slow down, how big the cache gets, and why reusing a prompt saves so much. Includes the cross-user cache timing leaks found in real APIs.
+
+**Try it.** Size the cache for a million tokens, then shrink it four ways.
+
+### Explore · [Sparse autoencoders](sae/index.html)
+
+This course · side tutorial
+
+How researchers split a model's internal vectors into features a person can name, and how naming can go wrong. Follows lessons 4, 8 and 16.
+
+**Try it.** Raise the threshold in the toy SAE and watch sparsity trade against the rebuild; then name three features step by step.
+
 ## Deepen the math
 
 ### Read · [Mathematics for Machine Learning](https://mml-book.github.io/)

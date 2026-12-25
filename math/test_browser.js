@@ -100,15 +100,20 @@ const page='file://'+path.resolve(__dirname,'../START-HERE.html');
         checks++;
       }
     }
-    // Side tutorial: loads cleanly, its Play advances, and it fits a phone screen.
+    // Side tutorials: each loads cleanly, its first Play advances, and it fits a phone screen.
     await b.send('Emulation.setDeviceMetricsOverride',{width:390,height:900,deviceScaleFactor:1,mobile:true});
-    await b.open('file://'+path.resolve(__dirname,'../speculative/index.html'));
-    assert.equal(await b.eval(`document.querySelectorAll('.interactive').length`),3);
-    assert(await b.eval(`document.documentElement.scrollWidth<=innerWidth`),'speculative page scrolls sideways');
-    await b.eval(`el('w-specRound-play').click()`);
-    await b.sleep(3500);
-    assert.equal(await b.eval(`el('w-specRound-i3').value`),'2');
-    checks+=3;
+    for(const [dir,count] of [['speculative',3],['kv-cache',3],['sae',3]]){
+      await b.open('about:blank');await b.open('file://'+path.resolve(__dirname,'../'+dir+'/index.html'));
+      assert.equal(await b.eval(`document.querySelectorAll('.interactive').length`),count,dir);
+      assert(await b.eval(`document.documentElement.scrollWidth<=innerWidth`),dir+' scrolls sideways');
+      const play=await b.eval(`(document.querySelector('[id$="-play"]')||{}).id||''`);
+      if(play){
+        const name=play.slice(2,-5),step=play.replace('-play','-i')+(await b.eval('demos["'+name+'"][4].play'));
+        await b.eval('el("'+play+'").click()');await b.sleep(3500);
+        assert.equal(await b.eval('el("'+step+'").value'),'2',dir+' play');
+      }
+      checks+=3;
+    }
     assert.deepEqual(b.errors,[],'page errors');
     console.log('Browser checks passed: '+checks+' (drags, taps, sweep, playback, layout).');
   }finally{await b.close()}
