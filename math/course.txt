@@ -7,7 +7,7 @@ A model assigns a score to each possible answer. Imagine one score is computed b
 A negative number times a positive number is negative. Two negatives multiply to a positive. Subtracting a negative adds its opposite, so 3 − (−2) = 5. Use parentheses when substituting a negative number. Evaluate parentheses first, then powers, then multiplication and division from left to right, then addition and subtraction from left to right.
 ## Fractions and weights
 A fraction a/b means a divided by b. The denominator b cannot be zero. Half and a quarter make 2/4 + 1/4 = 3/4. Dividing 3 by 4 gives 0.75. Multiply by 100 to express that as 75%.
-Imagine a reader takes 75% of Blue’s value, 20, and 25% of Red’s value, 40. Multiply each value by its share and add. The shares add to 1, so the answer lies between the two values.
+The course's running example is a table of two rooms, Blue and Red, each with a number of seats: Blue has 20 and Red has 40. Imagine a rule that takes 75% of Blue’s value and 25% of Red’s value. Multiply each value by its share and add. The shares add to 1, so the answer lies between the two values.
 = 0.75 × 20 + 0.25 × 40 = 15 + 10 = 25
 ## Undo a calculation
 If f(x) = 9, then 2x − 3 = 9. Add 3 to both sides, giving 2x = 12. Divide both sides by 2 to find x = 6. Substitute back to check.
@@ -23,7 +23,7 @@ If f(x) = 9, then 2x − 3 = 9. Add 3 to both sides, giving 2x = 12. Divide both
 @@ Read the notation
 Translate subscripts, sums, roots, exponentials and natural logs into ordinary arithmetic.
 ## Read a list and add its entries
-Suppose x = [2, −1, 4]. A subscript is a position label. On paper we count from 1, so x₁ = 2 and x₃ = 4. In Python the same entries are x[0] and x[2]. The Greek letter Σ, pronounced sigma, asks you to add a sequence of terms. The index i is a counter.
+Suppose x = [2, −1, 4]. A subscript is a position label. On paper we count from 1, so x₁ = 2 and x₃ = 4. Programming languages such as Python count from 0 instead, so there they are x[0] and x[2]; you will not need to write code in this course. The Greek letter Σ, pronounced sigma, asks you to add a sequence of terms. The index i is a counter.
 = Σᵢ xᵢ = x₁ + x₂ + x₃ = 2 − 1 + 4 = 5
 = Σᵢ xᵢ² = 2² + (−1)² + 4² = 4 + 1 + 16 = 21
 An exponent counts repeated multiplication for whole positive powers. The square of −3 is (−3)² = 9. A square root undoes squaring and returns the nonnegative root, so √9 = 3. The square root of 2 is about 1.414. A calculator is welcome.
@@ -31,8 +31,9 @@ An exponent counts repeated multiplication for whole positive powers. The square
 For a positive base b, multiplying powers adds exponents. Dividing powers subtracts them. This explains the zero and negative exponents. Raising a positive number to the power 1/2 gives its square root.
 = 2³ × 2² = 2⁵ = 32
 = 2³ / 2³ = 2⁰ = 1      2² / 2³ = 2⁻¹ = 1/2
+= in general b⁻ⁿ = 1 / bⁿ      2⁻² = 1 / 2² = 1/4
 ## What question does a log answer?
-A logarithm asks which exponent produced a number. Because 2³ = 8, log base 2 of 8 is 3. Natural logs use the number e, about 2.71828. exp(t) means e raised to the power t. The ln button on a calculator is the natural logarithm. These functions undo each other.
+A logarithm asks which exponent produced a number. Because 2³ = 8, log base 2 of 8 is 3. Natural logs use the number e, about 2.71828. exp(t) means e raised to the power t. The ln button on a calculator is the natural logarithm. ln grows with its input: a bigger number has a bigger log. These functions undo each other.
 = exp(0) = 1      exp(1) ≈ 2.718      exp(−1) ≈ 0.368
 = ln(1) = 0      ln(e) = 1      ln(exp(−3)) = −3
 For positive a and b, ln(ab) = ln(a) + ln(b), and ln(a/b) = ln(a) − ln(b). Try 0.5 × 0.5. Its log is twice ln(0.5), about −1.3863. You can verify by computing ln(0.25). A real natural log requires a positive input. exp(t) is positive for every finite t.
@@ -46,7 +47,7 @@ For positive a and b, ln(ab) = ln(a) + ln(b), and ln(a/b) = ln(a) − ln(b). Try
 
 @@ Vectors, distances and residuals
 Add, scale and measure vectors, then trace a residual update.
-## One number per feature
+## A list of numbers
 A scalar is one number. A vector is an ordered list of numbers. To draw x = [3, 4], start at the origin [0, 0], go three units right and four up, then draw an arrow from the origin to that point. The entries are its coordinates. Negative coordinates go left or down. The hidden states in the Qwen case study are vectors with 8,192 entries. They work by the same arithmetic.
 = [3, 4] + [−1, 2] = [2, 6]
 = 2 × [3, 4] = [6, 8]
@@ -57,7 +58,7 @@ The horizontal and vertical components make two sides of a right triangle. The P
 A unit vector has length 1. Divide a nonzero vector by its length to preserve its direction and get unit length. For example, [3, 4] / 5 = [0.6, 0.8]. The zero vector has no direction.
 ## Compare two runs
 Suppose a layer starts at x = [3, 4] and adds an update u = [−1, 2]. The new state is [2, 6]. The distance moved is the length of the change, √5 ≈ 2.236. To compare this with the starting size, divide by 5. The relative change is about 0.447, or 44.7%. This ratio needs a nonzero reference.
-> In a simplified residual stream, each token has a running vector. A block reads it and adds an update. The actual networks also use normalization, attention, nonlinearities and other operations. A coordinate has no guaranteed human-readable label.
+> In a language model each token carries a running vector, called its residual stream. Each layer reads that vector and adds an update to it, just like the arrow above. Real layers also do other operations, which lesson 00 and later lessons describe. A single coordinate usually has no human-readable meaning.
 @ vectors
 ? Add [2, −3] and [−4, 8].|-2,5|Match coordinates.|[2 − 4, −3 + 8] = [−2, 5].
 ? Find the length of [−5, 12].|13|Square the entries.|√(25 + 144) = √169 = 13.
@@ -313,7 +314,7 @@ If 3 of 12 equally likely cases fail, the chance of failure is 3/12 = 0.25. The 
 Suppose 6 of those 12 examples are long, and all 3 failures are long. Given that an example is long, the denominator is 6. Write P(failure given long) as P(F | L).
 = P(F | L) = 3/6 = 0.5      P(L) = 6/12 = 0.5
 = P(F and L) = P(L) × P(F | L) = 0.25
-Two events are independent if knowing one leaves the chance of the other unchanged. In this example 0.5 differs from 0.25. Reusing one prompt many times can tell us about that prompt under sampling. It does not create many independent examples of the task.
+Two events are independent if knowing one leaves the chance of the other unchanged. Here P(F | L) = 0.5 differs from P(F) = 0.25. Reusing one prompt many times can tell us about that prompt under sampling. It does not create many independent examples of the task.
 ## Expected value
 The expected value is a probability-weighted average of the outcomes. Suppose a patch raises the correct token score by 4 with probability 0.75 and lowers it by 2 with probability 0.25.
 = E[X] = Σᵢ pᵢxᵢ = 0.75 × 4 + 0.25 × (−2) = 2.5
@@ -345,7 +346,7 @@ Adding the same constant to every score multiplies every positive weight by the 
 ## Two choices and temperature
 With scores [0, s], the probability of the second answer is the sigmoid of s. Equivalently s is the difference between two logits. A positive gap favors the second choice. At zero the two are tied.
 = sigmoid(s) = 1/(1 + exp(−s))
-At positive temperature T divide each score by T before softmax. T below 1 enlarges gaps. T above 1 shrinks them. The winning score stays the same unless tied. Sampling can still change the chosen token. Greedy selection directly picks the maximum.
+At positive temperature T divide each score by T before softmax. T below 1 enlarges gaps. T above 1 shrinks them. The top-ranked token stays the same unless tied. Sampling can still change the chosen token. Greedy selection directly picks the maximum.
 ## Score a sequence
 The next token depends on what has already been written. If a model gives the digit 2 probability 0.8 and gives 0 probability 0.5 after seeing that 2, the chance of writing those two tokens in order is 0.4. No independence assumption is needed.
 = ln P(20) = ln(0.8) + ln(0.5) ≈ −0.2231 − 0.6931 = −0.9163
@@ -395,7 +396,7 @@ A p-value is the probability of a result at least this extreme under the null an
 ## Look at magnitude as well
 Take changes [0.1, 0.1, 0.2, 0.2, 0.3, 0.4, 0.5, −3]. Seven are positive, yet the mean is (1.8 − 3)/8 = −0.15. The median, the middle value after sorting or the average of the middle pair, is 0.2. The sign test asks about the frequency of signs. It cannot establish a positive mean.
 ## Decide how much to claim
-If you chose a 0.05 cutoff and the one-sided test beforehand, 0.0352 crosses it. Report the actual p-value, sample size, tie count, direction, effect sizes and sampling design. The exact test here discards ties and assumes independent fair signs under the null. With all ties, report no informative pairs.
+If you chose a 0.05 cutoff and the one-sided test beforehand, 0.0352 falls below it. Report the actual p-value, sample size, tie count, direction, effect sizes and sampling design. The exact test here discards ties and assumes independent fair signs under the null. With all ties, report no informative pairs.
 > Looking at 100 heads and reporting only the smallest p-value makes false positives easy. Separate discovery and confirmation prompts. If testing 100 prespecified claims together, a conservative Bonferroni cutoff is 0.05/100. Prompts made by tiny edits to one template may be correlated. Prefer independently sampled units or group by independent source.
 @ signs
 ? Six independent nonzero differences are all positive. Under fair signs, find the one-sided p-value.|0.015625|There is one all-positive string.|1/2⁶ = 1/64 = 0.015625.

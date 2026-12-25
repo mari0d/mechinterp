@@ -38,7 +38,7 @@ That nudging is gradient descent, the subject of lessons 11–13. In the worksho
 
 ### Same input, same answer?
 
-Mostly, but not always, and the difference matters for experiments. The calculation up to the probabilities is fixed math: the same weights and the same text give the same scores. Variation enters at the last step. A chatbot usually samples the next word in proportion to its probability, so "France" comes out about 92% of the time and "the" about 3%. A setting called temperature makes the choice more or less adventurous (lesson 15). Always taking the top word, called greedy decoding or temperature 0, removes that randomness.
+Short version: usually yes, occasionally no, and experiments have to allow for that. The details follow; skip them on a first reading if you like. The calculation up to the probabilities is fixed math: the same weights and the same text give the same scores. Variation enters at the last step. A chatbot usually samples the next word in proportion to its probability, so "France" comes out about 92% of the time and "the" about 3%. A setting called temperature makes the choice more or less adventurous (lesson 15). Always taking the top word, called greedy decoding or temperature 0, removes that randomness.
 
 `sampling: "France" about 92 times in 100 runs      greedy: "France" every time`
 
@@ -46,7 +46,7 @@ Even greedy runs can differ in practice. Computers round every arithmetic result
 
 For an interpretability experiment this means: compare scores and probabilities rather than sampled text, use greedy decoding when you need text, and run the unchanged input more than once first, including under any change of batching or grouping your experiment will introduce, to see how much things move on their own. Only a change larger than that noise floor tells you anything.
 
-> **Noise floor: how much results move when nothing was changed. An effect only counts if it is bigger than this.** In everyday terms: Like weighing yourself twice in a row: if the scale moves half a kilo on its own, a 200-gram change means nothing.
+> **Noise floor: how much results move when nothing was changed. Judge an effect against this variation, and use repeats: averaging many runs can reveal effects smaller than one run's noise.** In everyday terms: Like weighing yourself twice in a row: if the scale moves half a kilo on its own, a 200-gram change means nothing.
 
 ### Why open the box?
 
@@ -56,11 +56,11 @@ Looking is not enough, because many internal numbers move together. The real tes
 
 ### What is the field of mechanistic interpretability?
 
-It is a young research field, mostly since 2020, that tries to reverse-engineer trained neural networks into steps a person can follow. It is like taking apart a compiled program to recover its source code. "Mechanistic" means it explains how the network computes an answer, not only which parts of the input mattered.
+It is a young research field, mostly since 2020, that tries to reverse-engineer trained neural networks into steps a person can follow. It is a bit like reverse-engineering a compiled program, except that so far researchers have worked out how small pieces work, not the whole program. "Mechanistic" means it explains how the network computes an answer, not only which parts of the input mattered.
 
 Its main ideas are features, circuits and superposition. A feature is something the network represents, such as "this text is French" or "this number is a seat count". A feature is usually treated as a direction in a vector of internal numbers, which is why vectors and projections come first in this course. A circuit is a group of components working together on a task, such as attention heads (the parts of a layer that do the weighing in step 4 of the widget) that copy a name from earlier in the text. Superposition means a network can pack more features than it has dimensions, so a single internal number carries a mix of several features at once.
 
-> **Superposition: a set of internal numbers encodes more features than it has dimensions, so each number carries a mix of several features, and features have to be read as directions across many numbers.** In everyday terms: Like a word with several meanings, such as "bank" for a river or for money. Context tells you which one is meant.
+> **Superposition: a set of internal numbers encodes more features than it has dimensions, so each number carries a mix of several features, and features have to be read as directions across many numbers.** In everyday terms: Like a crowded party where many conversations share one room: you can follow one voice because only a few people speak at once. When too many talk together, words start to blur.
 
 Its main methods are probes, which read a feature out of the internal numbers; patching and ablation, which replace or remove one internal value and measure the effect; sparse autoencoders, which split internal vectors into many simpler features; and attribution graphs, which trace a path from input to answer. Lesson 8 introduces probes and ablation, lesson 13 attribution, and lessons 16 and 18 measure an ablation and a patch. Sparse autoencoders have their own side tutorial. The Go further page lists the key papers.
 
@@ -102,7 +102,7 @@ A negative number times a positive number is negative. Two negatives multiply to
 
 A fraction a/b means a divided by b. The denominator b cannot be zero. Half and a quarter make 2/4 + 1/4 = 3/4. Dividing 3 by 4 gives 0.75. Multiply by 100 to express that as 75%.
 
-Imagine a reader takes 75% of Blue’s value, 20, and 25% of Red’s value, 40. Multiply each value by its share and add. The shares add to 1, so the answer lies between the two values.
+The course's running example is a table of two rooms, Blue and Red, each with a number of seats: Blue has 20 and Red has 40. Imagine a rule that takes 75% of Blue’s value and 25% of Red’s value. Multiply each value by its share and add. The shares add to 1, so the answer lies between the two values.
 
 `0.75 × 20 + 0.25 × 40 = 15 + 10 = 25`
 
@@ -137,7 +137,7 @@ Translate subscripts, sums, roots, exponentials and natural logs into ordinary a
 
 ### Read a list and add its entries
 
-Suppose x = [2, −1, 4]. A subscript is a position label. On paper we count from 1, so x₁ = 2 and x₃ = 4. In Python the same entries are x[0] and x[2]. The Greek letter Σ, pronounced sigma, asks you to add a sequence of terms. The index i is a counter.
+Suppose x = [2, −1, 4]. A subscript is a position label. On paper we count from 1, so x₁ = 2 and x₃ = 4. Programming languages such as Python count from 0 instead, so there they are x[0] and x[2]; you will not need to write code in this course. The Greek letter Σ, pronounced sigma, asks you to add a sequence of terms. The index i is a counter.
 
 `Σᵢ xᵢ = x₁ + x₂ + x₃ = 2 − 1 + 4 = 5`
 
@@ -153,9 +153,11 @@ For a positive base b, multiplying powers adds exponents. Dividing powers subtra
 
 `2³ / 2³ = 2⁰ = 1      2² / 2³ = 2⁻¹ = 1/2`
 
+`in general b⁻ⁿ = 1 / bⁿ      2⁻² = 1 / 2² = 1/4`
+
 ### What question does a log answer?
 
-A logarithm asks which exponent produced a number. Because 2³ = 8, log base 2 of 8 is 3. Natural logs use the number e, about 2.71828. exp(t) means e raised to the power t. The ln button on a calculator is the natural logarithm. These functions undo each other.
+A logarithm asks which exponent produced a number. Because 2³ = 8, log base 2 of 8 is 3. Natural logs use the number e, about 2.71828. exp(t) means e raised to the power t. The ln button on a calculator is the natural logarithm. ln grows with its input: a bigger number has a bigger log. These functions undo each other.
 
 `exp(0) = 1      exp(1) ≈ 2.718      exp(−1) ≈ 0.368`
 
@@ -182,7 +184,7 @@ Why is ln(0.2) negative?
 
 Add, scale and measure vectors, then trace a residual update.
 
-### One number per feature
+### A list of numbers
 
 A scalar is one number. A vector is an ordered list of numbers. To draw x = [3, 4], start at the origin [0, 0], go three units right and four up, then draw an arrow from the origin to that point. The entries are its coordinates. Negative coordinates go left or down. The hidden states in the Qwen case study are vectors with 8,192 entries. They work by the same arithmetic.
 
@@ -204,7 +206,7 @@ A unit vector has length 1. Divide a nonzero vector by its length to preserve it
 
 Suppose a layer starts at x = [3, 4] and adds an update u = [−1, 2]. The new state is [2, 6]. The distance moved is the length of the change, √5 ≈ 2.236. To compare this with the starting size, divide by 5. The relative change is about 0.447, or 44.7%. This ratio needs a nonzero reference.
 
-> In a simplified residual stream, each token has a running vector. A block reads it and adds an update. The actual networks also use normalization, attention, nonlinearities and other operations. A coordinate has no guaranteed human-readable label.
+> In a language model each token carries a running vector, called its residual stream. Each layer reads that vector and adds an update to it, just like the arrow above. Real layers also do other operations, which lesson 00 and later lessons describe. A single coordinate usually has no human-readable meaning.
 
 [Try the interactive example for this lesson](../START-HERE.html#lesson-3).
 
@@ -729,7 +731,7 @@ Suppose 6 of those 12 examples are long, and all 3 failures are long. Given that
 
 `P(F and L) = P(L) × P(F | L) = 0.25`
 
-Two events are independent if knowing one leaves the chance of the other unchanged. In this example 0.5 differs from 0.25. Reusing one prompt many times can tell us about that prompt under sampling. It does not create many independent examples of the task.
+Two events are independent if knowing one leaves the chance of the other unchanged. Here P(F | L) = 0.5 differs from P(F) = 0.25. Reusing one prompt many times can tell us about that prompt under sampling. It does not create many independent examples of the task.
 
 ### Expected value
 
@@ -792,7 +794,7 @@ With scores [0, s], the probability of the second answer is the sigmoid of s. Eq
 
 `sigmoid(s) = 1/(1 + exp(−s))`
 
-At positive temperature T divide each score by T before softmax. T below 1 enlarges gaps. T above 1 shrinks them. The winning score stays the same unless tied. Sampling can still change the chosen token. Greedy selection directly picks the maximum.
+At positive temperature T divide each score by T before softmax. T below 1 enlarges gaps. T above 1 shrinks them. The top-ranked token stays the same unless tied. Sampling can still change the chosen token. Greedy selection directly picks the maximum.
 
 ### Score a sequence
 
@@ -886,7 +888,7 @@ Suppose you suspect one attention head helps select the correct room. For each i
 
 State the question in advance. We will test whether positive effects are more common than negative effects among non-ties. Under the null hypothesis, a nonzero effect is equally likely to have either sign. The alternative says positives are more likely. This is a one-sided test. Do not choose the direction after seeing the data.
 
-> **Noise floor: how much results move when nothing was changed. An effect only counts if it is bigger than this.** In everyday terms: Like weighing yourself twice in a row: if the scale moves half a kilo on its own, a 200-gram change means nothing.
+> **Noise floor: how much results move when nothing was changed. Judge an effect against this variation, and use repeats: averaging many runs can reveal effects smaller than one run's noise.** In everyday terms: Like weighing yourself twice in a row: if the scale moves half a kilo on its own, a 200-gram change means nothing.
 
 ### Count equally likely outcomes
 
@@ -902,7 +904,7 @@ Take changes [0.1, 0.1, 0.2, 0.2, 0.3, 0.4, 0.5, −3]. Seven are positive, yet 
 
 ### Decide how much to claim
 
-If you chose a 0.05 cutoff and the one-sided test beforehand, 0.0352 crosses it. Report the actual p-value, sample size, tie count, direction, effect sizes and sampling design. The exact test here discards ties and assumes independent fair signs under the null. With all ties, report no informative pairs.
+If you chose a 0.05 cutoff and the one-sided test beforehand, 0.0352 falls below it. Report the actual p-value, sample size, tie count, direction, effect sizes and sampling design. The exact test here discards ties and assumes independent fair signs under the null. With all ties, report no informative pairs.
 
 > Looking at 100 heads and reporting only the smallest p-value makes false positives easy. Separate discovery and confirmation prompts. If testing 100 prespecified claims together, a conservative Bonferroni cutoff is 0.05/100. Prompts made by tiny edits to one template may be correlated. Prefer independently sampled units or group by independent source.
 

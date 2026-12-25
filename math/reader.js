@@ -3,7 +3,7 @@ const lessonLink=n=>'#lesson-'+n;
 const groups={1:'Algebra bridge',3:'Linear algebra',11:'Calculus',14:'Probability & statistics',18:'Final experiment'};
 const navNames=['Numbers and functions','Notation and logs','Vectors and residuals','Dot products and cosine','Matrices and scores','Matrix multiplication','Change of basis','Projections','Eigenvectors','SVD','Derivatives','Gradients','The chain rule','Expected values','Softmax and log scores','KL divergence','Hypothesis tests','Measure an intervention'];
 const tasks=[
- 'Compute two scores and change one coordinate.',
+ 'Compute two scores and change one input.',
  'Write out a sum and undo an exponential.',
  'Draw a residual update. Check the length of the change.',
  'Construct two parallel arrows of very different sizes.',
@@ -57,7 +57,7 @@ function home(){
     '<section class="picker"><h2>What’s your background? <span class="small">(optional)</span></h2><p>The course explains each method with an everyday example. If you prefer, pick a background and the examples come from your field instead. You can change it at any time, and it is saved with your progress.</p>'+
     '<div class="choices" role="group" aria-label="Your background">'+backgrounds.map(([id,name,desc])=>'<button class="choice" id="bg-'+id+'" aria-pressed="'+(state.background===id)+'"><strong>'+name+'</strong><span>'+desc+'</span></button>').join('')+'</div>'+
     (state.background?analogy('blackbox'):'')+'</section>'+
-    '<h2>Your first 25 minutes</h2><p>Take a sheet of paper. For two lists of equal length, multiply matching entries, then add the products. That is a dot product. This short exercise uses it to choose a winner.</p>'+
+    '<h2>Your first 25 minutes</h2><p class="small">New to language models? Read <a href="#intro">lesson 00</a> first; this exercise previews lessons 3–5.</p><p>Take a sheet of paper. For two lists of equal length, multiply matching entries, then add the products. That is a dot product. This short exercise uses it to choose a winner.</p>'+
     '<ol><li><strong>5 minutes.</strong> Write down the state [3, 4]. The two scoring rows are [2, −1] and [1, 1].</li><li><strong>10 minutes.</strong> Score each row by hand. For the first, calculate 2 × 3 + (−1) × 4. Now set the second state entry to zero. Which row wins?</li><li><strong>10 minutes.</strong> Check with the sliders. Make up another pair of scores. Can you explain which part of the input changed the decision?</li></ol>'+
     '<section class="interactive" id="demo"></section>'+
     '<h2>Build, train and test a tiny model</h2><p>After lesson 6, try the <a href="first-experiment/workshop.html">16-weight challenge</a>. After lesson 12, <a href="first-experiment/workshop.html#training">replay the training run</a>. Then <a href="first-experiment/first-experiment.html">patch a head</a> to see which one changes the answer.</p>'+
@@ -83,8 +83,10 @@ function furtherPage(){
     sections.map(g=>'<h2>'+esc(g)+'</h2><div class="further">'+further.filter(f=>f[0]===g).map(([,kind,title,author,url,focus,activity])=>
       '<article class="pick"><span class="kind">'+esc(kind)+'</span><h3><a target="_blank" rel="noopener" href="'+esc(url)+'">'+esc(title)+' ↗</a></h3><p class="small">'+esc(author)+'</p><p>'+esc(focus)+'</p><p><strong>Try it.</strong> '+esc(activity)+'</p></article>').join('')+'</div>').join('');
 }
+// Accept answers written like the lesson writes them: "x = -2" or "≈ 0.751".
+const cleanAnswer=s=>s.trim().replace(/[−–]/g,'-').replace(/^[A-Za-z][A-Za-z0-9_]*\s*[=≈]\s*|^[=≈]\s*/,'').replace(/^\[|\]$/g,'');
 function parseAnswer(s){
-  const chunks=s.trim().replace(/[−–]/g,'-').replace(/^\[|\]$/g,'').split(/\s*[,;]\s*|\s+/);
+  const chunks=cleanAnswer(s).split(/\s*[,;]\s*|\s+/);
   return chunks.map(chunk=>{
     const parts=chunk.split('/');
     if(parts.length>2||parts.some(x=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(x)))return NaN;
@@ -95,7 +97,7 @@ function checkAnswer(input,expected){
   const values=parseAnswer(input);
   if(values.some(x=>!Number.isFinite(x)))return 'Use a decimal or a fraction with a nonzero denominator.';
   if(values.length!==expected.length)return 'Enter '+expected.length+' number'+(expected.length===1?'.':'s in order, separated by commas.');
-  const parts=input.trim().replace(/^\[|\]$/g,'').split(/\s*[,;]\s*|\s+/);
+  const parts=cleanAnswer(input).split(/\s*[,;]\s*|\s+/);
   if(values.every((x,i)=>{
     const target=expected[i];
     if(Math.abs(x-target)<1e-10)return true;
@@ -103,7 +105,10 @@ function checkAnswer(input,expected){
     const places=(parts[i].split('.')[1]||'').length;
     return places>=3 && places<=10 && Math.abs(x-target)<=0.5*10**(-places)+1e-12;
   }))return '';
-  return 'Try again. Check the signs and keep extra digits until the final step.';
+  // Point at the likely slip instead of one message for every mistake.
+  if(values.every((x,i)=>Math.abs(x+expected[i])<=Math.max(1e-9,0.005*Math.abs(expected[i]))&&expected[i]!==0))return 'The size is right but the sign is not. Check each negative number.';
+  if(values.every((x,i)=>Math.abs(x-expected[i])<=Math.max(0.005,0.01*Math.abs(expected[i]))))return 'Close. Give at least three decimal places, and round only at the very end.';
+  return 'Not quite. Re-read the worked example just above the problems, or open the hint.';
 }
 // Lesson 00 has no checked problems; it explains what the course is for.
 function intro(){

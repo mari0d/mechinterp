@@ -29,6 +29,9 @@ function check(){
   for(const s of specScenes)for(const pos of s.pos){
     near(pos.reduce((a,[, q])=>a+q,0),1,1e-9);near(pos.reduce((a,[,,p])=>a+p,0),1,1e-9);
   }
+  // Persona round 1: the race explains a slowdown when there is one.
+  assert(demos.specTimeline[3](8,.5,.3).includes('Slower than plain'));
+  assert(!demos.specTimeline[3](4,.8,.05).includes('Slower than plain'));
   sweep();
   for(let step=1;step<=4;step++)for(let set=0;set<3;set++)for(let mode=0;mode<2;mode++)for(let w=0;w<2;w++)
     assert(demos.specRound[3](w,mode,set,step).includes('Step '+step+' of 4'));

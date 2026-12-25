@@ -58,16 +58,26 @@ function llmHash(t){let h=7;for(const ch of t)h=(h*31+ch.codePointAt(0))%100003;
 const llmId=t=>String(1000+llmHash(t)%49000);
 const llmVector=t=>Array.from({length:8},(_,k)=>Math.round(100*Math.sin(llmHash(t)*(k+1)*1.7))/100);
 const demos={
-blend:['Mix the room values','Move Blue’s share. Predict which endpoint will give 40.',[['Blue share',0,100,5,75]],b=>{
+blend:['Mix the room values','Move Blue’s share. Before you do, predict: at what share does the mix give exactly 40? And exactly 20?',[['Blue share (%)',0,100,5,75]],b=>{
   const x=b/100;
   return bars([['Blue',x],['Red',1-x,rust]])+read('20 × '+f(x)+' + 40 × '+f(1-x)+' = '+f(40-20*x));
 }],
-powers:['Undo an exponential','First set the exponent to zero. Then try a negative value.',[['Exponent x',-4,4,0.25,-1]],x=>read('exp(x) = '+f(Math.exp(x),5),'ln(exp(x)) = '+f(Math.log(Math.exp(x))))+note('Moving left shrinks the exponential. It stays positive.')],
+powers:['Undo an exponential','First set the exponent to zero. Then try a negative value.',[['Exponent x',-4,4,0.25,-1]],x=>{
+  // The curve y = exp(x), clipped at 12 so small values stay visible; the dot is the current x.
+  const X=t=>40+(t+4)*45,Y=v=>200-Math.min(v,12)*15,y=Math.exp(x);
+  const path=Array.from({length:81},(_,i)=>{const t=-4+i/10;return (i?'L':'M')+X(t).toFixed(1)+' '+Y(Math.exp(t)).toFixed(1)}).join('');
+  let body='<path d="M30 200H410M220 14V206" stroke="#9fada9"/><path d="M30 '+Y(1)+'H410" stroke="#9fada9" stroke-dasharray="4 4"/><path d="'+path+'" stroke="'+teal+'" stroke-width="3" fill="none"/>'+
+    '<path d="M'+X(x)+' 200V'+Y(y)+'" stroke="'+rust+'" stroke-dasharray="3 3"/><circle cx="'+X(x)+'" cy="'+Y(y)+'" r="6" fill="'+rust+'"/>'+
+    label(X(x),216,'x = '+f(x),'font-size="12"')+'<text x="34" y="'+(Y(1)-5)+'" font-size="11" fill="#667876">y = 1</text><text x="44" y="24" font-size="12" fill="'+teal+'">y = exp(x)</text>'+
+    (y>12?'<text x="'+(X(x)-6)+'" y="22" text-anchor="end" font-size="11">off the top: '+f(y,2)+'</text>':'');
+  return svg(440,224,'The curve y = exp(x) with the current point.',body)+read('exp(x) = '+f(y,5),'ln(exp(x)) = '+f(Math.log(y)))+
+    note(x<0?'Left of zero the curve sinks toward zero but never reaches it: exp(x) stays positive, and its log is negative.':x===0?'At x = 0 the curve crosses 1, so ln(1) = 0.':'Right of zero the curve climbs faster and faster. ln brings it back to x.');
+}],
 vectors:['Add a residual update','Start from [3, 4]. Adjust the two components of the update.',[['Horizontal update',-5,4,1,-1],['Vertical update',-5,3,1,2]],(x,y)=>
-  vectorPlot([[3,4,blue],[3+x,4+y,rust,3,4],[3+x,4+y,teal]],'Blue is the original state. Orange adds the update from its tip. Green gives the new state.')+read('New state '+pair(3+x,4+y),'Distance moved '+f(Math.hypot(x,y)))],
-cosine:['Change angle or change length','Keep [3, 4] fixed. Try [4, −3], then [−3, −4] and finally [0, 0].',[['Second vector x',-6,6,1,4],['Second vector y',-6,6,1,-3]],(x,y)=>{
+  vectorPlot([[3,4,blue],[3+x,4+y,rust,3,4],[3+x,4+y,teal]],'Blue is the original state. Orange adds the update from its tip. Green gives the new state.')+read('New state '+pair(3+x,4+y),'Length of the update (orange) '+f(Math.hypot(x,y)),'Relative change '+pct(Math.hypot(x,y)/5))],
+cosine:['Change angle or change length','Keep [3, 4] fixed. Try [6, 8] (same direction, twice as long), then [4, −3], [−3, −4] and finally [0, 0].',[['Second vector x',-8,8,1,4],['Second vector y',-8,8,1,-3]],(x,y)=>{
   const d=3*x+4*y,n=Math.hypot(x,y);
-  return vectorPlot([[3,4,blue],[x,y,rust]],'Blue shows [3, 4]. Orange shows '+pair(x,y)+'.')+
+  return vectorPlot([[x,y,rust],[3,4,blue]],'Blue shows [3, 4]. Orange shows '+pair(x,y)+'. When they point the same way, blue sits on top of orange.',9)+
     read('Dot product '+f(d),'Cosine '+(n?f(d/(5*n),5):'undefined for a zero vector'),'Distance '+f(Math.hypot(x-3,y-4)));
 }],
 matrix:['Change the winning score','Keep the first entry at 3 and move the second from 4 to 0. Watch the green input cross the dashed tie line.',[['First coordinate',-5,5,1,3],['Second coordinate',-5,5,0.5,4]],(a,b)=>{
@@ -77,7 +87,7 @@ matrix:['Change the winning score','Keep the first entry at 3 and move the secon
   return vectorPlot([[2,-1,blue],[1,1,rust],[a,b,teal]],'Green is the input. Blue and orange are the two scoring rows. The first row wins in the blue region and the second row wins in the orange region. The dashed line marks a tie.',7,zones)+
     read('[2, −1] · '+pair(a,b)+' = '+f(u),'[1, 1] · '+pair(a,b)+' = '+f(v),'Gap '+f(u-v)+'   ·   '+(u===v?'Tie':u>v?'First row wins':'Second row wins'))+note('The gap is x − 2y. At x = 3 the scores tie when y = 1.5.');
 }],
-product:['Trace one entry','Use A = [[1, 2], [3, 4]] and B = [[2, 0], [1, 1]]. Predict the green entry, then switch the order.',[['Order',['AB','BA'],0],['Row',['1','2'],0],['Column',['1','2'],0]],(swap,i,j)=>{
+product:['Trace one entry','Use A = [[1, 2], [3, 4]] and B = [[2, 0], [1, 1]]. Work out the highlighted entry yourself, then check it against the working shown. Then switch the order.',[['Order',['AB','BA'],0],['Row',['1','2'],0],['Column',['1','2'],0]],(swap,i,j)=>{
   let a=[[1,2],[3,4]],b=[[2,0],[1,1]],names=['A','B'];
   if(swap){[a,b]=[b,a];names.reverse()}
   let r=a[i],c=b.map(v=>v[j]);
@@ -135,7 +145,7 @@ chain:['Test the linear approximation','Start at h = 4. Compare a small patch wi
     '<path d="M'+X(v)+' '+Y(s0+d)+'V'+Y(S(v))+'" stroke="'+rust+'" stroke-width="5"/>'+
     '<circle cx="'+X(4)+'" cy="'+Y(s0)+'" r="5" fill="'+ink+'"/><circle cx="'+X(v)+'" cy="'+Y(s0+d)+'" r="5" fill="'+blue+'"/><circle cx="'+X(v)+'" cy="'+Y(S(v))+'" r="5" fill="'+teal+'"/>'+
     label(X(4),Y(0)+16,'h = 4')+'<text x="50" y="24" fill="'+teal+'">● measured score</text><text x="50" y="42" fill="'+blue+'">● gradient prediction</text><text x="50" y="60" fill="'+rust+'">▮ error</text><text x="408" y="'+(Y(0)-6)+'">h</text>');
-  return flow+plot+read('Predicted change '+f(d),'Measured change '+f(actual),'Absolute error '+f(Math.abs(actual-d)));
+  return flow+'<p class="small">The diagram shows the slopes at the starting point, h = 4. The slider moves h to a new value h′.</p>'+plot+read('New activation h′ = '+f(v,1),'Predicted change '+f(d),'Measured change '+f(actual),'Absolute error '+f(Math.abs(actual-d)));
 }],
 expectation:['Vary the chance of a helpful patch','The two possible changes are +4 and −2. Try 0.33 and 0.34. Which side of zero does each give?', [['Probability of +4',0,1,0.01,0.75]],p=>{
   let mu=6*p-2,v=p*(4-mu)**2+(1-p)*(-2-mu)**2,sd=Math.sqrt(v);
@@ -195,8 +205,8 @@ llm:['Follow one prediction','Press Play to watch one guess being made, or drag 
     const y=118,last=n-1;
     panel=p.tokens.map((t,i)=>box(i,y,i===last?'#e1f2ec':'#fff')).join('')+
       p.attention.map((a,i)=>i===last||a<.005?'':'<path d="M'+cx(last)+' '+y+'Q'+((cx(last)+cx(i))/2)+' '+(y-24-150*Math.abs(last-i)/n)+' '+cx(i)+' '+y+'" fill="none" stroke="'+plum+'" stroke-width="'+(1+14*a).toFixed(1)+'" opacity=".75"/>'+
-        (a>=.15?label(cx(i),y-8,Math.round(100*a)+'%','font-size="11" fill="'+plum+'" font-weight="650"'):'')).join('')+'';
-    hint='Line thickness is attention: how much the last token mixes in from each earlier one (it also attends a little to itself). This happens in every layer, with different weights each time.';
+        (a>=.05?label(cx(i),y-8,Math.round(100*a)+'%','font-size="11" fill="'+plum+'" font-weight="650"'):'')).join('')+'';
+    hint='Line thickness is attention: how much the last token mixes in from each earlier one. The shares add up to 100%, including '+Math.round(100*p.attention[last])+'% it keeps on itself; very small shares are not labelled. This happens in every layer, with different weights each time.';
   }else{
     // A group of words has no single score, so the "other words" row appears only as a probability.
     const shown=stage===4?p.next.filter(([w])=>w!=='other words'):p.next,scores=shown.map(([,q])=>Math.log(q)+4),top=shown[0][0];
@@ -213,10 +223,10 @@ llm:['Follow one prediction','Press Play to watch one guess being made, or drag 
   const steps=[
     'Text. You type some text and the model must guess what comes next. It cannot read letters, so everything that follows turns text into numbers and does arithmetic on them.',
     'Tokens. The text is cut into tokens: words or pieces of words. Each one is looked up in a fixed list and replaced by its ID number. A lookup is a function: one input, one output (lessons 1–2).',
-    'Vectors. Each ID picks a row from a large table of learned numbers. The row is a vector, an arrow in many dimensions. Words used in similar ways get arrows pointing in similar directions. Comparing directions needs dot products and cosine (lessons 3–4) and changing the axes you read them along (lesson 7).',
+    'Vectors. Each ID picks a row from a large table of learned numbers. The row is a vector: a list of numbers, shown here as a column of coloured squares. Lesson 3 draws short vectors as arrows, with one direction per number. Words used in similar ways get arrows pointing in similar directions. Comparing directions needs dot products and cosine (lessons 3–4) and changing the axes you read them along (lesson 7).',
     'Layers. In each layer, attention lets every token weigh the earlier tokens and mix in a weighted average of their vectors. Here the last token puts most weight on '+p.focus+'. The weights come from a softmax (lesson 15). The mixing and transforming are mostly matrix multiplications (lessons 5–6), with simple non-linear steps between them, and each layer adds its result onto the running vector (lesson 3). Finding meaningful directions inside takes projections, eigenvectors and SVD (lessons 8–10).',
     'Scores. The final vector for the last token is dotted with one learned row per word in the vocabulary, giving one score per word (lessons 4–5). Only the differences between scores matter: adding the same number to every score changes nothing in the next step.',
-    'Probabilities. Softmax turns scores into probabilities that add to 100% (lessons 2 and 15). The model picks a word, usually a likely one: "'+p.text+' '+p.next[0][0]+'". Then it starts again from step 1 with the longer text. Interpretability asks which internal numbers in step 4 made "'+p.next[0][0]+'" win. Lesson 18 tests that by changing one of them.'
+    'Probabilities. Softmax turns scores into probabilities that add to 100% (it uses the exponentials of lesson 2; softmax itself is lesson 15). The model picks a word, usually a likely one: "'+p.text+' '+p.next[0][0]+'". Then it starts again from step 1 with the longer text. Interpretability asks which internal numbers in step 4 made "'+p.next[0][0]+'" win. Lesson 18 tests that by changing one of them.'
   ];
   return svg(560,64,'The six steps of one prediction. Step '+step+', '+names[stage]+', is highlighted.',strip)+
     svg(560,h,'Step '+step+' of 6: '+names[stage]+'.',panel)+(hint?'<p class="small">'+hint+'</p>':'')+

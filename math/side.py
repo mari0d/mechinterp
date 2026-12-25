@@ -20,7 +20,8 @@ shared = {name: (MATH / file).read_text(encoding='utf-8') for name, file in
 for name in TUTORIALS:
     here = ROOT / name
     title, goal, *lines = (here / 'lesson.txt').read_text(encoding='utf-8').strip().splitlines()
-    after = lines.pop(0)[7:] if lines and lines[0].startswith('after: ') else ''
+    assert lines and lines[0].startswith('after: '), f'{name}: lesson.txt needs an "after:" line naming its prerequisites'
+    after = lines.pop(0)[7:]
     lesson = dict(title=title, goal=goal, after=after, body=[line for line in lines if line])
     widgets = (here / 'widgets.js').read_text(encoding='utf-8')
     for line in lesson['body']:

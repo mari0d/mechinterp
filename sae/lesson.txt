@@ -8,7 +8,7 @@ Lesson 00 introduced features: things a model represents, usually as directions 
 ## Undo the packing with a bigger, sparse dictionary
 A sparse autoencoder (SAE) is a small network trained to undo this packing. It takes an internal vector x of d numbers and rewrites it as m feature activations, where m is much larger than d and most activations are zero. Then it rebuilds x from the few active ones.
 = encode: f = ReLU(W_enc · x + b)      decode: x̂ = W_dec · f      train so that ‖x − x̂‖² + λ × Σ fᵢ is small
-ReLU keeps positive numbers and turns negative ones into zero. The first term asks for a faithful rebuild. The second, an L1 penalty, charges a price for every active feature, which pushes most of them to exactly zero; λ sets the price. Each column of W_dec is one feature's direction. The encoder is a projection onto those directions (lesson 8) followed by a threshold, and training is gradient descent (lessons 11–13).
+ReLU keeps positive numbers and turns negative ones into zero. The first term asks for a faithful rebuild. The second, an L1 penalty, charges a price for every active feature, which pushes most of them to exactly zero; λ sets the price. Each column of W_dec is one feature's direction. The encoder has its own weights: each row works like a projection (lesson 8), learned to pick out its feature despite interference from the others, followed by a threshold. Training is gradient descent (lessons 11–13).
 % dictionary
 @ saeCode
 ## The price of sparsity

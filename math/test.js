@@ -27,6 +27,11 @@ function test(){
   assert(checkAnswer('0.0708',[.0703125]));
   assert.equal(checkAnswer('0.070',[.0703125]),'');
   assert.equal(checkAnswer('1/200',[.005]),'');
+  // Persona round 1: answers written like the lesson writes them, and feedback that names the slip.
+  for(const ok of ['x = -2','x=−2','x ≈ -2','= -2'])assert.equal(checkAnswer(ok,[-2]),'',ok);
+  assert.match(checkAnswer('3',[-3]),/sign/);
+  assert.match(checkAnswer('0.07',[.0703125]),/Close/);
+  assert.match(checkAnswer('21',[5]),/Not quite/);
   assert.equal(signTail(8,7),9/256);
   assert(Math.abs(calcKL(.9,.6)-.226289161)<1e-8);
   const result=actualModel(2,1,1);

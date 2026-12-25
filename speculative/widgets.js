@@ -54,6 +54,7 @@ function specSimulate(p,q,n,seed){
   return counts.map(c=>c/n);
 }
 const specExpected=(k,a)=>(1-a**(k+1))/(1-a);
+const sup=n=>String(n).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('');
 const show=t=>esc(t).replace(/ /g,'·');
 const demos={
 specRound:['Step through one round','Four tokens are drafted, then checked in a single pass of the big model. Change the text, the decoding mode and the random draws, then replay.',
@@ -83,14 +84,14 @@ specRound:['Step through one round','Four tokens are drafted, then checked in a 
   body+='<rect x="'+bx+'" y="8" width="98" height="26" rx="6" fill="#fff" stroke="'+grey+'" stroke-dasharray="4 3"/>'+label(bx+49,26,stage>=1?'target':'?','font-size="12" fill="#667876"')+
     label(bx+49,50,'bonus','font-size="10" fill="#667876"');
   if(stage>=1)scene.bonus.forEach(([t,p],j)=>{const y=62+j*20;body+='<text x="'+(bx+30)+'" y="'+(y+9)+'" text-anchor="end" font-size="10">'+show(t)+'</text><rect x="'+(bx+34)+'" y="'+(y+7)+'" width="'+(60*p).toFixed(1)+'" height="6" fill="'+teal+'"/>'});
-  body+='<rect x="14" y="196" width="10" height="6" fill="#b9cfc8"/>'+'<text x="30" y="203" font-size="10">draft q</text>'+(stage>=1?'<rect x="100" y="196" width="10" height="6" fill="'+teal+'"/><text x="116" y="203" font-size="10">target p</text>':'');
+  body+='<text x="546" y="203" text-anchor="end" font-size="10" fill="#667876">· marks a space at the start of a token</text><rect x="14" y="196" width="10" height="6" fill="#b9cfc8"/>'+'<text x="30" y="203" font-size="10">draft q</text>'+(stage>=1?'<rect x="100" y="196" width="10" height="6" fill="'+teal+'"/><text x="116" y="203" font-size="10">target p</text>':'');
   const made=r.out.length,last=r.out[made-1];
   const text='<p class="readout"><span>'+esc(scene.context)+(stage>=3?r.out.map(([t,kind])=>'<b style="color:'+(kind==='kept'?teal:kind==='fixed'?rust:plum)+'">'+esc(t)+'</b>').join(''):'<b style="color:#95a9a5">'+scene.pos.map(c=>esc(c[0][0])).join('')+'</b>')+'</span></p>';
   const steps=[
     'Draft. The small model writes '+k+' tokens one after another. Each is fast because the model is small. The pale bars are its probabilities q at each position.',
     'Verify. The big model runs once over all '+k+' positions. That single pass gives its probabilities p (dark bars) at every position, plus one more position at the end: the bonus slot.',
     greedy?'Decide (greedy). Keep a drafted token only if it is the big model\'s top choice. Stop at the first one that is not.':
-      'Decide (sampling). Keep each drafted token with probability min(1, p/q), using one random draw per position. Stop at the first rejection; everything after it is discarded.',
+      'Decide (sampling). Keep each drafted token with probability min(1, p/q). To do that, draw a random number between 0 and 1 for each position and keep the token if the draw is below its keep chance. Stop at the first rejection; everything after it is discarded.',
     'Result. This round committed '+made+' token'+(made>1?'s':'')+' for one pass of the big model: '+r.out.filter(o=>o[1]==='kept').length+' drafted and kept, plus '+
       (last[1]==='bonus'?'the bonus token from the final slot (all drafts were kept)':'the big model\'s own token where the draft went wrong'+(greedy?' (its top choice)':', sampled from the leftover max(0, p − q)'))+'. Plain decoding would have committed 1.'
   ];
@@ -99,7 +100,7 @@ specRound:['Step through one round','Four tokens are drafted, then checked in a 
 specProof:['See why nothing changes','The big model wants A 50%, B 30%, C 20%. Make the draft as wrong as you like, then compare the output with the target.',
  [['Draft probability of A',0,1,.05,.7],['Draft probability of B',0,1,.05,.2]],(qa,qb)=>{
   const p=[.5,.3,.2],raw=[qa,qb,Math.max(0,1-qa-qb)],z=raw.reduce((a,b)=>a+b,0)||1,q=raw.map(v=>v/z);
-  const {kept,extra,alpha}=specMix(p,q),sim=specSimulate(p,q,4000,7),H=150,base=178;
+  const {kept,extra,alpha}=specMix(p,q),sim=specSimulate(p,q,4000,7),H=150,base=206;
   let body='<path d="M30 '+base+'H530" stroke="'+ink+'"/>';
   ['A','B','C'].forEach((t,i)=>{
     const x=70+i*160,y1=base-H*kept[i],y2=y1-H*extra[i];
@@ -114,12 +115,12 @@ specProof:['See why nothing changes','The big model wants A 50%, B 30%, C 20%. M
     '<rect x="230" y="8" width="10" height="10" fill="'+plum+'"/><text x="246" y="17" font-size="11">from leftover: max(0, p − q)</text>'+
     '<path d="M30 32h12" stroke="'+rust+'" stroke-width="2.5"/><text x="46" y="36" font-size="11">target p</text>'+
     '<circle cx="236" cy="32" r="4" fill="#fff" stroke="'+ink+'"/><text x="246" y="36" font-size="11">4,000 simulated runs</text>';
-  return svg(560,200,'Output of speculative sampling: kept and leftover parts stack up to the target probability.',legend+body)+
+  return svg(560,228,'Output of speculative sampling: kept and leftover parts stack up to the target probability.',legend+body)+
     read('Draft q = '+q.map(v=>pct(v)).join(' · ')+(qa+qb>1?'  (sliders add up to more than 1, so q is rescaled to sum to 1)':''),'Acceptance rate α = Σ min(p, q) = '+pct(alpha),'Output = '+kept.map((v,i)=>pct(v+extra[i])).join(' · ')+'  (target 50% · 30% · 20%)','Simulated = '+sim.map(v=>pct(v)).join(' · '))+
     note('However wrong the draft is, teal plus plum always reaches the orange target line. A worse draft only means more plum: more rejections, so less speedup, but the same output.');
  }],
 specTimeline:['Race plain decoding against speculation','Both rows produce 24 tokens. Grey slivers are draft passes, teal blocks are big-model passes, and the number on each is how many tokens that pass committed.',
- [['Draft length k',1,8,1,4],['Acceptance rate α',.5,.95,.05,.8],['Draft cost c (share of a big pass)',.01,.3,.01,.05]],(k,a,c)=>{
+ [['Draft length k',1,8,1,4],['Acceptance rate α',.5,.95,.05,.8],['Draft cost c',.01,.3,.01,.05]],(k,a,c)=>{
   const r=rng(11),rounds=[];let made=0,time=0;
   while(made<24){let n=0;while(n<k&&r()<a)n++;n=Math.min(n+1,24-made);rounds.push(n);made+=n;time+=k*c+1}
   const total=Math.max(24,time),scale=500/total,y1=40,y2=104;
@@ -128,13 +129,13 @@ specTimeline:['Race plain decoding against speculation','Both rows produce 24 to
   let t=0;
   for(const n of rounds){
     for(let d=0;d<k;d++){body+='<rect x="'+(40+t*scale).toFixed(1)+'" y="'+(y2+8)+'" width="'+Math.max(1,c*scale-.5).toFixed(1)+'" height="12" fill="'+grey+'"/>';t+=c}
-    body+='<rect x="'+(40+t*scale).toFixed(1)+'" y="'+y2+'" width="'+Math.max(1,scale-1).toFixed(1)+'" height="28" fill="'+teal+'"/>'+(scale>14?label(40+(t+.5)*scale,y2+19,'+'+n,'font-size="11" fill="#fff" font-weight="650"'):'');
+    body+='<rect x="'+(40+t*scale).toFixed(1)+'" y="'+y2+'" width="'+Math.max(1,scale-1).toFixed(1)+'" height="28" fill="'+teal+'"/>'+(scale>14?label(40+(t+.5)*scale,y2+19,'+'+n,'font-size="11" fill="#fff" font-weight="650"'):scale>6?label(40+(t+.5)*scale,y2-4,n,'font-size="9" fill="'+teal+'" font-weight="650"'):'');
     t+=1;
   }
   body+='<path d="M40 150H540" stroke="'+ink+'"/>'+label(290,168,'time (one plain step = one block)','font-size="11" fill="#667876"');
   const tpr=specExpected(k,a),speed=tpr/(1+c*k),sim=24/time;
   return svg(580,176,'Timelines of plain and speculative decoding for 24 tokens.',body)+
-    read('Expected tokens per round = (1 − α^'+(k+1)+') / (1 − α) = '+f(tpr,2),'Expected speedup = '+f(tpr,2)+' / (1 + '+f(c,2)+' × '+k+') = '+f(speed,2)+'×'+(speed<1?'  · slower than plain':''),'This run: '+rounds.length+' big passes instead of 24 · '+f(sim,2)+'×')+
-    note('Raise k with a low α: the extra guesses are mostly thrown away and the draft cost starts to dominate.');
+    read('Expected tokens per round = (1 − α'+sup(k+1)+') / (1 − α) = '+f(tpr,2),'Expected speedup = '+f(tpr,2)+' / (1 + '+f(c,2)+' × '+k+') = '+f(speed,2)+'×'+(speed<1?'  · slower than plain':''),'This run: '+rounds.length+' big passes instead of 24 · '+f(sim,2)+'×')+
+    note(speed<1?'Slower than plain decoding: most guesses are thrown away, and the draft passes cost more than they save.':a>=.9?'With a reliable draft, longer guesses keep paying off. Draft cost c is a share of one big-model pass.':'Raise k with a low α: the extra guesses are mostly thrown away and the draft cost starts to dominate. Draft cost c is a share of one big-model pass.');
  }]
 };

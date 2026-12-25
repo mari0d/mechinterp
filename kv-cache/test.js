@@ -14,6 +14,9 @@ function check(){
   assert.equal(total,11200);
   assert.equal(kvEdits[0][1],total-200);assert.equal(kvEdits[4][1],0);
   for(let i=1;i<kvEdits.length;i++)assert(kvEdits[i][1]<kvEdits[i-1][1]);
+  // Persona round 1: small sizes read in MiB, not "0 GiB".
+  assert.equal(size(4*2**20),'4 MiB');assert.equal(size(16*2**30),'16 GiB');
+  assert(!demos.kvSize[3](0,0,2).includes('>0 GiB'));
   sweep();
   for(let step=1;step<=8;step++)for(const m of [0,1])assert(demos.kvSteps[3](m,step).includes('Step '+step+' of 8'));
 }

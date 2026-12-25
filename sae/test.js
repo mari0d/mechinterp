@@ -13,6 +13,10 @@ function check(){
   for(const ft of saeFeatures)for(const [text,span,act] of [...ft.top,...ft.random]){
     assert(text.includes(span),span);assert(act>=0&&act<=1);
   }
+  // Persona round 1: captions must not contradict the output.
+  assert(demos.saePack[3](3,6,7).includes('No active feature'));
+  assert(demos.saeCode[3](2,.95,1).includes('cannot be separated'));
+  assert(!demos.saeCode[3](0,.85,1).includes('cannot be separated'));
   sweep();
   for(let w=0;w<3;w++)for(let s=1;s<=3;s++)assert(demos.saeName[3](w,s).includes('Step '+s+' of 3'));
 }

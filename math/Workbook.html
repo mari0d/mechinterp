@@ -190,21 +190,21 @@ h2{scroll-margin-top:75px} blockquote{margin:1em 0;padding:1em;border-left:3px s
 <p>Nobody types in the numbers. A model starts with billions of random ones, called weights. It practises guessing the next word on a huge amount of text. After each guess, every weight is nudged slightly in the direction that would have made the right answer more likely. Repeat this billions of times and good predictions emerge.</p>
 <p>That nudging is gradient descent, the subject of lessons 11–13. In the workshop you can watch it happen to a model with only 16 weights.</p>
 <h3>Same input, same answer?</h3>
-<p>Mostly, but not always, and the difference matters for experiments. The calculation up to the probabilities is fixed math: the same weights and the same text give the same scores. Variation enters at the last step. A chatbot usually samples the next word in proportion to its probability, so &quot;France&quot; comes out about 92% of the time and &quot;the&quot; about 3%. A setting called temperature makes the choice more or less adventurous (lesson 15). Always taking the top word, called greedy decoding or temperature 0, removes that randomness.</p>
+<p>Short version: usually yes, occasionally no, and experiments have to allow for that. The details follow; skip them on a first reading if you like. The calculation up to the probabilities is fixed math: the same weights and the same text give the same scores. Variation enters at the last step. A chatbot usually samples the next word in proportion to its probability, so &quot;France&quot; comes out about 92% of the time and &quot;the&quot; about 3%. A setting called temperature makes the choice more or less adventurous (lesson 15). Always taking the top word, called greedy decoding or temperature 0, removes that randomness.</p>
 <p><code>sampling: &quot;France&quot; about 92 times in 100 runs      greedy: &quot;France&quot; every time</code></p>
 <p>Even greedy runs can differ in practice. Computers round every arithmetic result, so adding the same numbers in a different order can change the last digits. Graphics chips reorder additions depending on how work is split up, for example how many requests are processed together. Usually nothing visible changes. But when two words have nearly equal scores, a tiny difference can flip which one wins, and everything written after it then diverges. The Qwen case study in this course shows both sizes of effect. With the correct GPU library, processing the final nine tokens together instead of one at a time moved the correct answer's probability from 99.9904% to 99.9857%: that is rounding. With a mismatched shader library, the same regrouping dropped it to under 0.001%: that is a runtime fault, not rounding. The input never changed in either case.</p>
 <p>For an interpretability experiment this means: compare scores and probabilities rather than sampled text, use greedy decoding when you need text, and run the unchanged input more than once first, including under any change of batching or grouping your experiment will introduce, to see how much things move on their own. Only a change larger than that noise floor tells you anything.</p>
 <blockquote>
-<p><strong>Noise floor: how much results move when nothing was changed. An effect only counts if it is bigger than this.</strong> In everyday terms: Like weighing yourself twice in a row: if the scale moves half a kilo on its own, a 200-gram change means nothing.</p>
+<p><strong>Noise floor: how much results move when nothing was changed. Judge an effect against this variation, and use repeats: averaging many runs can reveal effects smaller than one run's noise.</strong> In everyday terms: Like weighing yourself twice in a row: if the scale moves half a kilo on its own, a 200-gram change means nothing.</p>
 </blockquote>
 <h3>Why open the box?</h3>
 <p>Because nobody wrote the rules, nobody knows them in advance. A model can give the right answer for a wrong reason, or rely on something we would not trust. Mechanistic interpretability looks inside to find out how an answer was actually produced.</p>
 <p>Looking is not enough, because many internal numbers move together. The real test is an experiment: change one internal number, keep everything else the same, and measure whether the answer changes. That is what &quot;measure how one part of a trained model changes its answer&quot; means. In lesson 18 you will do exactly this on a small trained model.</p>
 <h3>What is the field of mechanistic interpretability?</h3>
-<p>It is a young research field, mostly since 2020, that tries to reverse-engineer trained neural networks into steps a person can follow. It is like taking apart a compiled program to recover its source code. &quot;Mechanistic&quot; means it explains how the network computes an answer, not only which parts of the input mattered.</p>
+<p>It is a young research field, mostly since 2020, that tries to reverse-engineer trained neural networks into steps a person can follow. It is a bit like reverse-engineering a compiled program, except that so far researchers have worked out how small pieces work, not the whole program. &quot;Mechanistic&quot; means it explains how the network computes an answer, not only which parts of the input mattered.</p>
 <p>Its main ideas are features, circuits and superposition. A feature is something the network represents, such as &quot;this text is French&quot; or &quot;this number is a seat count&quot;. A feature is usually treated as a direction in a vector of internal numbers, which is why vectors and projections come first in this course. A circuit is a group of components working together on a task, such as attention heads (the parts of a layer that do the weighing in step 4 of the widget) that copy a name from earlier in the text. Superposition means a network can pack more features than it has dimensions, so a single internal number carries a mix of several features at once.</p>
 <blockquote>
-<p><strong>Superposition: a set of internal numbers encodes more features than it has dimensions, so each number carries a mix of several features, and features have to be read as directions across many numbers.</strong> In everyday terms: Like a word with several meanings, such as &quot;bank&quot; for a river or for money. Context tells you which one is meant.</p>
+<p><strong>Superposition: a set of internal numbers encodes more features than it has dimensions, so each number carries a mix of several features, and features have to be read as directions across many numbers.</strong> In everyday terms: Like a crowded party where many conversations share one room: you can follow one voice because only a few people speak at once. When too many talk together, words start to blur.</p>
 </blockquote>
 <p>Its main methods are probes, which read a feature out of the internal numbers; patching and ablation, which replace or remove one internal value and measure the effect; sparse autoencoders, which split internal vectors into many simpler features; and attribution graphs, which trace a path from input to answer. Lesson 8 introduces probes and ablation, lesson 13 attribution, and lessons 16 and 18 measure an ablation and a patch. Sparse autoencoders have their own side tutorial. The Go further page lists the key papers.</p>
 <blockquote>
@@ -232,7 +232,7 @@ h2{scroll-margin-top:75px} blockquote{margin:1em 0;padding:1em;border-left:3px s
 <p>A negative number times a positive number is negative. Two negatives multiply to a positive. Subtracting a negative adds its opposite, so 3 − (−2) = 5. Use parentheses when substituting a negative number. Evaluate parentheses first, then powers, then multiplication and division from left to right, then addition and subtraction from left to right.</p>
 <h3>Fractions and weights</h3>
 <p>A fraction a/b means a divided by b. The denominator b cannot be zero. Half and a quarter make 2/4 + 1/4 = 3/4. Dividing 3 by 4 gives 0.75. Multiply by 100 to express that as 75%.</p>
-<p>Imagine a reader takes 75% of Blue’s value, 20, and 25% of Red’s value, 40. Multiply each value by its share and add. The shares add to 1, so the answer lies between the two values.</p>
+<p>The course's running example is a table of two rooms, Blue and Red, each with a number of seats: Blue has 20 and Red has 40. Imagine a rule that takes 75% of Blue’s value and 25% of Red’s value. Multiply each value by its share and add. The shares add to 1, so the answer lies between the two values.</p>
 <p><code>0.75 × 20 + 0.25 × 40 = 15 + 10 = 25</code></p>
 <h3>Undo a calculation</h3>
 <p>If f(x) = 9, then 2x − 3 = 9. Add 3 to both sides, giving 2x = 12. Divide both sides by 2 to find x = 6. Substitute back to check.</p>
@@ -255,7 +255,7 @@ h2{scroll-margin-top:75px} blockquote{margin:1em 0;padding:1em;border-left:3px s
 <h2>02 · Read the notation</h2>
 <p>Translate subscripts, sums, roots, exponentials and natural logs into ordinary arithmetic.</p>
 <h3>Read a list and add its entries</h3>
-<p>Suppose x = [2, −1, 4]. A subscript is a position label. On paper we count from 1, so x₁ = 2 and x₃ = 4. In Python the same entries are x[0] and x[2]. The Greek letter Σ, pronounced sigma, asks you to add a sequence of terms. The index i is a counter.</p>
+<p>Suppose x = [2, −1, 4]. A subscript is a position label. On paper we count from 1, so x₁ = 2 and x₃ = 4. Programming languages such as Python count from 0 instead, so there they are x[0] and x[2]; you will not need to write code in this course. The Greek letter Σ, pronounced sigma, asks you to add a sequence of terms. The index i is a counter.</p>
 <p><code>Σᵢ xᵢ = x₁ + x₂ + x₃ = 2 − 1 + 4 = 5</code></p>
 <p><code>Σᵢ xᵢ² = 2² + (−1)² + 4² = 4 + 1 + 16 = 21</code></p>
 <p>An exponent counts repeated multiplication for whole positive powers. The square of −3 is (−3)² = 9. A square root undoes squaring and returns the nonnegative root, so √9 = 3. The square root of 2 is about 1.414. A calculator is welcome.</p>
@@ -263,8 +263,9 @@ h2{scroll-margin-top:75px} blockquote{margin:1em 0;padding:1em;border-left:3px s
 <p>For a positive base b, multiplying powers adds exponents. Dividing powers subtracts them. This explains the zero and negative exponents. Raising a positive number to the power 1/2 gives its square root.</p>
 <p><code>2³ × 2² = 2⁵ = 32</code></p>
 <p><code>2³ / 2³ = 2⁰ = 1      2² / 2³ = 2⁻¹ = 1/2</code></p>
+<p><code>in general b⁻ⁿ = 1 / bⁿ      2⁻² = 1 / 2² = 1/4</code></p>
 <h3>What question does a log answer?</h3>
-<p>A logarithm asks which exponent produced a number. Because 2³ = 8, log base 2 of 8 is 3. Natural logs use the number e, about 2.71828. exp(t) means e raised to the power t. The ln button on a calculator is the natural logarithm. These functions undo each other.</p>
+<p>A logarithm asks which exponent produced a number. Because 2³ = 8, log base 2 of 8 is 3. Natural logs use the number e, about 2.71828. exp(t) means e raised to the power t. The ln button on a calculator is the natural logarithm. ln grows with its input: a bigger number has a bigger log. These functions undo each other.</p>
 <p><code>exp(0) = 1      exp(1) ≈ 2.718      exp(−1) ≈ 0.368</code></p>
 <p><code>ln(1) = 0      ln(e) = 1      ln(exp(−3)) = −3</code></p>
 <p>For positive a and b, ln(ab) = ln(a) + ln(b), and ln(a/b) = ln(a) − ln(b). Try 0.5 × 0.5. Its log is twice ln(0.5), about −1.3863. You can verify by computing ln(0.25). A real natural log requires a positive input. exp(t) is positive for every finite t.</p>
@@ -283,7 +284,7 @@ h2{scroll-margin-top:75px} blockquote{margin:1em 0;padding:1em;border-left:3px s
 <p>Why is ln(0.2) negative?</p>
 <h2>03 · Vectors, distances and residuals</h2>
 <p>Add, scale and measure vectors, then trace a residual update.</p>
-<h3>One number per feature</h3>
+<h3>A list of numbers</h3>
 <p>A scalar is one number. A vector is an ordered list of numbers. To draw x = [3, 4], start at the origin [0, 0], go three units right and four up, then draw an arrow from the origin to that point. The entries are its coordinates. Negative coordinates go left or down. The hidden states in the Qwen case study are vectors with 8,192 entries. They work by the same arithmetic.</p>
 <p><code>[3, 4] + [−1, 2] = [2, 6]</code></p>
 <p><code>2 × [3, 4] = [6, 8]</code></p>
@@ -295,7 +296,7 @@ h2{scroll-margin-top:75px} blockquote{margin:1em 0;padding:1em;border-left:3px s
 <h3>Compare two runs</h3>
 <p>Suppose a layer starts at x = [3, 4] and adds an update u = [−1, 2]. The new state is [2, 6]. The distance moved is the length of the change, √5 ≈ 2.236. To compare this with the starting size, divide by 5. The relative change is about 0.447, or 44.7%. This ratio needs a nonzero reference.</p>
 <blockquote>
-<p>In a simplified residual stream, each token has a running vector. A block reads it and adds an update. The actual networks also use normalization, attention, nonlinearities and other operations. A coordinate has no guaranteed human-readable label.</p>
+<p>In a language model each token carries a running vector, called its residual stream. Each layer reads that vector and adds an update to it, just like the arrow above. Real layers also do other operations, which lesson 00 and later lessons describe. A single coordinate usually has no human-readable meaning.</p>
 </blockquote>
 <p><a href="../START-HERE.html#lesson-3">Try the interactive example for this lesson</a>.</p>
 <h3>Practice</h3>
@@ -623,7 +624,7 @@ h2{scroll-margin-top:75px} blockquote{margin:1em 0;padding:1em;border-left:3px s
 <p>Suppose 6 of those 12 examples are long, and all 3 failures are long. Given that an example is long, the denominator is 6. Write P(failure given long) as P(F | L).</p>
 <p><code>P(F | L) = 3/6 = 0.5      P(L) = 6/12 = 0.5</code></p>
 <p><code>P(F and L) = P(L) × P(F | L) = 0.25</code></p>
-<p>Two events are independent if knowing one leaves the chance of the other unchanged. In this example 0.5 differs from 0.25. Reusing one prompt many times can tell us about that prompt under sampling. It does not create many independent examples of the task.</p>
+<p>Two events are independent if knowing one leaves the chance of the other unchanged. Here P(F | L) = 0.5 differs from P(F) = 0.25. Reusing one prompt many times can tell us about that prompt under sampling. It does not create many independent examples of the task.</p>
 <h3>Expected value</h3>
 <p>The expected value is a probability-weighted average of the outcomes. Suppose a patch raises the correct token score by 4 with probability 0.75 and lowers it by 2 with probability 0.25.</p>
 <p><code>E[X] = Σᵢ pᵢxᵢ = 0.75 × 4 + 0.25 × (−2) = 2.5</code></p>
@@ -660,7 +661,7 @@ h2{scroll-margin-top:75px} blockquote{margin:1em 0;padding:1em;border-left:3px s
 <h3>Two choices and temperature</h3>
 <p>With scores [0, s], the probability of the second answer is the sigmoid of s. Equivalently s is the difference between two logits. A positive gap favors the second choice. At zero the two are tied.</p>
 <p><code>sigmoid(s) = 1/(1 + exp(−s))</code></p>
-<p>At positive temperature T divide each score by T before softmax. T below 1 enlarges gaps. T above 1 shrinks them. The winning score stays the same unless tied. Sampling can still change the chosen token. Greedy selection directly picks the maximum.</p>
+<p>At positive temperature T divide each score by T before softmax. T below 1 enlarges gaps. T above 1 shrinks them. The top-ranked token stays the same unless tied. Sampling can still change the chosen token. Greedy selection directly picks the maximum.</p>
 <h3>Score a sequence</h3>
 <p>The next token depends on what has already been written. If a model gives the digit 2 probability 0.8 and gives 0 probability 0.5 after seeing that 2, the chance of writing those two tokens in order is 0.4. No independence assumption is needed.</p>
 <p><code>ln P(20) = ln(0.8) + ln(0.5) ≈ −0.2231 − 0.6931 = −0.9163</code></p>
@@ -721,7 +722,7 @@ h2{scroll-margin-top:75px} blockquote{margin:1em 0;padding:1em;border-left:3px s
 <p>Suppose you suspect one attention head helps select the correct room. For each independent prompt, measure the correct-token score minus a distractor score in both runs. Define the paired effect as the original gap minus the ablated gap. A positive value means removing the head hurt the margin.</p>
 <p>State the question in advance. We will test whether positive effects are more common than negative effects among non-ties. Under the null hypothesis, a nonzero effect is equally likely to have either sign. The alternative says positives are more likely. This is a one-sided test. Do not choose the direction after seeing the data.</p>
 <blockquote>
-<p><strong>Noise floor: how much results move when nothing was changed. An effect only counts if it is bigger than this.</strong> In everyday terms: Like weighing yourself twice in a row: if the scale moves half a kilo on its own, a 200-gram change means nothing.</p>
+<p><strong>Noise floor: how much results move when nothing was changed. Judge an effect against this variation, and use repeats: averaging many runs can reveal effects smaller than one run's noise.</strong> In everyday terms: Like weighing yourself twice in a row: if the scale moves half a kilo on its own, a 200-gram change means nothing.</p>
 </blockquote>
 <h3>Count equally likely outcomes</h3>
 <p>Imagine eight independent non-tied effects, seven positive. Under the null each sign is like a fair coin. Two choices repeated eight times give 2⁸ = 256 equally likely sign strings. Exactly seven positives leave eight possible positions for the single negative. All eight positive gives one more case.</p>
@@ -730,7 +731,7 @@ h2{scroll-margin-top:75px} blockquote{margin:1em 0;padding:1em;border-left:3px s
 <h3>Look at magnitude as well</h3>
 <p>Take changes [0.1, 0.1, 0.2, 0.2, 0.3, 0.4, 0.5, −3]. Seven are positive, yet the mean is (1.8 − 3)/8 = −0.15. The median, the middle value after sorting or the average of the middle pair, is 0.2. The sign test asks about the frequency of signs. It cannot establish a positive mean.</p>
 <h3>Decide how much to claim</h3>
-<p>If you chose a 0.05 cutoff and the one-sided test beforehand, 0.0352 crosses it. Report the actual p-value, sample size, tie count, direction, effect sizes and sampling design. The exact test here discards ties and assumes independent fair signs under the null. With all ties, report no informative pairs.</p>
+<p>If you chose a 0.05 cutoff and the one-sided test beforehand, 0.0352 falls below it. Report the actual p-value, sample size, tie count, direction, effect sizes and sampling design. The exact test here discards ties and assumes independent fair signs under the null. With all ties, report no informative pairs.</p>
 <blockquote>
 <p>Looking at 100 heads and reporting only the smallest p-value makes false positives easy. Separate discovery and confirmation prompts. If testing 100 prespecified claims together, a conservative Bonferroni cutoff is 0.05/100. Prompts made by tiny edits to one template may be correlated. Prefer independently sampled units or group by independent source.</p>
 </blockquote>

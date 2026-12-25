@@ -6,13 +6,15 @@ const kvTotal=(step,cached)=>Array.from({length:step},(_,i)=>kvWork(i+1,cached))
 // Cache size in bytes for a Llama-3-8B-shaped model: 32 layers, head size 128.
 const kvBytes=(tokens,heads,bytes)=>2*32*heads*128*bytes*tokens;
 const gib=x=>x/2**30;
+// Sizes read naturally at any scale: MiB below 1 GiB.
+const size=x=>x<2**30?f(x/2**20,1)+' MiB':f(gib(x),2)+' GiB';
 // One agent request: segments in tokens, and where an edit makes the cached prefix stop matching.
 const kvSegments=[['System prompt',2000,blue],['Tool definitions',3000,plum],['Conversation so far',6000,teal],['New message',200,rust]];
 const kvEdits=[['Nothing: this is just the next turn',11000],['The newest message in the history',10000],['The oldest message in the history',5000],['One tool definition',2000],['The first line of the system prompt',0]];
 const demos={
 kvSteps:['Watch the cache fill','Each column is a token and each row a layer. Orange cells are computed in this step; pale cells are reused from the cache. Switch the cache off to see the difference.',
  [['Cache',['KV cache on','No cache'],0],['Step',1,8,1,1]],(mode,step)=>{
-  const cached=mode===0,n=kvPrompt.length+step-1,tokens=[...kvPrompt,...kvOut.slice(0,step-1)],w=44,x0=40;
+  const cached=mode===0,n=kvPrompt.length+step-1,tokens=[...kvPrompt,...kvOut.slice(0,step-1)],w=42,x0=40;
   let body='';
   for(let i=0;i<kvPrompt.length+kvOut.length;i++){
     const x=x0+i*w,have=i<n;
@@ -29,20 +31,20 @@ kvSteps:['Watch the cache fill','Each column is a token and each row a layer. Or
     cached?'Decode step '+(step-1)+'. Only the newest token ("'+esc(kvOut[step-2].trim())+'") runs through the layers. Its query reads the keys and values of all '+(n-1)+' earlier tokens straight from the cache.':
     'Decode step '+(step-1)+' without a cache. Every token so far is run through every layer again, just to compute keys and values that have not changed.';
   return svg(560,158,'Token-by-layer grid at step '+step+'.',body)+
-    read('This step: '+kvWork(step,cached)+' token-layers computed','So far: '+a+' with the cache · '+b+' without ('+f(b/a,2)+'× more)','Without a cache the total grows like N²/2; with one, like N')+
+    read('This step: '+kvWork(step,cached)+' token-layers computed','So far: '+a+' with the cache · '+b+' without'+(b===a?' (the same so far: prefill is identical)':' ('+f(b/a,2)+'× more)'),'Without a cache the total grows like N²/2; with one, like N')+
     '<p class="step"><strong>Step '+step+' of 8 · </strong>'+caption+'</p>';
  },{play:1}],
-kvSize:['Size the cache','A model shaped like Llama 3 8B: 32 layers, head size 128. Its 16-bit weights take about 15 GiB.',
+kvSize:['Size the cache','A model shaped like Llama 3 8B: 32 layers, head size 128. Its 16-bit weights take about 15 GiB. The dashed line is an example budget: a machine with 48 GiB of memory, before activations and other overhead.',
  [['Context length',['1K tokens','8K','32K','128K','1M'],3],['Key-value heads',['1 (multi-query)','2','4','8 (Llama 3 8B)','32 (no sharing)'],3],['Cache precision',['16-bit','8-bit','4-bit'],0]],(c,h,p)=>{
-  const tokens=[1,8,32,128,1024][c]*1024,heads=[1,2,4,8,32][h],bytes=[2,1,.5][p],size=kvBytes(tokens,heads,bytes);
-  const weights=8.03e9*2,rows=[['Model weights',weights,'#b9cfc8'],['KV cache',size,size>weights?rust:teal]],top=Math.max(weights,size,48*2**30)*1.05,scale=380/top;
+  const tokens=[1,8,32,128,1024][c]*1024,heads=[1,2,4,8,32][h],bytes=[2,1,.5][p],size_=kvBytes(tokens,heads,bytes);
+  const weights=8.03e9*2,rows=[['Model weights',weights,'#b9cfc8'],['KV cache',size_,size_>weights?rust:teal]],top=Math.max(weights,size_,48*2**30)*1.05,scale=380/top;
   let body='';
-  rows.forEach(([name,v,col],i)=>{const y=18+i*44;body+='<text x="128" y="'+(y+19)+'" text-anchor="end" font-size="12">'+name+'</text><rect x="136" y="'+(y+4)+'" width="'+Math.max(1,v*scale).toFixed(1)+'" height="24" rx="3" fill="'+col+'"/>'+'<text x="'+(142+v*scale)+'" y="'+(y+21)+'" font-size="12">'+f(gib(v),2)+' GiB</text>'});
+  rows.forEach(([name,v,col],i)=>{const y=18+i*44;body+='<text x="128" y="'+(y+19)+'" text-anchor="end" font-size="12">'+name+'</text><rect x="136" y="'+(y+4)+'" width="'+Math.max(1,v*scale).toFixed(1)+'" height="24" rx="3" fill="'+col+'"/>'+'<text x="'+(142+v*scale)+'" y="'+(y+21)+'" font-size="12">'+size(v)+'</text>'});
   const m=136+48*2**30*scale;
   body+='<path d="M'+m+' 10V108" stroke="'+ink+'" stroke-dasharray="4 4"/><text x="'+(m-4)+'" y="120" text-anchor="end" font-size="11" fill="#667876">48 GiB of memory</text>';
   return svg(560,128,'KV cache size compared with the model weights.',body)+
-    read('Per token: 2 × 32 × '+heads+' × 128 × '+bytes+' bytes = '+f(kvBytes(1,heads,bytes)/1024,1)+' KiB','Whole context: '+f(gib(size),2)+' GiB for '+tokens.toLocaleString('en-US')+' tokens',
-      size+weights>48*2**30?'Weights plus cache do not fit in 48 GiB':'Weights plus cache: '+f(gib(size+weights),1)+' GiB')+
+    read('Per token: 2 × 32 × '+heads+' × 128 × '+bytes+' bytes = '+f(kvBytes(1,heads,bytes)/1024,1)+' KiB','Whole context: '+size(size_)+' for '+tokens.toLocaleString('en-US')+' tokens',
+      size_+weights>48*2**30?'Weights plus cache do not fit in 48 GiB':'Weights plus cache: '+size(size_+weights))+
     note('Try 1M tokens with no head sharing, then share heads and lower the precision. Each change divides the cache; none of them touches the weights.');
  }],
 kvReuse:['Reuse a prompt','An agent sends the same long prefix every turn. Choose what changed since the last request.',

@@ -1,7 +1,7 @@
 // One coordinate system for the SVG grid, the handles and pointer inversion.
 const gridCenter=[225,136], halfGrid=116;
 const plots={
-  vectors:{offset:[3,4]},cosine:{},matrix:{},projection:{},
+  vectors:{offset:[3,4]},cosine:{radius:9},matrix:{},projection:{},
   basis:{basis:true},eigen:{radius:9},svd:{radius:13}
 };
 function gridPoint(name,x,y){

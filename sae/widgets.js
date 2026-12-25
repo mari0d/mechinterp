@@ -53,25 +53,25 @@ saePack:['Pack features into two dimensions','Each arrow is a feature direction 
   const body=saePlane(dirs,active,x)+'<text x="400" y="20" text-anchor="middle" font-size="11" fill="#667876">dot product with each direction</text>'+saeBars(r,400,34,1.8,.5);
   return svg(560,250,'Feature directions packed into two dimensions, and their readouts.',body)+
     read('Active: '+(active.length?active.map(i=>i+1).join(' and '):'none'),'Read as on: '+(on.some(Boolean)?on.map((o,i)=>o?i+1:0).filter(Boolean).join(', '):'none'),wrong.length?'False alarms: '+wrong.join(', '):'No false alarms')+
-    note(n===2?'Two features fit perfectly: their directions are perpendicular, so reading one ignores the other.':
+    note(!active.length?'No active feature: choose feature numbers up to '+n+'.':n===2?'Two features fit perfectly: their directions are perpendicular, so reading one ignores the other.':
       active.length<2?'One active feature reads back cleanly, but its neighbours pick up part of it. Packing works while features are rarely on together.':
       'With two features on, the readouts interfere, and a feature between them can look active. This is superposition\'s cost, and why it only works when features are sparse.');
  }],
 saeCode:['Encode and decode','A toy SAE with five features in a 2-D vector. Its dictionary is set by hand to the true directions, standing in for a trained one. Raise the threshold and watch sparsity trade against the rebuild.',
  [['Input',saeInputs.map(s=>s[0]),0],['Threshold',0,.95,.05,.3],['Activation',['ReLU with a threshold (L1-style)','JumpReLU'],0]],(which,t,kind)=>{
   const input=saeInputs[which][1],r=saeRun(input,t,kind),active=input.map(([i])=>i);
-  const extra=(()=>{const C=[120,122],R=92,p=r.xh.map(v=>v/1.8);return '<path d="M'+C[0]+' '+C[1]+'L'+(C[0]+R*p[0])+' '+(C[1]-R*p[1])+'" stroke="'+rust+'" stroke-width="3"/>'})();
+  const extra=(()=>{const C=[120,122],R=92,p=r.xh.map(v=>v/1.8);return '<path d="M'+C[0]+' '+C[1]+'L'+(C[0]+R*p[0])+' '+(C[1]-R*p[1])+'" stroke="#d81b60" stroke-width="3.5"/><circle cx="'+(C[0]+R*p[0])+'" cy="'+(C[1]-R*p[1])+'" r="4" fill="#d81b60"/>'})();
   let body=saePlane(r.dirs,active,r.x,extra)+'<text x="300" y="20" font-size="11" fill="#667876">feature activations f</text>'+saeBars(r.f,400,34,1.8,undefined);
   // Sparsity against error for every threshold, for this input.
   const ts=Array.from({length:20},(_,i)=>i*.05),runs=ts.map(tt=>saeRun(input,tt,kind)),X=tt=>300+tt*240,Y=e=>286-Math.min(1,e)*80;
   body+='<path d="M300 286H540M300 206V286" stroke="#9fada9"/><path d="'+runs.map((q,i)=>(i?'L':'M')+X(ts[i])+' '+Y(q.err)).join('')+'" fill="none" stroke="'+rust+'" stroke-width="2"/>'+
     '<path d="'+runs.map((q,i)=>(i?'L':'M')+X(ts[i])+' '+(286-q.l0*16)).join('')+'" fill="none" stroke="'+teal+'" stroke-width="2"/>'+
     '<circle cx="'+X(t)+'" cy="'+Y(r.err)+'" r="4" fill="'+rust+'"/><circle cx="'+X(t)+'" cy="'+(286-r.l0*16)+'" r="4" fill="'+teal+'"/>'+
-    '<text x="540" y="300" text-anchor="end" font-size="10" fill="#667876">threshold →</text><text x="300" y="198" font-size="10"><tspan fill="'+teal+'">active count</tspan> · <tspan fill="'+rust+'">rebuild error</tspan></text>';
+    '<text x="300" y="300" text-anchor="middle" font-size="9" fill="#667876">0</text><text x="420" y="300" text-anchor="middle" font-size="9" fill="#667876">0.5</text><text x="296" y="210" text-anchor="end" font-size="9" fill="#667876">100%</text><text x="540" y="300" text-anchor="end" font-size="10" fill="#667876">threshold →</text><text x="300" y="198" font-size="10"><tspan fill="'+teal+'">active count</tspan> · <tspan fill="'+rust+'">rebuild error</tspan></text>';
   const ghost=r.f.map((v,i)=>v>0&&!active.includes(i)?i+1:0).filter(Boolean);
   return svg(560,306,'Toy sparse autoencoder: activations, rebuild, and the sparsity–error curve.',body)+
-    read('Active features: '+r.l0+(ghost.length?' (including false alarms: '+ghost.join(', ')+')':''),'Rebuild error: '+pct(r.err)+' of the input length','Dashed = input x · orange = rebuild x̂')+
-    note(kind===0?'With ReLU and a threshold, every surviving activation is reduced by the threshold, so the rebuild shrinks as you raise it. That is the shrinkage JumpReLU fixes: switch to it and compare.':
+    read('Active features: '+r.l0+(ghost.length?' (including false alarms: '+ghost.join(', ')+')':''),'Rebuild error: '+pct(r.err)+' of the input length','Dashed black = input x · pink = rebuild x̂')+
+    note(input.length>1&&ghost.length?'Two features whose directions overlap cannot be separated by this hand-set encoder at any threshold. A trained SAE learns encoder weights and biases that suppress the overlap, and real models have hundreds of dimensions, where features interfere far less.':kind===0?'With ReLU and a threshold, every surviving activation is reduced by the threshold, so the rebuild shrinks as you raise it. That is the shrinkage JumpReLU fixes: switch to it and compare.':
       'JumpReLU passes values above the threshold through unchanged. Once the threshold clears the false alarms, a single feature is rebuilt exactly.');
  }],
 saeName:['Name a feature','Three features from an imagined SAE trained on code and logs. Study the evidence step by step before trusting a name. The examples are illustrative.',
@@ -83,7 +83,7 @@ saeName:['Name a feature','Three features from an imagined SAE trained on code a
     '<p class="small">Intervention: turn the feature up and down inside the model</p><p>'+esc(ft.effect)+'</p>'
   ];
   const caption=['First guess from the top examples: "'+esc(ft.name)+'". Top examples are the easiest place to start and the easiest place to fool yourself.',
-    'Broaden the evidence. Weaker activations show what else the feature responds to.',
+    'Broaden the evidence. A random sample of places where the feature fires shows what else it responds to, and how strongly.',
     esc(ft.verdict)];
   return parts.slice(0,step).join('')+'<p class="step"><strong>Step '+step+' of 3 · </strong>'+caption[step-1]+'</p>';
  },{play:1}]
