@@ -58,7 +58,7 @@ System Python has no NumPy, so `check.sh` uses `uv`. It needs Node 22 or later a
 
 ## Open items
 
-1. **Independent read of lesson 00 and `analogies.txt`.** They have not had a second reviewer.
+1. ~~**Independent read of lesson 00 and `analogies.txt`.**~~ Done 2026-12-25; see `CHANGES.md`.
 2. **Scheduled link check:** a weekly Action that opens every external link and opens an issue on failure.
 3. **Accessibility pass:** keyboard use of every widget, contrast of the grey text, screen-reader labels.
 4. **Case study measurements were never re-run;** they were checked against saved files only. This needs `~/projects/oi-local`, which is a separate project.
