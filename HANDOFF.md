@@ -36,6 +36,7 @@ The owner is the learner: visual and mechanical, and they prefer pictures and th
 | `index.html`, `.nojekyll` | Hand-written Pages entry. |
 | `check.sh`, `.github/workflows/check.yml` | Build and test everything; CI. |
 | `math/chrome.js`, `math/test_browser.js` | Headless-Chrome driver (no npm packages) and the real-browser tests. |
+| `reviews/` | Persona review rounds: `site.js` lets blind personas read, operate and screenshot the site without seeing the source; `persona-round01.md` is the first round's ledger (lenses, findings, verdicts). Use the `persona-round` skill for the next round and aim it at lenses and pages not yet covered. |
 
 ## Build and test
 
